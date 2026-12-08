@@ -102,7 +102,7 @@ public struct DiagnosticReport: Encodable, Sendable {
             emailHash = state?.usage?.identity?.email.map { digest($0, length: 6) }; fetchedAt = state?.usage?.fetchedAt
         }
     }
-    public var appVersion = "1.0.0"
+    public var appVersion = "1.1.0"
     public var generatedAt = Date()
     public var osVersion = ProcessInfo.processInfo.operatingSystemVersionString
     public var binaryPaths: [String: String]

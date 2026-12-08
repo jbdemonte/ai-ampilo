@@ -115,7 +115,7 @@ Running `make` alone is equivalent to `make build`. The build targets the curren
 
 ## Getting started
 
-1. On first launch, only detected Claude and Codex CLIs are added automatically, using their default sessions. Add DeepSeek explicitly and enter its API key or choose an existing Keychain service and account.
+1. On first launch, only detected Claude and Codex CLIs are added automatically, using their default sessions. Add DeepSeek explicitly and enter its API key, or choose an existing Keychain item: the editor suggests items whose service or account name contains “deepseek”, and you can also type the service and account yourself.
 2. Open **Settings → Accounts → +** to add a provider or account.
 3. For Claude and Codex, choose the default session, a directory dedicated to the widget, or an existing CLI configuration directory.
 4. For CLI providers, **Sign in…** opens Terminal with the official CLI. Complete sign-in, then click **Verify**.
@@ -165,7 +165,7 @@ Widget data is stored in:
 └── accounts/           # Dedicated CLI configurations, when used
 ```
 
-The cache contains no tokens, provider email addresses, or raw provider identifiers. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
+The cache contains no tokens, provider email addresses, or raw provider identifiers. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. To suggest existing items, the widget lists Keychain item names only; it reads no secret other than the item you select. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
 
 The widget does not implement OAuth itself or send generation prompts. Its operation depends on each provider’s interfaces and rules.
 

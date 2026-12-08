@@ -54,7 +54,7 @@ public actor CodexRPCClient {
         let session = try ProcessSession(executable: binary, arguments: ["app-server"], environment: account.environment)
         self.session = session
         defer { session.close(); self.session = nil }
-        let _: EmptyResult = try await request("initialize", params: #"{"clientInfo":{"name":"ai-usage-widget","title":"AI Usage Widget","version":"1.0.0"}}"#)
+        let _: EmptyResult = try await request("initialize", params: #"{"clientInfo":{"name":"ai-usage-widget","title":"AI Usage Widget","version":"1.1.0"}}"#)
         try session.send(Data(#"{"method":"initialized"}"#.utf8) + Data([10]))
         let accountResult: CodexAccountResponse = try await request("account/read", params: #"{"refreshToken":false}"#)
         guard let info = accountResult.account else { throw ProviderFailure(.needsLogin) }
