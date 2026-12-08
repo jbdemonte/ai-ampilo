@@ -222,7 +222,7 @@ private func decimal(_ value: String) -> Decimal {
         """
         let runner = FakeProcessRunner([keychainResult(dump)])
         let items = try await KeychainAPIKeyStore(runner: runner).candidates(matching: "deepseek")
-        #expect(items == [.init(service: "api-keys", account: "DeepSeek-work"), .init(service: "deepseek-hex", account: "dé"),
+        #expect(items == [.init(service: "api-keys", account: "DeepSeek-work"),
                           .init(service: "duo-deepseek", account: "duo"), .init(service: "keychain: deepseek-work", account: "work")])
         #expect(runner.recorded.map(\.arguments) == [["dump-keychain"]])
         let failing = FakeProcessRunner([keychainResult(code: 1)])

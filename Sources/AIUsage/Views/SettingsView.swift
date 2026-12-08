@@ -143,6 +143,7 @@ struct AccountEditor: View {
     @State private var storedKeyExists = false
     @State private var showDeferred = false
     @State private var keychainItems: [KeychainItemReference]?
+    @State private var keychainSearchFailed = false
     private var saved: Bool { store.accounts.contains { $0.id == account.id } }
     private var selectedKeychainItem: KeychainItemReference? {
         keychainItems?.first { $0.service == account.apiKeychainService && $0.account == account.apiKeychainAccount }
@@ -185,6 +186,9 @@ struct AccountEditor: View {
                     } else {
                         TextField(L("Service"), text: Binding(get: { account.apiKeychainService ?? "" }, set: { account.apiKeychainService = $0.isEmpty ? nil : $0 }), prompt: Text(L("Nom du service dans le trousseau")))
                         TextField(L("Compte"), text: Binding(get: { account.apiKeychainAccount ?? "" }, set: { account.apiKeychainAccount = $0.isEmpty ? nil : $0 }), prompt: Text(L("Nom du compte dans le trousseau")))
+                        if keychainSearchFailed {
+                            Text(L("Impossible de lire les services du trousseau")).font(.caption).foregroundStyle(.secondary)
+                        }
                         if let keychainItems {
                             if keychainItems.isEmpty {
                                 Text(L("Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte.")).font(.caption).foregroundStyle(.secondary)
@@ -261,11 +265,12 @@ struct AccountEditor: View {
             if account.provider.usesAPIKey, account.apiKeySource == .keychainItem, keychainItems == nil {
                 // Names only: offer the items that look like this provider's, so nobody has to know them by heart.
                 // A matching name does not prove the secret is this provider's: the user picks, nothing is prefilled.
+                keychainSearchFailed = false
                 do {
                     let items = try await KeychainAPIKeyStore().candidates(matching: account.provider.rawValue)
                     if !Task.isCancelled { keychainItems = items }
                 } catch {
-                    if !Task.isCancelled { self.error = L("Impossible de lire les services du trousseau") }
+                    if !Task.isCancelled { keychainSearchFailed = true }
                 }
             }
             guard saved, account.provider.usesAPIKey, account.apiKeySource == .stored else { return }

@@ -132,30 +132,18 @@ extension KeychainAPIKeyStore {
         }.sorted { ($0.service, $0.account) < ($1.service, $1.account) }
     }
 
-    /// Reads `"name"<blob>="value"` or the hexadecimal form `security` uses for non-ASCII names.
-    /// Returns nil for anything that cannot be passed back unchanged as an argument.
+    /// Reads `"name"<blob>="value"`. Only printable ASCII names are offered: `security` prints the
+    /// others in hexadecimal, and Foundation renormalizes Unicode arguments, so they might not be
+    /// found again or could look identical in the list. Those items can still be typed by hand.
     private static func attribute(_ name: String, in record: [Substring]) -> String? {
         let prefix = "\"" + name + "\"<blob>="
         for line in record {
             let trimmed = line.drop { $0 == " " || $0 == "\t" }
             guard trimmed.hasPrefix(prefix) else { continue }
             let raw = trimmed.dropFirst(prefix.count)
-            let value: String
-            if raw.hasPrefix("0x") {
-                let hex = Array(raw.dropFirst(2).prefix { $0 != " " }.utf8)
-                guard !hex.isEmpty, hex.count % 2 == 0 else { return nil }
-                var bytes: [UInt8] = []
-                for index in stride(from: 0, to: hex.count, by: 2) {
-                    guard let byte = UInt8(String(decoding: hex[index..<index + 2], as: UTF8.self), radix: 16) else { return nil }
-                    bytes.append(byte)
-                }
-                guard let decoded = String(bytes: bytes, encoding: .utf8) else { return nil }
-                value = decoded
-            } else if raw.count >= 2, raw.hasPrefix("\""), raw.hasSuffix("\"") {
-                value = String(raw.dropFirst().dropLast())
-                guard !value.contains("\""), !value.contains("\\") else { return nil }
-            } else { return nil }
-            guard !value.isEmpty, !value.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7F }) else { return nil }
+            guard raw.count > 2, raw.hasPrefix("\""), raw.hasSuffix("\"") else { return nil }
+            let value = String(raw.dropFirst().dropLast())
+            guard value.unicodeScalars.allSatisfy({ (0x20...0x7E).contains($0.value) && $0 != "\"" && $0 != "\\" }) else { return nil }
             return value
         }
         return nil
