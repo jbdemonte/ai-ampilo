@@ -24,6 +24,10 @@ declared = set(re.findall(r'= "([A-Za-z-]+)"', (root / "Sources/AIUsageCore/Mode
 if declared != languages:
     raise SystemExit("Languages differ between AppLanguage and the catalog: " + repr(sorted(declared ^ languages)))
 # translations/<code>.json is the editable source of the languages it covers: the catalog must agree.
+catalog_only = {source_language, "en", "it", "es", "de", "pt-BR"}
+files = {file.stem for file in (root / "translations").glob("*.json")}
+if files != languages - catalog_only:
+    raise SystemExit("translations/ must hold exactly one JSON file per added language: " + repr(sorted(files ^ (languages - catalog_only))))
 for file in sorted((root / "translations").glob("*.json")):
     expected = json.loads(file.read_text())
     actual = {key: entry.get("localizations", {}).get(file.stem, {}).get("stringUnit", {}).get("value") for key, entry in catalog["strings"].items()}

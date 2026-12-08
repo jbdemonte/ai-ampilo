@@ -45,11 +45,13 @@ import AIUsageCore
         self.apiKeys = apiKeys
         self.engine = UsageEngine(deepseek: DeepSeekProvider(keys: apiKeys, http: http))
         self.apiAccountCoordinator = APIKeyAccountCoordinator(keys: apiKeys)
+        // The language comes first and on its own: an unreadable accounts or cache file
+        // must not discard the saved choice, and every text below is already translated.
+        var failed = false
+        do { settings = try paths.read(Settings.self, from: "settings.json") ?? .init() } catch { failed = true }
+        applyLanguage()
         do {
             accounts = try paths.read([Account].self, from: "accounts.json") ?? []
-            settings = try paths.read(Settings.self, from: "settings.json") ?? .init()
-            // Resolve the language before the first translated text (cached states, storage error).
-            applyLanguage()
             for account in accounts { try paths.validate(account, among: accounts) }
             let cache = try paths.read(CacheDocument.self, from: "cache.json") ?? .init()
             memory = cache.notifications
@@ -57,7 +59,8 @@ import AIUsageCore
                 states[item.accountId] = .stale(item.restored, reason: L("Identité non vérifiée"))
                 knownIdentities[item.accountId] = item.hashedIdentity
             }
-        } catch { applyLanguage(); storageError = ErrorKind.storage.message }
+        } catch { failed = true }
+        if failed { storageError = ErrorKind.storage.message }
         ready = true
     }
     var enabledAccounts: [Account] { accounts.filter(\.enabled) }

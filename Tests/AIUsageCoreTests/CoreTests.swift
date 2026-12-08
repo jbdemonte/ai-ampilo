@@ -203,6 +203,15 @@ final class TestClock: @unchecked Sendable {
                                                            "Dansk", "Norsk bokmål", "Suomi", "日本語", "한국어", "简体中文", "繁體中文", "Русский", "ไทย",
                                                            "Українська", "Ελληνικά", "Tiếng Việt"])
     }
+    @Test func noLanguageLoadsAnotherLanguagesTable() {
+        // Exact strings per language would be 27 fixtures per key; distinct combinations catch a wrong-table fallback.
+        let signatures = AppLanguage.allCases.map { language in
+            ["Réglages…", "Quota restant", "Semaine", "Actualiser"].map { L($0, language: language.rawValue) }.joined(separator: "|")
+        }
+        #expect(Set(signatures).count == AppLanguage.allCases.count)
+        #expect(L("Quota restant", language: "ja") != L("Quota restant", language: "zh-Hant"))
+        #expect(L("Quota restant", language: "es") != L("Quota restant", language: "pt-BR"))
+    }
     @Test(arguments: [
         (["pt-PT"], "pt-PT"), (["pt"], "pt-BR"), (["pt-BR"], "pt-BR"), (["zh-Hant-TW"], "zh-Hant"), (["zh-TW"], "zh-Hant"),
         (["yue-Hant-HK", "en"], "zh-Hant"), (["zh-Hans-CN"], "zh-Hans"), (["zh-CN"], "zh-Hans"), (["nb-NO"], "nb"), (["no"], "nb"),
