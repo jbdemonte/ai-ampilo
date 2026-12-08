@@ -209,7 +209,9 @@ final class TestClock: @unchecked Sendable {
             ["Réglages…", "Quota restant", "Semaine", "Actualiser"].map { L($0, language: language.rawValue) }.joined(separator: "|")
         }
         #expect(Set(signatures).count == AppLanguage.allCases.count)
-        #expect(L("Quota restant", language: "ja") != L("Quota restant", language: "zh-Hant"))
+        // Both use 設定… for Settings: pin a key that differs so a swap of the two tables is caught.
+        #expect(L("Quota restant", language: "ja") == "残りのクォータ")
+        #expect(L("Quota restant", language: "zh-Hant") == "剩餘配額")
         #expect(L("Quota restant", language: "es") != L("Quota restant", language: "pt-BR"))
     }
     @Test(arguments: [
