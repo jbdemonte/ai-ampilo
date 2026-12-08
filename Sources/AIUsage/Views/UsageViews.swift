@@ -3,6 +3,23 @@ import AIUsageCore
 
 func quotaColor(_ remaining: Double, blocked: Bool = false) -> Color { blocked || remaining <= 5 ? .red : remaining <= 20 ? .orange : .accentColor }
 
+func balanceSummary(_ usage: AccountUsage?) -> String {
+    if usage?.balanceAvailable == false { return L("Solde insuffisant pour appeler l’API") }
+    return L("Solde") + " " + (usage?.balances?.first.map { formatBalance($0) } ?? "—")
+}
+
+struct DeferredRefreshLabel: View {
+    let until: Date
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            if until > context.date {
+                Text(L("possible dans") + " " + String(Int(ceil(until.timeIntervalSince(context.date)))) + " s")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
 struct MenuBarLabel: View {
     var store: UsageStore
     var body: some View {
@@ -13,7 +30,7 @@ struct MenuBarLabel: View {
                 Image(systemName: store.allFailed ? "exclamationmark.triangle" : "gauge.with.dots.needle.33percent").symbolRenderingMode(.monochrome)
             }
         }.fixedSize().help(accessibilitySummary)
-            .accessibilityLabel(L("Quota restant"))
+            .accessibilityLabel(accessibilityTitle)
             .accessibilityValue(accessibilitySummary)
     }
     // MenuBarExtra extracts a single Text for the native status item.
@@ -23,7 +40,14 @@ struct MenuBarLabel: View {
             if accountIndex > 0 { result = result + Text("  |  ").foregroundColor(.secondary) }
             result = result + Text(Image(systemName: account.provider.symbol)) + Text(" ")
             let usage = store.states[account.id]?.usage
-            if let value = usage?.remainingPercent(at: store.now) {
+            if let balances = usage?.balances {
+                if let first = balances.first {
+                    result = result + Text(formatBalance(first))
+                        .foregroundColor(usage?.balanceAvailable == false ? .red : .primary)
+                } else {
+                    result = result + Text("—").foregroundColor(.red)
+                }
+            } else if let value = usage?.remainingPercent(at: store.now) {
                 let blocked = usage?.windows.contains { $0.severity == .blocked } == true
                 result = result + Text(usage?.remainingPercentText(at: store.now) ?? "—")
                     .foregroundColor(blocked || value <= 5 ? .red : value <= 20 ? .orange : .primary)
@@ -31,9 +55,18 @@ struct MenuBarLabel: View {
         }
         return result
     }
+    private var accessibilityTitle: String {
+        let accounts = store.enabledAccounts
+        guard !accounts.isEmpty else { return L("Quota restant") }
+        if accounts.allSatisfy({ $0.provider.usesAPIKey }) { return L("Solde") }
+        return accounts.contains(where: { $0.provider.usesAPIKey }) ? L("Comptes") : L("Quota restant")
+    }
     private var accessibilitySummary: String {
         store.enabledAccounts.map { account in
             let usage = store.states[account.id]?.usage
+            if account.provider.usesAPIKey {
+                return account.displayName + ": " + balanceSummary(usage)
+            }
             let value = usage?.remainingPercent(at: store.now)
             return account.displayName + ": " + (value.map {
                 "\(Int($0.rounded())) " + L("pour cent restants")
@@ -71,6 +104,7 @@ struct GaugeRow: View {
 struct AccountSection: View {
     var store: UsageStore
     let account: Account
+    var showsActions = true
     var body: some View {
         let state = store.states[account.id]
         VStack(alignment: .leading, spacing: 10) {
@@ -84,13 +118,27 @@ struct AccountSection: View {
             if let email = state?.usage?.identity?.email { Text(email).font(.caption2).foregroundStyle(.secondary).textSelection(.enabled) }
             if let date = store.identityChanged[account.id], store.now.timeIntervalSince(date) < 86400 { Text(L("Identité changée")).font(.caption2).foregroundStyle(.orange) }
             if let usage = state?.usage {
-                if usage.identity?.plan == "apiKey" { Text(L("Compte API, pas de quota d’abonnement")).font(.caption).foregroundStyle(.secondary) }
-                else if usage.windows.isEmpty { Text(L("Aucune fenêtre de quota disponible")).font(.caption).foregroundStyle(.secondary) }
-                ForEach(Array(usage.windows.enumerated()), id: \.element.id) { index, window in
-                    if let group = window.group, index == 0 || usage.windows[index - 1].group != group {
-                        Text(group).font(.caption2.weight(.medium)).foregroundStyle(.secondary).padding(.top, 2)
+                if let balances = usage.balances {
+                    ForEach(Array(balances.enumerated()), id: \.offset) { _, balance in
+                        HStack(spacing: 4) {
+                            Text(L("Solde")).font(.caption)
+                            Spacer(minLength: 2)
+                            Text(formatBalance(balance)).font(.caption.monospacedDigit())
+                                .foregroundStyle(usage.balanceAvailable == false ? Color.red : Color.primary)
+                        }
                     }
-                    GaugeRow(window: window, now: store.now).opacity(state?.isOK == true ? 1 : 0.6)
+                    if usage.balanceAvailable == false {
+                        Text(L("Solde insuffisant pour appeler l’API")).font(.caption).foregroundStyle(.red)
+                    }
+                } else {
+                    if usage.identity?.plan == "apiKey" { Text(L("Compte API, pas de quota d’abonnement")).font(.caption).foregroundStyle(.secondary) }
+                    else if usage.windows.isEmpty { Text(L("Aucune fenêtre de quota disponible")).font(.caption).foregroundStyle(.secondary) }
+                    ForEach(Array(usage.windows.enumerated()), id: \.element.id) { index, window in
+                        if let group = window.group, index == 0 || usage.windows[index - 1].group != group {
+                            Text(group).font(.caption2.weight(.medium)).foregroundStyle(.secondary).padding(.top, 2)
+                        }
+                        GaugeRow(window: window, now: store.now).opacity(state?.isOK == true ? 1 : 0.6)
+                    }
                 }
                 HStack(spacing: 4) {
                     if let reset = usage.representative?.resetsAt { Text(resetLabel(reset, now: store.now)) }
@@ -101,9 +149,11 @@ struct AccountSection: View {
             }
             if let message = state?.message { Text(message).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             if store.connecting.contains(account.id) { Text(L("Terminez la connexion dans le Terminal, puis cliquez sur Vérifier.")).font(.caption).foregroundStyle(.secondary) }
-            if let state, state.offersReconnect || store.connecting.contains(account.id) {
+            if showsActions, let state, state.offersReconnect || store.connecting.contains(account.id) {
                 HStack {
-                    if case .cliMissing(let provider) = state {
+                    if account.provider.usesAPIKey {
+                        Button(L("Vérifier")) { Task { await store.refresh(.account, only: account.id) } }
+                    } else if case .cliMissing(let provider) = state {
                         Link(L("Installer…"), destination: provider.installURL)
                     } else {
                         Button(L("Reconnecter…")) { Task { await store.login(account) } }
@@ -133,7 +183,7 @@ struct PopoverView: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
-                if !store.enabledAccounts.isEmpty {
+                if accounts.contains(where: { !$0.provider.usesAPIKey }) {
                     Text(L("Quota restant")).font(.caption).foregroundStyle(.secondary)
                 }
                 if store.enabledAccounts.isEmpty {
@@ -155,7 +205,9 @@ struct PopoverView: View {
                     Button { Task { await store.refresh(.manual, only: only) } } label: { Label(L("Actualiser"), systemImage: "arrow.clockwise") }
                         .keyboardShortcut("r").disabled(store.isRefreshing)
                     Spacer()
-                    if let until = store.deferred.values.max(), until > store.now { Text(L("possible dans") + " \(Int(ceil(until.timeIntervalSince(store.now)))) s").font(.caption2).foregroundStyle(.secondary) }
+                    if let until = accounts.compactMap({ store.manualDeferred[$0.id] }).max() {
+                        DeferredRefreshLabel(until: until).font(.caption2)
+                    }
                 }
                 HStack {
                     Button(L("Réglages…"), action: showSettings).keyboardShortcut(",")

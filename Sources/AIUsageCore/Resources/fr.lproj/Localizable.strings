@@ -22,6 +22,11 @@
 "Chat" = "Chat";
 "Choisir…" = "Choisir…";
 "Choisissez un dossier" = "Choisissez un dossier";
+"Clé API" = "Clé API";
+"Clé API au format invalide" = "Clé API au format invalide";
+"Clé API introuvable dans le trousseau" = "Clé API introuvable dans le trousseau";
+"Clé API refusée par le fournisseur" = "Clé API refusée par le fournisseur";
+"Clé enregistrée dans le trousseau" = "Clé enregistrée dans le trousseau";
 "Complétions" = "Complétions";
 "Compte" = "Compte";
 "Compte API, pas de quota d’abonnement" = "Compte API, pas de quota d’abonnement";
@@ -54,6 +59,7 @@
 "Impossible de lire ou écrire les réglages" = "Impossible de lire ou écrire les réglages";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante.";
 "Impossible de modifier le lancement automatique" = "Impossible de modifier le lancement automatique";
+"Impossible de supprimer la clé du trousseau" = "Impossible de supprimer la clé du trousseau";
 "Impossible d’ouvrir Terminal. Copiez la commande depuis les réglages." = "Impossible d’ouvrir Terminal. Copiez la commande depuis les réglages.";
 "Installer…" = "Installer…";
 "Intervalle" = "Intervalle";
@@ -64,12 +70,14 @@
 "Lancer à l’ouverture de session" = "Lancer à l’ouverture de session";
 "Langue" = "Langue";
 "Le CLI a échoué" = "Le CLI a échoué";
+"Le widget lit cet élément sans le modifier." = "Le widget lit cet élément sans le modifier.";
 "Lister les services" = "Lister les services";
 "Modifier…" = "Modifier…";
 "Modèles nommés" = "Modèles nommés";
 "Nom" = "Nom";
 "Nom du compte" = "Nom du compte";
 "Notifications" = "Notifications";
+"Obtenir une clé…" = "Obtenir une clé…";
 "Opération annulée" = "Opération annulée";
 "Ouvrir le dossier de l’app" = "Ouvrir le dossier de l’app";
 "Ouvrir les logs dans Console" = "Ouvrir les logs dans Console";
@@ -96,13 +104,18 @@
 "Réinitialiser le cache" = "Réinitialiser le cache";
 "Réponse du fournisseur non reconnue" = "Réponse du fournisseur non reconnue";
 "Réseau indisponible" = "Réseau indisponible";
+"Saisir une clé" = "Saisir une clé";
+"Saisissez le service et le compte du trousseau" = "Saisissez le service et le compte du trousseau";
 "Saisissez un nom de compte" = "Saisissez un nom de compte";
+"Saisissez une clé API" = "Saisissez une clé API";
 "Se connecter…" = "Se connecter…";
 "Semaine" = "Semaine";
 "Service" = "Service";
 "Service trousseau (repli manuel)" = "Service trousseau (repli manuel)";
 "Session 5 h" = "Session 5 h";
 "Session CLI par défaut" = "Session CLI par défaut";
+"Solde" = "Solde";
+"Solde insuffisant pour appeler l’API" = "Solde insuffisant pour appeler l’API";
 "Sources supplémentaires" = "Sources supplémentaires";
 "Statusline Claude" = "Statusline Claude";
 "Support expérimental — session CLI par défaut uniquement." = "Support expérimental — session CLI par défaut uniquement.";
@@ -110,6 +123,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Supprimer un compte du widget conserve sa session CLI et son dossier.";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier.";
 "Trop de requêtes — nouvelle tentative différée" = "Trop de requêtes — nouvelle tentative différée";
+"Trousseau" = "Trousseau";
 "Un élément de barre par compte" = "Un élément de barre par compte";
 "Utilise le jeton du CLI pour lire les quotas sur cursor.com. Désactivé par défaut." = "Utilise le jeton du CLI pour lire les quotas sur cursor.com. Désactivé par défaut.";
 "Vos quotas, en un coup d’œil" = "Vos quotas, en un coup d’œil";
@@ -120,3 +134,4 @@
 "restants" = "restants";
 "réinit." = "réinit.";
 "réinit. dans" = "réinit. dans";
+"Élément du trousseau existant" = "Élément du trousseau existant";

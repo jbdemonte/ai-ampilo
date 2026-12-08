@@ -22,6 +22,11 @@
 "Chat" = "Chat";
 "Choisir…" = "Scegli…";
 "Choisissez un dossier" = "Scegli una cartella";
+"Clé API" = "Chiave API";
+"Clé API au format invalide" = "Formato della chiave API non valido";
+"Clé API introuvable dans le trousseau" = "Chiave API non trovata nel portachiavi";
+"Clé API refusée par le fournisseur" = "Chiave API rifiutata dal fornitore";
+"Clé enregistrée dans le trousseau" = "Chiave salvata nel portachiavi";
 "Complétions" = "Completamenti";
 "Compte" = "Account";
 "Compte API, pas de quota d’abonnement" = "Account API, nessuna quota di abbonamento";
@@ -54,6 +59,7 @@
 "Impossible de lire ou écrire les réglages" = "Impossibile leggere o salvare le impostazioni";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Impossibile modificare la riga di stato. Controlla la cartella e il backup esistente.";
 "Impossible de modifier le lancement automatique" = "Impossibile modificare l’avvio al login";
+"Impossible de supprimer la clé du trousseau" = "Impossibile eliminare la chiave dal portachiavi";
 "Impossible d’ouvrir Terminal. Copiez la commande depuis les réglages." = "Impossibile aprire Terminale. Copia il comando dalle impostazioni.";
 "Installer…" = "Installa…";
 "Intervalle" = "Intervallo";
@@ -64,12 +70,14 @@
 "Lancer à l’ouverture de session" = "Avvia al login";
 "Langue" = "Lingua";
 "Le CLI a échoué" = "Errore della CLI";
+"Le widget lit cet élément sans le modifier." = "Il widget legge questo elemento senza modificarlo.";
 "Lister les services" = "Elenca i servizi";
 "Modifier…" = "Modifica…";
 "Modèles nommés" = "Modelli specifici";
 "Nom" = "Nome";
 "Nom du compte" = "Nome dell’account";
 "Notifications" = "Notifiche";
+"Obtenir une clé…" = "Ottieni una chiave…";
 "Opération annulée" = "Operazione annullata";
 "Ouvrir le dossier de l’app" = "Apri la cartella dell’app";
 "Ouvrir les logs dans Console" = "Apri i log in Console";
@@ -96,13 +104,18 @@
 "Réinitialiser le cache" = "Svuota la cache";
 "Réponse du fournisseur non reconnue" = "Risposta del fornitore non riconosciuta";
 "Réseau indisponible" = "Rete non disponibile";
+"Saisir une clé" = "Inserisci una chiave";
+"Saisissez le service et le compte du trousseau" = "Inserisci il servizio e l’account del portachiavi";
 "Saisissez un nom de compte" = "Inserisci un nome per l’account";
+"Saisissez une clé API" = "Inserisci una chiave API";
 "Se connecter…" = "Accedi…";
 "Semaine" = "Settimana";
 "Service" = "Servizio";
 "Service trousseau (repli manuel)" = "Servizio portachiavi (alternativa manuale)";
 "Session 5 h" = "Sessione di 5 h";
 "Session CLI par défaut" = "Sessione CLI predefinita";
+"Solde" = "Saldo";
+"Solde insuffisant pour appeler l’API" = "Saldo insufficiente per chiamare l’API";
 "Sources supplémentaires" = "Fonti aggiuntive";
 "Statusline Claude" = "Riga di stato Claude";
 "Support expérimental — session CLI par défaut uniquement." = "Supporto sperimentale — solo la sessione CLI predefinita.";
@@ -110,6 +123,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Rimuovere un account dal widget mantiene la sessione CLI e la relativa cartella.";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Completa l’accesso in Terminale, poi fai clic su Verifica.";
 "Trop de requêtes — nouvelle tentative différée" = "Troppe richieste — nuovo tentativo rimandato";
+"Trousseau" = "Portachiavi";
 "Un élément de barre par compte" = "Un elemento nella barra per account";
 "Utilise le jeton du CLI pour lire les quotas sur cursor.com. Désactivé par défaut." = "Usa il token CLI per leggere le quote su cursor.com. Disattivato per impostazione predefinita.";
 "Vos quotas, en un coup d’œil" = "Le tue quote a colpo d’occhio";
@@ -120,3 +134,4 @@
 "restants" = "rimanenti";
 "réinit." = "ripristino";
 "réinit. dans" = "ripristino tra";
+"Élément du trousseau existant" = "Elemento esistente del portachiavi";

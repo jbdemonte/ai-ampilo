@@ -36,8 +36,12 @@ public actor RateGate {
         default: break
         }
     }
-    public func remaining() -> TimeInterval {
-        max(0, max(hardUntil, lastStart?.addingTimeInterval(minimum) ?? .distantPast).timeIntervalSince(now()))
+    public func remaining(for reason: RefreshReason = .manual) -> TimeInterval {
+        let minimumUntil = lastStart?.addingTimeInterval(minimum) ?? .distantPast
+        let retry = reason == .renewed && retryCredit
+        let deadline = max(hardUntil, retry ? .distantPast : minimumUntil,
+                           reason == .manual || retry ? .distantPast : softUntil)
+        return max(0, deadline.timeIntervalSince(now()))
     }
 }
 public enum Backoff {

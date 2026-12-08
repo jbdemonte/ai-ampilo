@@ -11,5 +11,5 @@ let package = Package(
         .target(name: "AIUsageCore", dependencies: ["PTYBridge"], resources: [.process("Resources")]),
         .executableTarget(name: "AIUsage", dependencies: ["AIUsageCore"], exclude: ["Resources"]),
         .executableTarget(name: "AIUsageCLI", dependencies: ["AIUsageCore"]),
-        .testTarget(name: "AIUsageCoreTests", dependencies: ["AIUsageCore"], resources: [.copy("Fixtures")])
+        .testTarget(name: "AIUsageCoreTests", dependencies: ["AIUsageCore", "AIUsage"], resources: [.copy("Fixtures")])
     ])

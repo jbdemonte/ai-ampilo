@@ -23,6 +23,8 @@ public struct AppPaths: Sendable {
     public func validate(_ account: Account, among accounts: [Account]) throws {
         guard account.provider.supportsConfigDirectory || account.configDirMode == .cliDefault else { throw ErrorKind.invalidConfig }
         guard account.configDirMode == .cliDefault || account.configDir?.path.hasPrefix("/") == true else { throw ErrorKind.invalidConfig }
+        // API-key providers may have several accounts: no config directory is shared.
+        guard !account.provider.usesAPIKey else { return }
         let target = account.resolvedConfigDir.resolvingSymlinksInPath().standardizedFileURL
         guard !accounts.contains(where: { $0.id != account.id && $0.provider == account.provider && $0.resolvedConfigDir.resolvingSymlinksInPath().standardizedFileURL == target }) else { throw ErrorKind.invalidConfig }
     }
@@ -36,13 +38,17 @@ public struct CachedAccountUsage: Codable, Sendable {
     public var plan: String?
     public var tier: String?
     public var hashedIdentity: ProviderIdentity
+    public var balances: [Balance]?
+    public var balanceAvailable: Bool?
     public init(_ usage: AccountUsage, knownIdentity: ProviderIdentity? = nil) {
         accountId = usage.accountId; windows = usage.windows; fetchedAt = usage.fetchedAt; source = usage.source
         plan = usage.identity?.plan; tier = usage.identity?.tier
         hashedIdentity = knownIdentity ?? usage.providerIdentity.hashed
+        balances = usage.balances; balanceAvailable = usage.balanceAvailable
     }
     public var restored: AccountUsage {
-        .init(accountId: accountId, identity: .init(plan: plan, tier: tier), windows: windows, fetchedAt: fetchedAt, source: source)
+        .init(accountId: accountId, identity: .init(plan: plan, tier: tier), windows: windows, fetchedAt: fetchedAt, source: source,
+              balances: balances, balanceAvailable: balanceAvailable)
     }
 }
 public struct CacheDocument: Codable, Sendable {

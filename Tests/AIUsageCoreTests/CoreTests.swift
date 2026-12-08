@@ -164,7 +164,10 @@ final class TestClock: @unchecked Sendable {
     @Test func manualOnlyBypassesSoftBackoff() async {
         let clock = TestClock(), gate = RateGate(provider: .claude, now: { clock.now() }, jitter: { 0.5 })
         #expect(await gate.begin(.scheduled)); await gate.finish(error: .init(.network), interval: 300)
-        clock.advance(120); #expect(await gate.begin(.scheduled) == false); #expect(await gate.begin(.manual))
+        clock.advance(120); #expect(await gate.begin(.scheduled) == false)
+        #expect(await gate.remaining(for: .account) == 480)
+        #expect(await gate.remaining(for: .manual) == 0)
+        #expect(await gate.begin(.manual))
         await gate.finish(error: .init(.policy), interval: 300); clock.advance(600)
         #expect(await gate.begin(.manual) == false)
     }

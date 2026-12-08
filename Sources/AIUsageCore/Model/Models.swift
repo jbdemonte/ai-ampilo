@@ -21,17 +21,19 @@ public func digest(_ value: String, length: Int = 64) -> String {
 }
 
 public enum Provider: String, Codable, CaseIterable, Sendable {
-    case claude, codex, gemini, grok, copilot, cursor
+    case claude, codex, gemini, grok, copilot, cursor, deepseek
     public var title: String {
-        switch self { case .claude: "Claude"; case .codex: "Codex"; case .gemini: "Gemini"; case .grok: "Grok"; case .copilot: "Copilot"; case .cursor: "Cursor" }
+        switch self { case .claude: "Claude"; case .codex: "Codex"; case .gemini: "Gemini"; case .grok: "Grok"; case .copilot: "Copilot"; case .cursor: "Cursor"; case .deepseek: "DeepSeek" }
     }
     public var symbol: String {
-        switch self { case .claude: "sun.max"; case .codex: "terminal"; case .gemini: "sparkles"; case .grok: "bolt"; case .copilot: "airplane"; case .cursor: "cursorarrow" }
+        switch self { case .claude: "sun.max"; case .codex: "terminal"; case .gemini: "sparkles"; case .grok: "bolt"; case .copilot: "airplane"; case .cursor: "cursorarrow"; case .deepseek: "water.waves" }
     }
     public var binaryName: String { self == .cursor ? "cursor-agent" : rawValue }
     public var automaticallyAdded: Bool { self == .claude || self == .codex }
-    public var experimental: Bool { self != .claude && self != .codex }
-    public var supportsConfigDirectory: Bool { !experimental }
+    public var experimental: Bool { self != .claude && self != .codex && self != .deepseek }
+    public var usesAPIKey: Bool { self == .deepseek }
+    public var supportsConfigDirectory: Bool { self == .claude || self == .codex }
+    public var supportsMultipleAccounts: Bool { supportsConfigDirectory || usesAPIKey }
     public var minimumInterval: TimeInterval { self == .codex ? 60 : 120 }
     public var installURL: URL {
         let url: String = switch self {
@@ -41,11 +43,25 @@ public enum Provider: String, Codable, CaseIterable, Sendable {
         case .grok: "https://docs.x.ai/build/overview"
         case .copilot: "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli"
         case .cursor: "https://cursor.com/docs/cli/overview"
+        case .deepseek: "https://platform.deepseek.com/api_keys"
         }
         return URL(string: url)!
     }
 }
 public enum ConfigDirMode: String, Codable, CaseIterable, Sendable { case cliDefault, dedicated, custom }
+public enum APIKeySource: String, Codable, Sendable { case stored, keychainItem }
+public struct Balance: Codable, Hashable, Sendable {
+    public var currency: String
+    public var amount: Decimal
+    public init(currency: String, amount: Decimal) { self.currency = currency; self.amount = amount }
+}
+public func formatBalance(_ balance: Balance, language: String? = nil) -> String {
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .currency
+    formatter.locale = appLocale(language)
+    formatter.currencyCode = balance.currency
+    return formatter.string(from: NSDecimalNumber(decimal: balance.amount)) ?? "\(balance.amount) \(balance.currency)"
+}
 public struct Account: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
     public var provider: Provider
@@ -57,10 +73,15 @@ public struct Account: Identifiable, Codable, Hashable, Sendable {
     public var keychainServiceOverride: String?
     public var statuslineEnabled: Bool?
     public var cursorWebUsageEnabled: Bool?
+    public var apiKeySource: APIKeySource?
+    public var apiKeychainService: String?
+    public var apiKeychainAccount: String?
     public init(id: UUID = UUID(), provider: Provider, label: String = "", configDirMode: ConfigDirMode = .cliDefault,
-                configDir: URL? = nil, enabled: Bool = true) {
+                configDir: URL? = nil, enabled: Bool = true, apiKeySource: APIKeySource? = nil,
+                apiKeychainService: String? = nil, apiKeychainAccount: String? = nil) {
         self.id = id; self.provider = provider; self.label = label.isEmpty ? provider.title : label
         self.configDirMode = configDirMode; self.configDir = configDir; self.enabled = enabled; createdAt = Date()
+        self.apiKeySource = apiKeySource; self.apiKeychainService = apiKeychainService; self.apiKeychainAccount = apiKeychainAccount
     }
     public var displayName: String {
         let name = label.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -141,8 +162,11 @@ public struct AccountUsage: Codable, Hashable, Sendable {
     public var fetchedAt: Date
     public var source: String
     public var providerIdentity: ProviderIdentity
-    public init(accountId: UUID, identity: AccountIdentity? = nil, windows: [UsageWindow], fetchedAt: Date = Date(), source: String, providerIdentity: ProviderIdentity = .init()) {
+    public var balances: [Balance]?
+    public var balanceAvailable: Bool?
+    public init(accountId: UUID, identity: AccountIdentity? = nil, windows: [UsageWindow], fetchedAt: Date = Date(), source: String, providerIdentity: ProviderIdentity = .init(), balances: [Balance]? = nil, balanceAvailable: Bool? = nil) {
         self.accountId = accountId; self.identity = identity; self.windows = windows; self.fetchedAt = fetchedAt; self.source = source; self.providerIdentity = providerIdentity
+        self.balances = balances; self.balanceAvailable = balanceAvailable
     }
     public var representative: UsageWindow? {
         windows.first(where: \.isActive) ?? windows.enumerated().sorted {
@@ -187,7 +211,7 @@ public enum AccountState: Hashable, Sendable {
     }
 }
 public enum ErrorKind: String, Error, Codable, Sendable {
-    case timeout, process, malformed, network, needsLogin, tokenInvalid, missingScope, policy, rateLimited, server, cancelled, storage, invalidConfig, quotaUnavailable, accessDenied, permissionRequired
+    case timeout, process, malformed, network, needsLogin, tokenInvalid, missingScope, policy, rateLimited, server, cancelled, storage, invalidConfig, quotaUnavailable, accessDenied, permissionRequired, keyMissing, keyInvalid
     public var message: String {
         switch self {
         case .timeout: L("Délai dépassé")
@@ -206,6 +230,8 @@ public enum ErrorKind: String, Error, Codable, Sendable {
         case .storage: L("Impossible de lire ou écrire les réglages")
         case .quotaUnavailable: L("Quota d’abonnement indisponible pour cette session CLI")
         case .invalidConfig: L("Dossier de configuration invalide ou déjà utilisé")
+        case .keyMissing: L("Clé API introuvable dans le trousseau")
+        case .keyInvalid: L("Clé API refusée par le fournisseur")
         }
     }
 }

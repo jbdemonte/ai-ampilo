@@ -89,12 +89,20 @@ struct AccountsTab: View {
                         Image(systemName: account.provider.symbol).frame(width: 22)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(account.displayName).fontWeight(.medium)
-                            Text(store.states[account.id]?.usage?.identity?.email ?? account.configPath).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            if account.provider.usesAPIKey {
+                                if account.apiKeySource == .keychainItem, let service = account.apiKeychainService, !service.isEmpty {
+                                    Text(L("Trousseau") + " : " + service).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                } else {
+                                    Text(L("Clé enregistrée dans le trousseau")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                }
+                            } else {
+                                Text(store.states[account.id]?.usage?.identity?.email ?? account.configPath).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            }
                         }
                         Spacer()
                         Text(store.states[account.id]?.message ?? L("Connecté")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                     }.padding(.vertical, 5).tag(account.id)
-                        .contextMenu { Button(L("Modifier…")) { editing = account }; Button(L("Supprimer")) { store.remove(account.id) } }
+                        .contextMenu { Button(L("Modifier…")) { editing = account }; Button(L("Supprimer")) { Task { await store.remove(account.id) } } }
                 }.onMove { source, destination in store.accounts.move(fromOffsets: source, toOffset: destination); store.saveAccounts() }
             }.border(.quaternary)
             HStack {
@@ -102,15 +110,20 @@ struct AccountsTab: View {
                     ForEach(Provider.allCases, id: \.self) { provider in
                         Button(provider.title) {
                             var account = Account(provider: provider, label: L("Perso"))
+                            if provider.usesAPIKey { account.apiKeySource = .stored }
                             if provider.supportsConfigDirectory && store.accounts.contains(where: { $0.provider == provider && $0.configDirMode == .cliDefault }) {
                                 account.configDirMode = .dedicated
                                 account.configDir = store.paths.file("accounts/\(account.id)/\(provider.rawValue)")
                             }
                             editing = account
-                        }.disabled(!provider.supportsConfigDirectory && store.accounts.contains { $0.provider == provider })
+                        }.disabled(!provider.supportsMultipleAccounts && store.accounts.contains { $0.provider == provider })
                     }
                 } label: { Image(systemName: "plus") }.frame(width: 42).help(L("Ajouter un compte"))
-                Button { if let selection { store.remove(selection); self.selection = nil } } label: { Image(systemName: "minus") }.disabled(selection == nil)
+                Button {
+                    if let id = selection {
+                        Task { await store.remove(id); if !store.accounts.contains(where: { $0.id == id }) { selection = nil } }
+                    }
+                } label: { Image(systemName: "minus") }.disabled(selection == nil)
                 Spacer()
                 Button(L("Modifier…")) { editing = store.accounts.first { $0.id == selection } }.disabled(selection == nil)
             }
@@ -126,6 +139,9 @@ struct AccountEditor: View {
     @State private var services: [KeychainReader.Service] = []
     @State private var credentialInfo: String?
     @State private var working = false
+    @State private var apiKey = ""
+    @State private var storedKeyExists = false
+    @State private var showDeferred = false
     private var saved: Bool { store.accounts.contains { $0.id == account.id } }
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -133,28 +149,49 @@ struct AccountEditor: View {
             Form {
                 TextField(L("Nom du compte"), text: $account.label, prompt: Text("Playlounge, IC…"))
                 Text(account.displayName).font(.caption).foregroundStyle(.secondary)
-                Picker(L("Dossier de configuration"), selection: $account.configDirMode) {
-                    if !store.accounts.contains(where: { $0.id != account.id && $0.provider == account.provider && $0.configDirMode == .cliDefault }) {
-                        Text(L("Session CLI par défaut")).tag(ConfigDirMode.cliDefault)
-                    }
-                    if account.provider.supportsConfigDirectory {
-                        Text(L("Dossier dédié au widget")).tag(ConfigDirMode.dedicated)
-                        Text(L("Dossier existant")).tag(ConfigDirMode.custom)
-                    }
-                }.disabled(saved)
-                if account.configDirMode != .cliDefault {
-                    HStack {
-                        Text(account.configDir?.path ?? L("Choisissez un dossier")).font(.caption).textSelection(.enabled).lineLimit(2)
-                        if account.configDirMode == .custom && !saved { Button(L("Choisir…")) { chooseDirectory() } }
+                if !account.provider.usesAPIKey {
+                    Picker(L("Dossier de configuration"), selection: $account.configDirMode) {
+                        if !store.accounts.contains(where: { $0.id != account.id && $0.provider == account.provider && $0.configDirMode == .cliDefault }) {
+                            Text(L("Session CLI par défaut")).tag(ConfigDirMode.cliDefault)
+                        }
+                        if account.provider.supportsConfigDirectory {
+                            Text(L("Dossier dédié au widget")).tag(ConfigDirMode.dedicated)
+                            Text(L("Dossier existant")).tag(ConfigDirMode.custom)
+                        }
+                    }.disabled(saved)
+                    if account.configDirMode != .cliDefault {
+                        HStack {
+                            Text(account.configDir?.path ?? L("Choisissez un dossier")).font(.caption).textSelection(.enabled).lineLimit(2)
+                            if account.configDirMode == .custom && !saved { Button(L("Choisir…")) { chooseDirectory() } }
+                        }
                     }
                 }
-            }
+                if account.provider.usesAPIKey {
+                    Picker(L("Clé API"), selection: Binding(get: { account.apiKeySource ?? .stored }, set: { source in
+                        account.apiKeySource = source
+                        showDeferred = false
+                        apiKey = ""
+                    })) {
+                        Text(L("Saisir une clé")).tag(APIKeySource.stored)
+                        Text(L("Élément du trousseau existant")).tag(APIKeySource.keychainItem)
+                    }
+                    if (account.apiKeySource ?? .stored) == .stored {
+                        if storedKeyExists { Text(L("Clé enregistrée dans le trousseau")).font(.caption).foregroundStyle(.secondary) }
+                        SecureField(L("Clé API"), text: $apiKey, prompt: Text(L("Saisissez une clé API")))
+                    } else {
+                        TextField(L("Service"), text: Binding(get: { account.apiKeychainService ?? "" }, set: { account.apiKeychainService = $0.isEmpty ? nil : $0 }), prompt: Text("duo-deepseek"))
+                        TextField(L("Compte"), text: Binding(get: { account.apiKeychainAccount ?? "" }, set: { account.apiKeychainAccount = $0.isEmpty ? nil : $0 }), prompt: Text("duo"))
+                        Text(L("Le widget lit cet élément sans le modifier.")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Link(L("Obtenir une clé…"), destination: account.provider.installURL)
+                }
+            }.disabled(working && account.provider.usesAPIKey)
             if account.provider == .cursor {
                 Toggle(L("Autoriser les quotas Cursor via la session web"), isOn: Binding(get: { account.cursorWebUsageEnabled == true }, set: { account.cursorWebUsageEnabled = $0 }))
                 Text(L("Utilise le jeton du CLI pour lire les quotas sur cursor.com. Désactivé par défaut.")).font(.caption).foregroundStyle(.secondary)
             }
             if account.provider.experimental { Text(L("Support expérimental — session CLI par défaut uniquement.")).font(.caption).foregroundStyle(.secondary) }
-            if saved { AccountSection(store: store, account: store.accounts.first { $0.id == account.id } ?? account) }
+            if saved { AccountSection(store: store, account: store.accounts.first { $0.id == account.id } ?? account, showsActions: !account.provider.usesAPIKey) }
             if account.provider == .claude {
                 DisclosureGroup(L("Service trousseau (repli manuel)")) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -176,28 +213,64 @@ struct AccountEditor: View {
                 }
             }
             if let error { Text(error).font(.caption).foregroundStyle(.red) }
+            if showDeferred, let until = store.deferred[account.id] {
+                DeferredRefreshLabel(until: until).font(.caption)
+            }
             HStack {
-                Button(L("Se connecter…")) { Task { if save() { working = true; await store.login(account); working = false } } }
-                Button(L("Vérifier")) { Task { if save() { working = true; await store.refresh(.account, only: account.id); working = false } } }
-                Button(L("Copier la commande")) { Task {
-                    guard let binary = await BinaryLocator().locate(account.provider, override: store.settings.binaryOverride(account.provider)) else { error = L("CLI introuvable"); return }
-                    if account.configDirMode != .cliDefault && account.configDir == nil { error = L("Choisissez un dossier"); return }
-                    NSPasteboard.general.clearContents(); NSPasteboard.general.setString(LoginCommand.shell(account: account, binary: binary), forType: .string)
-                } }
+                if !account.provider.usesAPIKey {
+                    Button(L("Se connecter…")) { Task { if await save() { working = true; await store.login(account); working = false } } }
+                }
+                Button(L("Vérifier")) { Task { await finishEditing(close: false) } }
+                if !account.provider.usesAPIKey {
+                    Button(L("Copier la commande")) { Task {
+                        guard let binary = await BinaryLocator().locate(account.provider, override: store.settings.binaryOverride(account.provider)) else { error = L("CLI introuvable"); return }
+                        if account.configDirMode != .cliDefault && account.configDir == nil { error = L("Choisissez un dossier"); return }
+                        NSPasteboard.general.clearContents(); NSPasteboard.general.setString(LoginCommand.shell(account: account, binary: binary), forType: .string)
+                    } }
+                }
             }.disabled(working)
             HStack {
                 Button(L("Fermer")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(L("Enregistrer")) { if save() { dismiss() } }.keyboardShortcut(.defaultAction)
+                Button(L("Enregistrer")) { Task { await finishEditing(close: true) } }.keyboardShortcut(.defaultAction)
+                    .disabled(working && account.provider.usesAPIKey)
             }
         }.padding(24).frame(width: 530)
         .onChange(of: account.configDirMode) { _, mode in
             account.configDir = mode == .dedicated ? store.paths.file("accounts/\(account.id)/\(account.provider.rawValue)") : nil
         }
+        .task(id: account.apiKeySource) {
+            storedKeyExists = false
+            guard saved, account.provider.usesAPIKey, account.apiKeySource == .stored else { return }
+            let exists = await store.hasStoredAPIKey(account)
+            if !Task.isCancelled { storedKeyExists = exists }
+        }
     }
-    private func save() -> Bool {
+    private func save() async -> Bool {
         account.label = account.label.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !account.label.isEmpty else { error = L("Saisissez un nom de compte"); return false }
+        showDeferred = false
+        if account.provider.usesAPIKey {
+            do {
+                try await store.saveAPIKeyAccount(account, apiKey: apiKey)
+                apiKey = ""; error = nil
+                if let savedAccount = store.accounts.first(where: { $0.id == account.id }) { account = savedAccount }
+                storedKeyExists = account.apiKeySource == .stored
+                return true
+            } catch {
+                if let kind = error as? ErrorKind {
+                    switch kind {
+                    case .keyMissing:
+                        self.error = account.apiKeySource == .keychainItem ? L("Saisissez le service et le compte du trousseau") : L("Saisissez une clé API")
+                    case .keyInvalid:
+                        self.error = L("Clé API au format invalide")
+                    default:
+                        self.error = ErrorKind.storage.message
+                    }
+                } else { self.error = ErrorKind.storage.message }
+                return false
+            }
+        }
         do {
             try store.paths.validate(account, among: store.accounts)
             if var current = store.accounts.first(where: { $0.id == account.id }) {
@@ -208,6 +281,22 @@ struct AccountEditor: View {
             } else { try store.add(account) }
             return true
         } catch { self.error = ErrorKind.invalidConfig.message; return false }
+    }
+    private func finishEditing(close: Bool) async {
+        if close && !account.provider.usesAPIKey {
+            if await save() { dismiss() }
+            return
+        }
+        guard !working else { return }
+        working = true
+        defer { working = false }
+        guard await save() else { return }
+        await store.refresh(.account, only: account.id)
+        if let until = store.deferred[account.id], until > Date() {
+            showDeferred = true
+            return
+        }
+        if close { dismiss() }
     }
     private func chooseDirectory() {
         let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.allowsMultipleSelection = false
@@ -225,7 +314,7 @@ struct AdvancedTab: View {
     var body: some View {
         Form {
             Section(L("CLIs")) {
-                ForEach(Provider.allCases, id: \.self) { provider in
+                ForEach(Provider.allCases.filter { !$0.usesAPIKey }, id: \.self) { provider in
                     HStack {
                         TextField(provider.title, text: Binding(get: { store.settings.binaryOverride(provider) ?? "" }, set: { value in
                             if provider == .claude { store.settings.claudeBinary = value }

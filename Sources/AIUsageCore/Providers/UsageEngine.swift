@@ -10,13 +10,14 @@ public actor UsageEngine {
     private let copilot: any UsageProvider = CopilotProvider()
     private let gemini: any UsageProvider = GeminiProvider()
     private let cursor: any UsageProvider = CursorProvider()
+    private let deepseek: any UsageProvider
     private let locator: BinaryLocator
     private let renewer: any CredentialRenewing
     private var gates: [UUID: RateGate] = [:]
     private var renewalTasks: [UUID: (id: UUID, task: Task<RenewalResult, Never>)] = [:]
     private var stopping = false
-    public init(codex: any UsageProvider = CodexProvider(), claude: ClaudeProvider = ClaudeProvider(), locator: BinaryLocator = BinaryLocator(), renewer: any CredentialRenewing = ClaudeDelegatedRefresh()) {
-        self.codex = codex; self.claude = claude; self.locator = locator; self.renewer = renewer
+    public init(codex: any UsageProvider = CodexProvider(), claude: ClaudeProvider = ClaudeProvider(), locator: BinaryLocator = BinaryLocator(), renewer: any CredentialRenewing = ClaudeDelegatedRefresh(), deepseek: any UsageProvider = DeepSeekProvider()) {
+        self.codex = codex; self.claude = claude; self.locator = locator; self.renewer = renewer; self.deepseek = deepseek
     }
     private func gate(_ account: Account) -> RateGate {
         if let gate = gates[account.id] { return gate }
@@ -25,13 +26,22 @@ public actor UsageEngine {
     public func refresh(account: Account, settings: Settings, reason: RefreshReason) async -> FetchOutcome {
         if account.provider == .cursor && account.cursorWebUsageEnabled != true { return .failure(.init(.permissionRequired)) }
         let gate = gate(account)
-        guard await gate.begin(reason) else { return .skipped(await gate.remaining()) }
-        guard let binary = await locator.locate(account.provider, override: settings.binaryOverride(account.provider)) else {
+        guard await gate.begin(reason) else {
+            // The account editor retries with .account; the popover's Refresh button uses .manual.
+            let retryReason: RefreshReason = reason == .account ? .account : .manual
+            return .skipped(await gate.remaining(for: retryReason))
+        }
+        let binary: String
+        if account.provider.usesAPIKey {
+            binary = ""
+        } else if let located = await locator.locate(account.provider, override: settings.binaryOverride(account.provider)) {
+            binary = located
+        } else {
             await gate.finish(interval: settings.interval); return .missing
         }
         do {
             let provider: any UsageProvider = switch account.provider {
-            case .claude: claude; case .codex: codex; case .gemini: gemini; case .grok: grok; case .copilot: copilot; case .cursor: cursor
+            case .claude: claude; case .codex: codex; case .gemini: gemini; case .grok: grok; case .copilot: copilot; case .cursor: cursor; case .deepseek: deepseek
             }
             let usage = try await withThrowingTaskGroup(of: AccountUsage.self) { group in
                 group.addTask { try await provider.fetch(account: account, binary: binary, includeExtras: settings.extraUsage, forceIdentity: reason == .account) }

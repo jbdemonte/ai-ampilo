@@ -2,7 +2,7 @@
 
 **Your AI quotas in the macOS menu bar, just like a battery.**
 
-AI Ampilo shows how much allowance you have left on your Claude Code and Codex subscriptions, with experimental support for Gemini CLI, Grok Build, Copilot CLI, and Cursor CLI. Click the menu bar to see every quota window and its next reset.
+AI Ampilo shows how much allowance you have left on your Claude Code and Codex subscriptions, with experimental support for Gemini CLI, Grok Build, Copilot CLI, and Cursor CLI, plus the prepaid API balance for DeepSeek. Click the menu bar to see every quota window and its next reset.
 
 If a quota is 87% used, the widget shows **13% remaining**.
 
@@ -33,7 +33,7 @@ Current builds still use the filename `AIUsage.app` and appear as “AI Usage”
 - Launch at login, light and dark appearances.
 - Six languages: English, French, Italian, Spanish, German, and Brazilian Portuguese.
 
-The widget tracks **subscription allowance**, which may be shared with other tools from the same provider. It does not measure only the tokens used in your terminal, and it is not an API billing tracker.
+The widget tracks **subscription allowance**, which may be shared with other tools from the same provider. For DeepSeek, it displays the prepaid API balance. It does not track individual requests or token costs.
 
 ## Providers
 
@@ -45,10 +45,11 @@ The widget tracks **subscription allowance**, which may be shared with other too
 | Grok Build  | Included subscription allowance, weekly or monthly depending on the account | Default CLI session                                    | Experimental               |
 | Copilot CLI | Limited allowances exposed by `account.getQuota`                            | Default CLI session                                    | Experimental               |
 | Cursor CLI  | Included allowances and available caps through the CLI session              | Default CLI session                                    | Experimental               |
+| DeepSeek    | Prepaid API balance                                                         | Multiple, each with its own API key                    | API key required           |
 
 The four experimental adapters have offline tests, but their connections still need validation with real accounts. Provider formats may change. Missing, unlimited, or unrecognized quotas appear as unavailable; the widget does not invent a full gauge.
 
-Install and sign in to only the CLIs you want to monitor. The widget does not install CLIs or provide subscriptions.
+Install and sign in to only the CLIs you want to monitor. The widget does not install CLIs or provide subscriptions. DeepSeek needs no CLI, only an API key.
 
 ### Compatibility and validation limits
 
@@ -77,7 +78,7 @@ Build requirements:
 
 - A Mac with Xcode or Apple Command Line Tools providing **Swift 6+** and the macOS SDK.
 - `make` and **Python 3**. Python is used for localization and tests, not by the installed app.
-- The official CLI for each provider you want to monitor, installed and signed in to read real quotas.
+- For DeepSeek, an API key. For other providers, the official CLI installed and signed in.
 
 Check your tools:
 
@@ -114,10 +115,10 @@ Running `make` alone is equivalent to `make build`. The build targets the curren
 
 ## Getting started
 
-1. On first launch, only detected Claude and Codex CLIs are added automatically, using their default sessions. Experimental providers must be added explicitly.
+1. On first launch, only detected Claude and Codex CLIs are added automatically, using their default sessions. Add DeepSeek explicitly and enter its API key or choose an existing Keychain service and account.
 2. Open **Settings → Accounts → +** to add a provider or account.
 3. For Claude and Codex, choose the default session, a directory dedicated to the widget, or an existing CLI configuration directory.
-4. **Sign in…** opens Terminal with the official CLI. Complete sign-in, then click **Verify**.
+4. For CLI providers, **Sign in…** opens Terminal with the official CLI. Complete sign-in, then click **Verify**.
 5. For Cursor, explicitly enable **Allow Cursor quotas through the web session** in the account settings. This option uses the CLI token to read quotas from `cursor.com` and is disabled by default.
 6. Use **Edit… → Account name** to rename an account. The name is independent of its subscription plan.
 
@@ -132,7 +133,7 @@ Account and model names stay unchanged when you switch languages. Widget labels 
 
 ## How it works
 
-AI Ampilo reuses your official CLI sessions. It has no central server and does not require an additional account.
+AI Ampilo reuses your official CLI sessions, or a DeepSeek API key. It has no central server and does not require an additional account.
 
 | Provider | Data source                                                                                                     |
 |----------|-----------------------------------------------------------------------------------------------------------------|
@@ -142,6 +143,7 @@ AI Ampilo reuses your official CLI sessions. It has no central server and does n
 | Grok     | Runs `grok agent stdio` to read identity and included allowance information.                                    |
 | Copilot  | Runs the CLI in headless mode to read identity and quotas through RPC.                                          |
 | Cursor   | Reads the CLI’s `auth.json`, then requests `cursor.com/api/usage-summary`.                                      |
+| DeepSeek | Reads an API key from the Keychain (entered in settings or an existing item), then requests `api.deepseek.com/user/balance`. |
 
 The default refresh interval is **5 minutes**. Every trigger respects a minimum interval per account: 60 seconds for Codex and 120 seconds for other providers. Rate limits pause further attempts. For Claude, only the explicit 403 response restricting credentials to Claude Code triggers a six-hour pause. Other 403 responses use temporary backoff that a manual refresh can bypass while respecting the minimum interval.
 
@@ -163,7 +165,7 @@ Widget data is stored in:
 └── accounts/           # Dedicated CLI configurations, when used
 ```
 
-The cache contains no tokens, provider email addresses, or raw provider identifiers. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. Logs and diagnostics exclude secrets and raw CLI output.
+The cache contains no tokens, provider email addresses, or raw provider identifiers. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
 
 The widget does not implement OAuth itself or send generation prompts. Its operation depends on each provider’s interfaces and rules.
 

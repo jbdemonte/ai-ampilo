@@ -22,6 +22,11 @@
 "Chat" = "Chat";
 "Choisir…" = "Auswählen…";
 "Choisissez un dossier" = "Ordner auswählen";
+"Clé API" = "API-Schlüssel";
+"Clé API au format invalide" = "Ungültiges API-Schlüsselformat";
+"Clé API introuvable dans le trousseau" = "API-Schlüssel nicht im Schlüsselbund gefunden";
+"Clé API refusée par le fournisseur" = "API-Schlüssel vom Anbieter abgelehnt";
+"Clé enregistrée dans le trousseau" = "Schlüssel im Schlüsselbund gespeichert";
 "Complétions" = "Codevervollständigungen";
 "Compte" = "Account";
 "Compte API, pas de quota d’abonnement" = "API-Account, kein Abonnementkontingent";
@@ -54,6 +59,7 @@
 "Impossible de lire ou écrire les réglages" = "Einstellungen konnten nicht gelesen oder gespeichert werden";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Statuszeile konnte nicht geändert werden. Prüfe den Ordner und die vorhandene Sicherung.";
 "Impossible de modifier le lancement automatique" = "Automatischer Start konnte nicht geändert werden";
+"Impossible de supprimer la clé du trousseau" = "Schlüssel konnte nicht aus dem Schlüsselbund gelöscht werden";
 "Impossible d’ouvrir Terminal. Copiez la commande depuis les réglages." = "Terminal konnte nicht geöffnet werden. Kopiere den Befehl aus den Einstellungen.";
 "Installer…" = "Installieren…";
 "Intervalle" = "Intervall";
@@ -64,12 +70,14 @@
 "Lancer à l’ouverture de session" = "Beim Anmelden starten";
 "Langue" = "Sprache";
 "Le CLI a échoué" = "CLI fehlgeschlagen";
+"Le widget lit cet élément sans le modifier." = "Das Widget liest diesen Eintrag, ohne ihn zu ändern.";
 "Lister les services" = "Dienste auflisten";
 "Modifier…" = "Bearbeiten…";
 "Modèles nommés" = "Benannte Modelle";
 "Nom" = "Name";
 "Nom du compte" = "Accountname";
 "Notifications" = "Mitteilungen";
+"Obtenir une clé…" = "Schlüssel abrufen…";
 "Opération annulée" = "Vorgang abgebrochen";
 "Ouvrir le dossier de l’app" = "App-Ordner öffnen";
 "Ouvrir les logs dans Console" = "Protokolle in Konsole öffnen";
@@ -96,13 +104,18 @@
 "Réinitialiser le cache" = "Cache leeren";
 "Réponse du fournisseur non reconnue" = "Unbekannte Antwort des Anbieters";
 "Réseau indisponible" = "Netzwerk nicht verfügbar";
+"Saisir une clé" = "Schlüssel eingeben";
+"Saisissez le service et le compte du trousseau" = "Geben Sie Dienst und Konto des Schlüsselbunds ein";
 "Saisissez un nom de compte" = "Accountnamen eingeben";
+"Saisissez une clé API" = "Geben Sie einen API-Schlüssel ein";
 "Se connecter…" = "Anmelden…";
 "Semaine" = "Woche";
 "Service" = "Dienst";
 "Service trousseau (repli manuel)" = "Schlüsselbunddienst (manuelle Alternative)";
 "Session 5 h" = "5-h-Sitzung";
 "Session CLI par défaut" = "Standard-CLI-Sitzung";
+"Solde" = "Guthaben";
+"Solde insuffisant pour appeler l’API" = "Guthaben reicht nicht für den API-Aufruf";
 "Sources supplémentaires" = "Zusätzliche Quellen";
 "Statusline Claude" = "Claude-Statuszeile";
 "Support expérimental — session CLI par défaut uniquement." = "Experimentelle Unterstützung — nur die Standard-CLI-Sitzung.";
@@ -110,6 +123,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Beim Entfernen eines Accounts aus dem Widget bleiben CLI-Sitzung und Ordner erhalten.";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Schließe die Anmeldung in Terminal ab und klicke dann auf Prüfen.";
 "Trop de requêtes — nouvelle tentative différée" = "Zu viele Anfragen — erneuter Versuch später";
+"Trousseau" = "Schlüsselbund";
 "Un élément de barre par compte" = "Ein Menüleistenelement pro Account";
 "Utilise le jeton du CLI pour lire les quotas sur cursor.com. Désactivé par défaut." = "Verwendet das CLI-Token zum Lesen der Kontingente auf cursor.com. Standardmäßig deaktiviert.";
 "Vos quotas, en un coup d’œil" = "Deine Kontingente auf einen Blick";
@@ -120,3 +134,4 @@
 "restants" = "verbleibend";
 "réinit." = "Zurücksetzung";
 "réinit. dans" = "Zurücksetzung in";
+"Élément du trousseau existant" = "Vorhandener Schlüsselbund-Eintrag";

@@ -22,6 +22,11 @@
 "Chat" = "Chat";
 "Choisir…" = "Choose…";
 "Choisissez un dossier" = "Choose a folder";
+"Clé API" = "API key";
+"Clé API au format invalide" = "Invalid API key format";
+"Clé API introuvable dans le trousseau" = "API key not found in Keychain";
+"Clé API refusée par le fournisseur" = "API key rejected by the provider";
+"Clé enregistrée dans le trousseau" = "Key saved in Keychain";
 "Complétions" = "Completions";
 "Compte" = "Account";
 "Compte API, pas de quota d’abonnement" = "API account, no subscription quota";
@@ -54,6 +59,7 @@
 "Impossible de lire ou écrire les réglages" = "Unable to read or write settings";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Unable to change the statusline. Check the folder and existing backup.";
 "Impossible de modifier le lancement automatique" = "Unable to change launch at login";
+"Impossible de supprimer la clé du trousseau" = "Could not delete the Keychain key";
 "Impossible d’ouvrir Terminal. Copiez la commande depuis les réglages." = "Unable to open Terminal. Copy the command from Settings.";
 "Installer…" = "Install…";
 "Intervalle" = "Interval";
@@ -64,12 +70,14 @@
 "Lancer à l’ouverture de session" = "Launch at login";
 "Langue" = "Language";
 "Le CLI a échoué" = "CLI failed";
+"Le widget lit cet élément sans le modifier." = "The widget reads this item without modifying it.";
 "Lister les services" = "List services";
 "Modifier…" = "Edit…";
 "Modèles nommés" = "Named models";
 "Nom" = "Name";
 "Nom du compte" = "Account name";
 "Notifications" = "Notifications";
+"Obtenir une clé…" = "Get a key…";
 "Opération annulée" = "Operation cancelled";
 "Ouvrir le dossier de l’app" = "Open app data folder";
 "Ouvrir les logs dans Console" = "Open logs in Console";
@@ -96,13 +104,18 @@
 "Réinitialiser le cache" = "Clear cache";
 "Réponse du fournisseur non reconnue" = "Unrecognized provider response";
 "Réseau indisponible" = "Network unavailable";
+"Saisir une clé" = "Enter a key";
+"Saisissez le service et le compte du trousseau" = "Enter the Keychain service and account";
 "Saisissez un nom de compte" = "Enter an account name";
+"Saisissez une clé API" = "Enter an API key";
 "Se connecter…" = "Sign in…";
 "Semaine" = "Week";
 "Service" = "Service";
 "Service trousseau (repli manuel)" = "Keychain service (manual fallback)";
 "Session 5 h" = "5 h session";
 "Session CLI par défaut" = "Default CLI session";
+"Solde" = "Balance";
+"Solde insuffisant pour appeler l’API" = "Insufficient balance to call the API";
 "Sources supplémentaires" = "Additional sources";
 "Statusline Claude" = "Claude statusline";
 "Support expérimental — session CLI par défaut uniquement." = "Experimental support — default CLI session only.";
@@ -110,6 +123,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Removing an account from the widget keeps its CLI session and folder.";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Finish signing in in Terminal, then click Verify.";
 "Trop de requêtes — nouvelle tentative différée" = "Too many requests — retry deferred";
+"Trousseau" = "Keychain";
 "Un élément de barre par compte" = "One menu bar item per account";
 "Utilise le jeton du CLI pour lire les quotas sur cursor.com. Désactivé par défaut." = "Uses the CLI token to read quotas on cursor.com. Off by default.";
 "Vos quotas, en un coup d’œil" = "Your quotas at a glance";
@@ -120,3 +134,4 @@
 "restants" = "remaining";
 "réinit." = "resets";
 "réinit. dans" = "resets in";
+"Élément du trousseau existant" = "Existing Keychain item";

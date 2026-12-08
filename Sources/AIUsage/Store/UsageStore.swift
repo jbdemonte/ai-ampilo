@@ -16,12 +16,17 @@ import AIUsageCore
     var binaryPaths: [Provider: String] = [:]
     var versions: [Provider: String] = [:]
     var deferred: [UUID: Date] = [:]
+    var manualDeferred: [UUID: Date] = [:]
     var identityChanged: [UUID: Date] = [:]
     var connecting: Set<UUID> = []
     var active: [UUID: Task<FetchOutcome, Never>] = [:]
     private var renewals: [UUID: Task<Void, Never>] = [:]
+    @ObservationIgnored private var editingAPIKeys: Set<UUID> = []
+    @ObservationIgnored private var removingStoredKeys: Set<UUID> = []
     let paths: AppPaths
-    @ObservationIgnored private let engine = UsageEngine()
+    @ObservationIgnored private let engine: UsageEngine
+    @ObservationIgnored private let apiKeys: any APIKeyStoring
+    @ObservationIgnored private let apiAccountCoordinator: APIKeyAccountCoordinator
     @ObservationIgnored private let scheduler = RefreshScheduler()
     @ObservationIgnored private var knownIdentities: [UUID: ProviderIdentity] = [:] // hashes only
     @ObservationIgnored private var memory = NotificationMemory()
@@ -35,8 +40,11 @@ import AIUsageCore
     @ObservationIgnored private var statuslineSource: DispatchSourceFileSystemObject?
     @ObservationIgnored private var statuslineDates: [UUID: Date] = [:]
 
-    init(paths: AppPaths = .init()) {
+    init(paths: AppPaths = .init(), apiKeys: any APIKeyStoring = KeychainAPIKeyStore(), http: any HTTPClient = URLSessionHTTPClient()) {
         self.paths = paths
+        self.apiKeys = apiKeys
+        self.engine = UsageEngine(deepseek: DeepSeekProvider(keys: apiKeys, http: http))
+        self.apiAccountCoordinator = APIKeyAccountCoordinator(keys: apiKeys)
         do {
             accounts = try paths.read([Account].self, from: "accounts.json") ?? []
             settings = try paths.read(Settings.self, from: "settings.json") ?? .init()
@@ -92,7 +100,7 @@ import AIUsageCore
         await refresh(.scheduled)
     }
     func detectBinaries() async {
-        for provider in Provider.allCases {
+        for provider in Provider.allCases where !provider.usesAPIKey {
             let path = await BinaryLocator().locate(provider, override: settings.binaryOverride(provider))
             binaryPaths[provider] = path
             if let path, let result = try? await ProcessRunner().run(path, arguments: ["--version"], timeout: 5) {
@@ -129,19 +137,29 @@ import AIUsageCore
         }
     }
     private func refreshOne(_ account: Account, reason: RefreshReason) async {
-        guard active[account.id] == nil, renewals[account.id] == nil, !stopping else { return }
+        guard active[account.id] == nil, renewals[account.id] == nil, !stopping,
+              !editingAPIKeys.contains(account.id), accounts.contains(account) else { return }
         let settings = settings
         let task = Task { await engine.refresh(account: account, settings: settings, reason: reason) }
         active[account.id] = task
         let result = await task.value
+        guard active[account.id] == task else { return }
         active[account.id] = nil
         guard !task.isCancelled, !stopping, accounts.contains(where: { $0 == account && $0.enabled }) else { return }
+        if case .skipped(let delay) = result {
+            let until = delay > 0 ? Date().addingTimeInterval(delay) : nil
+            if reason == .account { deferred[account.id] = until }
+            else { manualDeferred[account.id] = until }
+            return
+        }
+        deferred[account.id] = nil
+        manualDeferred[account.id] = nil
         switch result {
-        case .skipped(let delay): deferred[account.id] = Date().addingTimeInterval(delay); return
+        case .skipped: return
         case .missing: states[account.id] = .cliMissing(account.provider)
         case .success(let usage):
             applyIdentity(usage.providerIdentity, for: account.id)
-            states[account.id] = .ok(usage); connecting.remove(account.id); deferred[account.id] = nil
+            states[account.id] = .ok(usage); connecting.remove(account.id)
             await notify(usage, account: account)
         case .failure(let error):
             if let identity = error.identity { applyIdentity(identity, for: account.id) }
@@ -205,7 +223,7 @@ import AIUsageCore
         Task { await refresh(.account, only: account.id) }
     }
     func update(_ account: Account) {
-        guard let index = accounts.firstIndex(where: { $0.id == account.id }) else { return }
+        guard !editingAPIKeys.contains(account.id), let index = accounts.firstIndex(where: { $0.id == account.id }) else { return }
         accounts[index] = account; saveAccounts()
         if account.provider == .cursor && account.cursorWebUsageEnabled != true {
             active[account.id]?.cancel(); states[account.id] = .permissionRequired; saveCache(); return
@@ -213,9 +231,43 @@ import AIUsageCore
         if !account.enabled { active[account.id]?.cancel(); renewals[account.id]?.cancel(); Task { await engine.cancel(account.id) } }
         else { Task { await refresh(.account, only: account.id) } }
     }
+    /// The only save path for an API-key account. Errors surface to the editor and
+    /// nothing is written to the in-memory accounts before accounts.json succeeds.
+    func saveAPIKeyAccount(_ account: Account, apiKey: String?) async throws {
+        let id = account.id
+        guard editingAPIKeys.insert(id).inserted else { throw ErrorKind.storage }
+        defer { editingAPIKeys.remove(id) }
+        let previous = accounts.first { $0.id == id }
+        let cleanedUp = try await apiAccountCoordinator.save(account, apiKey: apiKey, previous: previous) {
+            try invalidateAPIUsage(id)
+        } commit: { updated in
+            var latest = accounts
+            if let index = latest.firstIndex(where: { $0.id == id }) {
+                latest[index] = updated
+            } else {
+                latest.append(updated)
+            }
+            try paths.write(latest, to: "accounts.json")
+            accounts = latest
+        }
+        if !cleanedUp { storageError = L("Impossible de supprimer la clé du trousseau") }
+    }
+
+    private func invalidateAPIUsage(_ id: UUID) throws {
+        // Abort the edit if the previous balance would survive a restart.
+        try writeCache(excluding: id)
+        active.removeValue(forKey: id)?.cancel()
+        states[id] = nil
+        deferred[id] = nil
+        manualDeferred[id] = nil
+    }
+    func hasStoredAPIKey(_ account: Account) async -> Bool {
+        guard account.apiKeySource == .stored else { return false }
+        return (try? await apiKeys.read(account: account)) != nil
+    }
     func rename(_ id: UUID, to label: String) -> Bool {
         let name = label.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty, let index = accounts.firstIndex(where: { $0.id == id }) else { return false }
+        guard !name.isEmpty, !editingAPIKeys.contains(id), let index = accounts.firstIndex(where: { $0.id == id }) else { return false }
         var updated = accounts
         updated[index].label = name
         do {
@@ -224,25 +276,52 @@ import AIUsageCore
             return true
         } catch { storageError = ErrorKind.storage.message; return false }
     }
-    func remove(_ id: UUID) {
+    func remove(_ id: UUID) async {
+        guard editingAPIKeys.insert(id).inserted else { return }
+        defer { editingAPIKeys.remove(id) }
+        if let account = accounts.first(where: { $0.id == id }), account.provider.usesAPIKey, account.apiKeySource == .stored {
+            // Keep the balance on screen until deletion succeeds. Omit it from
+            // concurrent cache writes in case the app exits after deleting the key.
+            removingStoredKeys.insert(id)
+            defer { removingStoredKeys.remove(id) }
+            do { try writeCache() } catch { storageError = ErrorKind.storage.message; return }
+            do { try await apiKeys.delete(for: account) } catch {
+                removingStoredKeys.remove(id)
+                saveCache()
+                storageError = L("Impossible de supprimer la clé du trousseau")
+                return
+            }
+        }
         if let account = accounts.first(where: { $0.id == id }), account.statuslineEnabled == true {
             do { try StatuslineInstallation(paths: paths).uninstall(account: account) } catch { storageError = ErrorKind.storage.message; return }
         }
-        active[id]?.cancel(); renewals[id]?.cancel(); Task { await engine.cancel(id) }
-        accounts.removeAll { $0.id == id }; states[id] = nil; knownIdentities[id] = nil; memory.purge(id)
-        saveAccounts(); saveCache()
-        // Removing a row never logs out or deletes a user's CLI directory.
+        let remaining = accounts.filter { $0.id != id }
+        // A stored key may already have been deleted, even if accounts.json fails.
+        active.removeValue(forKey: id)?.cancel()
+        states[id] = nil
+        renewals[id]?.cancel(); Task { await engine.cancel(id) }
+        do { try paths.write(remaining, to: "accounts.json") }
+        catch { storageError = ErrorKind.storage.message; saveCache(); return }
+        accounts = remaining
+        knownIdentities[id] = nil; memory.purge(id); deferred[id] = nil; manualDeferred[id] = nil
+        saveCache()
     }
     func saveAccounts() { do { try paths.write(accounts, to: "accounts.json") } catch { storageError = ErrorKind.storage.message } }
+    private func writeCache(excluding id: UUID? = nil) throws {
+        let cached = accounts.filter { $0.id != id && !removingStoredKeys.contains($0.id) }.compactMap { account in
+            states[account.id]?.usage.map { CachedAccountUsage($0, knownIdentity: knownIdentities[account.id]) }
+        }
+        try paths.write(CacheDocument(accounts: cached, notifications: memory), to: "cache.json")
+    }
     func saveCache() {
-        let cached = accounts.compactMap { account in states[account.id]?.usage.map { CachedAccountUsage($0, knownIdentity: knownIdentities[account.id]) } }
-        do { try paths.write(CacheDocument(accounts: cached, notifications: memory), to: "cache.json") } catch { storageError = ErrorKind.storage.message }
+        do { try writeCache() } catch { storageError = ErrorKind.storage.message }
     }
     func clearCache() {
         states.removeAll(); knownIdentities.removeAll(); memory = .init(); saveCache()
         Task { await refresh(.manual) }
     }
     func login(_ account: Account) async {
+        guard !account.provider.usesAPIKey else { return }
         guard let binary = await BinaryLocator().locate(account.provider, override: settings.binaryOverride(account.provider)) else { states[account.id] = .cliMissing(account.provider); return }
         do {
             if account.configDirMode != .cliDefault { try FileManager.default.createDirectory(at: account.resolvedConfigDir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700]) }

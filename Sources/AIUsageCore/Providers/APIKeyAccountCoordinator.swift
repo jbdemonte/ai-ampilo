@@ -1,0 +1,58 @@
+import Foundation
+
+/// Keeps credential changes ordered with the widget's account and cache writes.
+/// The commit closure runs on the main actor so it can merge into the latest account list.
+public struct APIKeyAccountCoordinator {
+    private let keys: any APIKeyStoring
+    public init(keys: any APIKeyStoring) { self.keys = keys }
+
+    @MainActor
+    public func save(_ draft: Account, apiKey: String?, previous: Account?,
+                     invalidateUsage: () throws -> Void,
+                     commit: (Account) throws -> Void) async throws -> Bool {
+        var account = draft
+        guard account.provider.usesAPIKey, account.configDirMode == .cliDefault else { throw ErrorKind.invalidConfig }
+        let source = account.apiKeySource ?? .stored
+        account.apiKeySource = source
+        let key = source == .stored && apiKey != "" ? apiKey : nil
+        if let key, !APIKeyFormat.isValid(key) { throw ErrorKind.keyInvalid }
+
+        var previousKey: String?
+        switch source {
+        case .stored:
+            account.apiKeychainService = nil
+            account.apiKeychainAccount = nil
+            if key == nil {
+                _ = try await keys.read(account: account)
+            } else if previous?.apiKeySource == .stored {
+                // A failed settings write must also roll back a replacement key.
+                do { previousKey = try await keys.read(account: account) }
+                catch ErrorKind.keyMissing { /* Allow repairing a missing or invalid item. */ }
+            }
+        case .keychainItem:
+            _ = try KeychainAPIKeyStore.target(for: account)
+        }
+
+        if let previous, key != nil || previous.apiKeySource != source ||
+            previous.apiKeychainService != account.apiKeychainService || previous.apiKeychainAccount != account.apiKeychainAccount {
+            // Evict the old balance durably before a key can change, even if a later
+            // write fails or the app quits between the Keychain and JSON writes.
+            try invalidateUsage()
+        }
+        do {
+            if let key { try await keys.save(key, for: account) }
+            try commit(account)
+        } catch {
+            if key != nil {
+                if let previousKey { try await keys.save(previousKey, for: account) }
+                else { try await keys.delete(for: account) }
+            }
+            throw ErrorKind.storage
+        }
+
+        if let previous, previous.apiKeySource == .stored && source == .keychainItem {
+            do { try await keys.delete(for: previous) } catch { return false }
+        }
+        return true
+    }
+}

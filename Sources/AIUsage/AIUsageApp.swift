@@ -62,16 +62,29 @@ import AIUsageCore
             let usage = store.states[account.id]?.usage
             let title = NSMutableAttributedString(string: " " + account.label, attributes: [.foregroundColor: NSColor.labelColor])
             if store.settings.showPercent {
-                if let value = usage?.remainingPercent(at: store.now) {
+                if let balances = usage?.balances {
+                    if let first = balances.first {
+                        let color: NSColor = usage?.balanceAvailable == false ? .systemRed : .labelColor
+                        title.append(NSAttributedString(string: " " + formatBalance(first), attributes: [.foregroundColor: color]))
+                    } else {
+                        title.append(NSAttributedString(string: " —", attributes: [.foregroundColor: NSColor.systemRed]))
+                    }
+                } else if let value = usage?.remainingPercent(at: store.now) {
                     let blocked = usage?.windows.contains { $0.severity == .blocked } == true
                     let color: NSColor = blocked || value <= 5 ? .systemRed : value <= 20 ? .systemOrange : .labelColor
                     title.append(NSAttributedString(string: " " + (usage?.remainingPercentText(at: store.now) ?? "—"), attributes: [.foregroundColor: color]))
                 } else { title.append(NSAttributedString(string: " —")) }
             }
             item.button?.attributedTitle = title
-            let resetNote = usage?.hasUnconfirmedReset(at: store.now) == true ? " — " + L("Réinitialisation non confirmée") : ""
-            item.button?.toolTip = account.displayName + " — " + L("Quota restant") + resetNote
-            item.button?.setAccessibilityValue((usage?.remainingPercentText(at: store.now) ?? "—") + resetNote)
+            if account.provider.usesAPIKey {
+                let summary = balanceSummary(usage)
+                item.button?.toolTip = account.displayName + " — " + summary
+                item.button?.setAccessibilityValue(summary)
+            } else {
+                let resetNote = usage?.hasUnconfirmedReset(at: store.now) == true ? " — " + L("Réinitialisation non confirmée") : ""
+                item.button?.toolTip = account.displayName + " — " + L("Quota restant") + resetNote
+                item.button?.setAccessibilityValue((usage?.remainingPercentText(at: store.now) ?? "—") + resetNote)
+            }
             item.button?.target = self; item.button?.action = #selector(toggleAccount(_:))
             item.button?.identifier = NSUserInterfaceItemIdentifier(account.id.uuidString)
             statusItems[account.id] = item
