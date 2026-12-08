@@ -318,12 +318,17 @@ struct AccountEditor: View {
         working = true
         defer { working = false }
         guard await save() else { return }
+        if close {
+            // The account is saved: never keep the editor open because the check is rate-limited.
+            let id = account.id
+            Task { await store.refresh(.account, only: id) }
+            dismiss()
+            return
+        }
         await store.refresh(.account, only: account.id)
         if let until = store.deferred[account.id], until > Date() {
             showDeferred = true
-            return
         }
-        if close { dismiss() }
     }
     private func chooseDirectory() {
         let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.allowsMultipleSelection = false
