@@ -112,23 +112,52 @@ extension KeychainAPIKeyStore {
     static func candidates(in dump: String, matching keyword: String) -> [KeychainItemReference] {
         let needle = keyword.lowercased()
         guard !needle.isEmpty else { return [] }
-        var found = Set<KeychainItemReference>()
-        for block in dump.components(separatedBy: "keychain: ") where block.contains("class: \"genp\"") {
-            // Names printed in hexadecimal or with escapes cannot be passed back reliably: skip them.
-            guard let service = attribute("svce", in: block), let account = attribute("acct", in: block),
-                  service.lowercased().contains(needle) || account.lowercased().contains(needle) else { continue }
-            var probe = Account(provider: .deepseek, apiKeySource: .keychainItem)
-            probe.apiKeychainService = service; probe.apiKeychainAccount = account
-            guard (try? target(for: probe)) != nil else { continue }
-            found.insert(.init(service: service, account: account))
+        // A record starts at a `keychain: ` header in column 0; attribute lines are indented.
+        var records: [[Substring]] = []
+        for line in dump.split(separator: "\n", omittingEmptySubsequences: false) {
+            if line.hasPrefix("keychain: ") { records.append([]) }
+            else if !records.isEmpty { records[records.count - 1].append(line) }
         }
-        return found.sorted { ($0.service, $0.account) < ($1.service, $1.account) }
+        var counts: [KeychainItemReference: Int] = [:]
+        for record in records where record.contains("class: \"genp\"") {
+            guard let service = attribute("svce", in: record), let account = attribute("acct", in: record) else { continue }
+            counts[.init(service: service, account: account), default: 0] += 1
+        }
+        // The same names in two keychains are ambiguous: the read takes the first one, so offer neither.
+        return counts.filter { $0.value == 1 }.keys.filter { item in
+            guard item.service.lowercased().contains(needle) || item.account.lowercased().contains(needle) else { return false }
+            var probe = Account(provider: .deepseek, apiKeySource: .keychainItem)
+            probe.apiKeychainService = item.service; probe.apiKeychainAccount = item.account
+            return (try? target(for: probe)) != nil
+        }.sorted { ($0.service, $0.account) < ($1.service, $1.account) }
     }
 
-    private static func attribute(_ name: String, in block: String) -> String? {
-        guard let regex = try? NSRegularExpression(pattern: "^\\s*\"" + name + "\"<blob>=\"([^\"\\\\\\n]+)\"$", options: .anchorsMatchLines),
-              let match = regex.firstMatch(in: block, range: NSRange(block.startIndex..., in: block)),
-              let range = Range(match.range(at: 1), in: block) else { return nil }
-        return String(block[range])
+    /// Reads `"name"<blob>="value"` or the hexadecimal form `security` uses for non-ASCII names.
+    /// Returns nil for anything that cannot be passed back unchanged as an argument.
+    private static func attribute(_ name: String, in record: [Substring]) -> String? {
+        let prefix = "\"" + name + "\"<blob>="
+        for line in record {
+            let trimmed = line.drop { $0 == " " || $0 == "\t" }
+            guard trimmed.hasPrefix(prefix) else { continue }
+            let raw = trimmed.dropFirst(prefix.count)
+            let value: String
+            if raw.hasPrefix("0x") {
+                let hex = Array(raw.dropFirst(2).prefix { $0 != " " }.utf8)
+                guard !hex.isEmpty, hex.count % 2 == 0 else { return nil }
+                var bytes: [UInt8] = []
+                for index in stride(from: 0, to: hex.count, by: 2) {
+                    guard let byte = UInt8(String(decoding: hex[index..<index + 2], as: UTF8.self), radix: 16) else { return nil }
+                    bytes.append(byte)
+                }
+                guard let decoded = String(bytes: bytes, encoding: .utf8) else { return nil }
+                value = decoded
+            } else if raw.count >= 2, raw.hasPrefix("\""), raw.hasSuffix("\"") {
+                value = String(raw.dropFirst().dropLast())
+                guard !value.contains("\""), !value.contains("\\") else { return nil }
+            } else { return nil }
+            guard !value.isEmpty, !value.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7F }) else { return nil }
+            return value
+        }
+        return nil
     }
 }

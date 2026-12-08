@@ -189,6 +189,26 @@ private func decimal(_ value: String) -> Decimal {
             "acct"<blob>=0x64C3A9  "d\\303\\251"
             "svce"<blob>="deepseek-hex"
         keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        class: "genp"
+        attributes:
+            "acct"<blob>=0x610A62  "a\\012b"
+            "svce"<blob>="deepseek-control"
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        class: "genp"
+        attributes:
+            "acct"<blob>="work"
+            "svce"<blob>="keychain: deepseek-work"
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        class: "genp"
+        attributes:
+            "acct"<blob>="twice"
+            "svce"<blob>="deepseek-twice"
+        keychain: "/Users/x/Library/Keychains/other.keychain-db"
+        class: "genp"
+        attributes:
+            "acct"<blob>="twice"
+            "svce"<blob>="deepseek-twice"
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
         class: "inet"
         attributes:
             "acct"<blob>="me"
@@ -202,7 +222,8 @@ private func decimal(_ value: String) -> Decimal {
         """
         let runner = FakeProcessRunner([keychainResult(dump)])
         let items = try await KeychainAPIKeyStore(runner: runner).candidates(matching: "deepseek")
-        #expect(items == [.init(service: "api-keys", account: "DeepSeek-work"), .init(service: "duo-deepseek", account: "duo")])
+        #expect(items == [.init(service: "api-keys", account: "DeepSeek-work"), .init(service: "deepseek-hex", account: "dé"),
+                          .init(service: "duo-deepseek", account: "duo"), .init(service: "keychain: deepseek-work", account: "work")])
         #expect(runner.recorded.map(\.arguments) == [["dump-keychain"]])
         let failing = FakeProcessRunner([keychainResult(code: 1)])
         await #expect(throws: ErrorKind.process) { try await KeychainAPIKeyStore(runner: failing).candidates(matching: "deepseek") }

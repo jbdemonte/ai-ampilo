@@ -260,12 +260,12 @@ struct AccountEditor: View {
             storedKeyExists = false
             if account.provider.usesAPIKey, account.apiKeySource == .keychainItem, keychainItems == nil {
                 // Names only: offer the items that look like this provider's, so nobody has to know them by heart.
-                let items = try? await KeychainAPIKeyStore().candidates(matching: account.provider.rawValue)
-                if !Task.isCancelled, let items {
-                    keychainItems = items
-                    if items.count == 1, account.apiKeychainService == nil, account.apiKeychainAccount == nil {
-                        account.apiKeychainService = items[0].service; account.apiKeychainAccount = items[0].account
-                    }
+                // A matching name does not prove the secret is this provider's: the user picks, nothing is prefilled.
+                do {
+                    let items = try await KeychainAPIKeyStore().candidates(matching: account.provider.rawValue)
+                    if !Task.isCancelled { keychainItems = items }
+                } catch {
+                    if !Task.isCancelled { self.error = L("Impossible de lire les services du trousseau") }
                 }
             }
             guard saved, account.provider.usesAPIKey, account.apiKeySource == .stored else { return }
