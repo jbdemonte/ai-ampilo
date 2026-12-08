@@ -179,8 +179,8 @@ struct AccountEditor: View {
                         if storedKeyExists { Text(L("Clé enregistrée dans le trousseau")).font(.caption).foregroundStyle(.secondary) }
                         SecureField(L("Clé API"), text: $apiKey, prompt: Text(L("Saisissez une clé API")))
                     } else {
-                        TextField(L("Service"), text: Binding(get: { account.apiKeychainService ?? "" }, set: { account.apiKeychainService = $0.isEmpty ? nil : $0 }), prompt: Text("duo-deepseek"))
-                        TextField(L("Compte"), text: Binding(get: { account.apiKeychainAccount ?? "" }, set: { account.apiKeychainAccount = $0.isEmpty ? nil : $0 }), prompt: Text("duo"))
+                        TextField(L("Service"), text: Binding(get: { account.apiKeychainService ?? "" }, set: { account.apiKeychainService = $0.isEmpty ? nil : $0 }), prompt: Text(L("Nom du service dans le trousseau")))
+                        TextField(L("Compte"), text: Binding(get: { account.apiKeychainAccount ?? "" }, set: { account.apiKeychainAccount = $0.isEmpty ? nil : $0 }), prompt: Text(L("Nom du compte dans le trousseau")))
                         Text(L("Le widget lit cet élément sans le modifier.")).font(.caption).foregroundStyle(.secondary)
                     }
                     Link(L("Obtenir une clé…"), destination: account.provider.installURL)

@@ -76,6 +76,8 @@
 "Modèles nommés" = "Named models";
 "Nom" = "Name";
 "Nom du compte" = "Account name";
+"Nom du compte dans le trousseau" = "Account name in Keychain";
+"Nom du service dans le trousseau" = "Service name in Keychain";
 "Notifications" = "Notifications";
 "Obtenir une clé…" = "Get a key…";
 "Opération annulée" = "Operation cancelled";

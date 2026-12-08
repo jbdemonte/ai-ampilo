@@ -76,6 +76,8 @@
 "Modèles nommés" = "Benannte Modelle";
 "Nom" = "Name";
 "Nom du compte" = "Accountname";
+"Nom du compte dans le trousseau" = "Accountname im Schlüsselbund";
+"Nom du service dans le trousseau" = "Dienstname im Schlüsselbund";
 "Notifications" = "Mitteilungen";
 "Obtenir une clé…" = "Schlüssel abrufen…";
 "Opération annulée" = "Vorgang abgebrochen";
