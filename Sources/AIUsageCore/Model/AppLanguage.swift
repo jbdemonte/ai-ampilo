@@ -44,27 +44,19 @@ public enum AppLanguage: String, CaseIterable, Sendable {
     }
 
     /// An explicit setting wins; "system", an empty or an unknown value follow the macOS language order.
-    /// Falls back to English when macOS uses none of the app's languages.
+    /// Each preference is negotiated the way macOS does it (`pt` → Brazilian Portuguese, `nn` → Bokmål,
+    /// `yue-Hant` → Traditional Chinese); English comes after the last preference the app can serve.
     public static func resolve(_ setting: String, preferred: [String] = Locale.preferredLanguages) -> AppLanguage {
         if let explicit = AppLanguage(rawValue: setting) { return explicit }
+        let codes = allCases.map(\.rawValue)
         for identifier in preferred {
-            if let match = match(identifier) { return match }
+            guard let first = Bundle.preferredLocalizations(from: codes, forPreferences: [identifier]).first,
+                  let match = AppLanguage(rawValue: first) else { continue }
+            // The API always returns a candidate and answers English when nothing fits:
+            // only take English for a preference that really is English.
+            if match == .english && Locale(identifier: identifier).language.languageCode?.identifier != "en" { continue }
+            return match
         }
         return .english
-    }
-
-    private static func match(_ identifier: String) -> AppLanguage? {
-        let locale = Locale(identifier: identifier)
-        guard let code = locale.language.languageCode?.identifier else { return nil }
-        let script = locale.language.script?.identifier, region = locale.language.region?.identifier
-        switch code {
-        case "pt": return region == "BR" ? .portuguese : .portuguesePortugal
-        case "zh":
-            if let script { return script == "Hant" ? .traditionalChinese : .simplifiedChinese }
-            return ["TW", "HK", "MO"].contains(region ?? "") ? .traditionalChinese : .simplifiedChinese
-        case "no", "nb": return .norwegianBokmal
-        case "in": return .indonesian
-        default: return AppLanguage(rawValue: code)
-        }
     }
 }

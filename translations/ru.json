@@ -133,7 +133,7 @@
   "Vérifier": "Проверить",
   "maj il y a %d min": "обновлено %d мин назад",
   "possible dans": "доступно через",
-  "pour cent restants": "процентов осталось",
+  "%d pour cent restants": "осталось %d процентов",
   "restants": "осталось",
   "réinit.": "сброс",
   "réinit. dans": "сброс через",

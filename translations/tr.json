@@ -133,7 +133,7 @@
   "Vérifier": "Doğrula",
   "maj il y a %d min": "%d dk önce güncellendi",
   "possible dans": "kullanılabilir:",
-  "pour cent restants": "yüzde kaldı",
+  "%d pour cent restants": "yüzde %d kaldı",
   "restants": "kaldı",
   "réinit.": "sıfırlanma",
   "réinit. dans": "sıfırlanma:",

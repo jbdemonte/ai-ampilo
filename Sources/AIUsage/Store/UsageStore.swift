@@ -48,6 +48,8 @@ import AIUsageCore
         do {
             accounts = try paths.read([Account].self, from: "accounts.json") ?? []
             settings = try paths.read(Settings.self, from: "settings.json") ?? .init()
+            // Resolve the language before the first translated text (cached states, storage error).
+            applyLanguage()
             for account in accounts { try paths.validate(account, among: accounts) }
             let cache = try paths.read(CacheDocument.self, from: "cache.json") ?? .init()
             memory = cache.notifications
@@ -55,8 +57,7 @@ import AIUsageCore
                 states[item.accountId] = .stale(item.restored, reason: L("Identité non vérifiée"))
                 knownIdentities[item.accountId] = item.hashedIdentity
             }
-        } catch { storageError = ErrorKind.storage.message }
-        applyLanguage()
+        } catch { applyLanguage(); storageError = ErrorKind.storage.message }
         ready = true
     }
     var enabledAccounts: [Account] { accounts.filter(\.enabled) }

@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "còn lại %d phần trăm";
 "Abonnement" = "Gói đăng ký";
 "Accès refusé par le fournisseur" = "Nhà cung cấp từ chối truy cập";
 "Accès refusé par le fournisseur — pause de 6 h" = "Nhà cung cấp từ chối truy cập — tạm dừng 6 giờ";
@@ -134,7 +135,6 @@
 "Vérifier" = "Xác minh";
 "maj il y a %d min" = "cập nhật %d phút trước";
 "possible dans" = "khả dụng sau";
-"pour cent restants" = "phần trăm còn lại";
 "restants" = "còn lại";
 "réinit." = "đặt lại";
 "réinit. dans" = "đặt lại sau";

@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "剩余 %d％";
 "Abonnement" = "订阅";
 "Accès refusé par le fournisseur" = "提供商拒绝了访问";
 "Accès refusé par le fournisseur — pause de 6 h" = "提供商拒绝了访问 — 暂停 6 小时";
@@ -134,7 +135,6 @@
 "Vérifier" = "验证";
 "maj il y a %d min" = "%d 分钟前更新";
 "possible dans" = "距可用";
-"pour cent restants" = "％剩余";
 "restants" = "剩余";
 "réinit." = "重置";
 "réinit. dans" = "距重置";

@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "%d per cento rimanente";
 "Abonnement" = "Abbonamento";
 "Accès refusé par le fournisseur" = "Accesso negato dal fornitore";
 "Accès refusé par le fournisseur — pause de 6 h" = "Accesso negato dal fornitore — pausa di 6 h";
@@ -134,7 +135,6 @@
 "Vérifier" = "Verifica";
 "maj il y a %d min" = "aggiornato %d min fa";
 "possible dans" = "disponibile tra";
-"pour cent restants" = "per cento rimanente";
 "restants" = "rimanenti";
 "réinit." = "ripristino";
 "réinit. dans" = "ripristino tra";

@@ -133,7 +133,7 @@
   "Vérifier": "확인",
   "maj il y a %d min": "%d분 전 업데이트",
   "possible dans": "재개까지",
-  "pour cent restants": "퍼센트 남음",
+  "%d pour cent restants": "%d퍼센트 남음",
   "restants": "남음",
   "réinit.": "재설정",
   "réinit. dans": "재설정까지",

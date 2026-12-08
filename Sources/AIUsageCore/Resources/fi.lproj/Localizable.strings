@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "%d prosenttia jäljellä";
 "Abonnement" = "Tilaus";
 "Accès refusé par le fournisseur" = "Palveluntarjoaja esti pääsyn";
 "Accès refusé par le fournisseur — pause de 6 h" = "Palveluntarjoaja esti pääsyn — tauko 6 h";
@@ -134,7 +135,6 @@
 "Vérifier" = "Vahvista";
 "maj il y a %d min" = "päivitetty %d min sitten";
 "possible dans" = "odotusaika";
-"pour cent restants" = "prosenttia jäljellä";
 "restants" = "jäljellä";
 "réinit." = "nollautuu";
 "réinit. dans" = "nollaukseen";

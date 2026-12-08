@@ -69,7 +69,7 @@ struct MenuBarLabel: View {
             }
             let value = usage?.remainingPercent(at: store.now)
             return account.displayName + ": " + (value.map {
-                "\(Int($0.rounded())) " + L("pour cent restants")
+                String(format: L("%d pour cent restants"), Int($0.rounded()))
                     + (usage?.hasUnconfirmedReset(at: store.now) == true ? " — " + L("Réinitialisation non confirmée") : "")
             } ?? "—")
         }.joined(separator: "; ")
@@ -97,7 +97,7 @@ struct GaugeRow: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(window.displayLabel() + (reset ? " — " + L("Réinitialisation non confirmée") : ""))
-        .accessibilityValue("\(Int(percent.rounded())) " + L("pour cent restants"))
+        .accessibilityValue(String(format: L("%d pour cent restants"), Int(percent.rounded())))
         .help(window.resetsAt.map { L("Réinitialisation") + " : " + $0.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(appLocale())) } ?? L("Réinitialisation inconnue"))
     }
 }

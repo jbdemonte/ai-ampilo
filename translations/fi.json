@@ -133,7 +133,7 @@
   "Vérifier": "Vahvista",
   "maj il y a %d min": "päivitetty %d min sitten",
   "possible dans": "odotusaika",
-  "pour cent restants": "prosenttia jäljellä",
+  "%d pour cent restants": "%d prosenttia jäljellä",
   "restants": "jäljellä",
   "réinit.": "nollautuu",
   "réinit. dans": "nollaukseen",

@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "%d procent tilbage";
 "Abonnement" = "Abonnement";
 "Accès refusé par le fournisseur" = "Adgang nægtet af udbyderen";
 "Accès refusé par le fournisseur — pause de 6 h" = "Adgang nægtet af udbyderen — pause i 6 t";
@@ -134,7 +135,6 @@
 "Vérifier" = "Bekræft";
 "maj il y a %d min" = "opdateret for %d min siden";
 "possible dans" = "muligt om";
-"pour cent restants" = "procent tilbage";
 "restants" = "tilbage";
 "réinit." = "nulstilles";
 "réinit. dans" = "nulstilles om";

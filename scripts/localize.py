@@ -19,6 +19,16 @@ if missing:
     raise SystemExit("Missing catalog entries: " + repr(sorted(missing)))
 source_language = catalog["sourceLanguage"]
 languages = {source_language} | {language for entry in catalog["strings"].values() for language in entry.get("localizations", {})}
+# The picker, the catalog and the editable translation files must describe the same languages.
+declared = set(re.findall(r'= "([A-Za-z-]+)"', (root / "Sources/AIUsageCore/Model/AppLanguage.swift").read_text().split("systemSetting")[0]))
+if declared != languages:
+    raise SystemExit("Languages differ between AppLanguage and the catalog: " + repr(sorted(declared ^ languages)))
+# translations/<code>.json is the editable source of the languages it covers: the catalog must agree.
+for file in sorted((root / "translations").glob("*.json")):
+    expected = json.loads(file.read_text())
+    actual = {key: entry.get("localizations", {}).get(file.stem, {}).get("stringUnit", {}).get("value") for key, entry in catalog["strings"].items()}
+    if file.stem not in languages or expected != actual:
+        raise SystemExit(f"Catalog and translations/{file.name} disagree: edit the JSON file, then run scripts/import-translations.py translations")
 for language in sorted(languages):
     lines = ["/* Generated from Localizable.xcstrings. Do not edit. */"]
     for key, entry in sorted(catalog["strings"].items()):

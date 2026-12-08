@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "осталось %d процентов";
 "Abonnement" = "Подписка";
 "Accès refusé par le fournisseur" = "Провайдер отказал в доступе";
 "Accès refusé par le fournisseur — pause de 6 h" = "Провайдер отказал в доступе — пауза 6 ч";
@@ -134,7 +135,6 @@
 "Vérifier" = "Проверить";
 "maj il y a %d min" = "обновлено %d мин назад";
 "possible dans" = "доступно через";
-"pour cent restants" = "процентов осталось";
 "restants" = "осталось";
 "réinit." = "сброс";
 "réinit. dans" = "сброс через";

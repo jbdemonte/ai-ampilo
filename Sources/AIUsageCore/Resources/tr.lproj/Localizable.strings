@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "yüzde %d kaldı";
 "Abonnement" = "Abonelik";
 "Accès refusé par le fournisseur" = "Sağlayıcı erişimi reddetti";
 "Accès refusé par le fournisseur — pause de 6 h" = "Sağlayıcı erişimi reddetti — 6 sa duraklatıldı";
@@ -134,7 +135,6 @@
 "Vérifier" = "Doğrula";
 "maj il y a %d min" = "%d dk önce güncellendi";
 "possible dans" = "kullanılabilir:";
-"pour cent restants" = "yüzde kaldı";
 "restants" = "kaldı";
 "réinit." = "sıfırlanma";
 "réinit. dans" = "sıfırlanma:";

@@ -204,9 +204,9 @@ final class TestClock: @unchecked Sendable {
                                                            "Українська", "Ελληνικά", "Tiếng Việt"])
     }
     @Test(arguments: [
-        (["pt-PT"], "pt-PT"), (["pt"], "pt-PT"), (["pt-BR"], "pt-BR"), (["zh-Hant-TW"], "zh-Hant"), (["zh-TW"], "zh-Hant"),
-        (["zh-Hans-CN"], "zh-Hans"), (["zh-CN"], "zh-Hans"), (["nb-NO"], "nb"), (["no"], "nb"), (["fr-CA", "en"], "fr"),
-        (["xx"], "en"), (["xx", "ja-JP"], "ja"), ([], "en")
+        (["pt-PT"], "pt-PT"), (["pt"], "pt-BR"), (["pt-BR"], "pt-BR"), (["zh-Hant-TW"], "zh-Hant"), (["zh-TW"], "zh-Hant"),
+        (["yue-Hant-HK", "en"], "zh-Hant"), (["zh-Hans-CN"], "zh-Hans"), (["zh-CN"], "zh-Hans"), (["nb-NO"], "nb"), (["no"], "nb"),
+        (["nn-NO", "fr"], "nb"), (["fr-CA", "en"], "fr"), (["xx"], "en"), (["xx", "ja-JP"], "ja"), ([], "en")
     ] as [([String], String)]) func systemLanguageFollowsMacOSPreferences(preferred: [String], expected: String) {
         for setting in [AppLanguage.systemSetting, "", "klingon"] {
             #expect(AppLanguage.resolve(setting, preferred: preferred).rawValue == expected)
@@ -236,6 +236,10 @@ final class TestClock: @unchecked Sendable {
             #expect(window.displayLabel(language: code) != "Semaine · Fable")
             #expect(updatedText != "maj il y a 7 min" && updatedText.contains("7"))
         }
+        // One string per language proves the right table was loaded, not a fallback or a sibling variant.
+        let settingsLabel = ["en": "Settings…", "fr": "Réglages…", "es": "Ajustes…", "pt-PT": "Definições…", "pt-BR": "Ajustes…", "de": "Einstellungen…", "it": "Impostazioni…", "pl": "Ustawienia…", "nl": "Instellingen…", "tr": "Ayarlar…", "id": "Pengaturan…", "cs": "Nastavení…", "ro": "Configurări…", "hu": "Beállítások…", "sv": "Inställningar…", "da": "Indstillinger…", "nb": "Innstillinger…", "fi": "Asetukset…", "ja": "設定…", "ko": "설정…", "zh-Hans": "设置…", "zh-Hant": "設定…", "ru": "Настройки…", "th": "การตั้งค่า…", "uk": "Параметри…", "el": "Ρυθμίσεις…", "vi": "Cài đặt…"]
+        #expect(L("Réglages…", language: code) == settingsLabel[code])
+        #expect(String(format: L("%d pour cent restants", language: code), 13).contains("13"))
         if language != .french {
             #expect(L("Quota restant", language: code) != "Quota restant")
             #expect(L("Réglages…", language: code) != "Réglages…")

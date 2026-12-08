@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "zbývá %d procent";
 "Abonnement" = "Předplatné";
 "Accès refusé par le fournisseur" = "Poskytovatel odepřel přístup";
 "Accès refusé par le fournisseur — pause de 6 h" = "Poskytovatel odepřel přístup — pauza 6 h";
@@ -134,7 +135,6 @@
 "Vérifier" = "Ověřit";
 "maj il y a %d min" = "aktualizováno před %d min";
 "possible dans" = "možné za";
-"pour cent restants" = "procent zbývá";
 "restants" = "zbývá";
 "réinit." = "obnovení";
 "réinit. dans" = "obnovení za";

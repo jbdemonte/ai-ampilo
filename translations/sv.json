@@ -133,7 +133,7 @@
   "Vérifier": "Verifiera",
   "maj il y a %d min": "uppdaterad för %d min sedan",
   "possible dans": "tillgänglig om",
-  "pour cent restants": "procent kvar",
+  "%d pour cent restants": "%d procent kvar",
   "restants": "kvar",
   "réinit.": "återställs",
   "réinit. dans": "återställs om",

@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "%d procent kvar";
 "Abonnement" = "Abonnemang";
 "Accès refusé par le fournisseur" = "Leverantören nekade åtkomst";
 "Accès refusé par le fournisseur — pause de 6 h" = "Leverantören nekade åtkomst — pausad i 6 h";
@@ -134,7 +135,6 @@
 "Vérifier" = "Verifiera";
 "maj il y a %d min" = "uppdaterad för %d min sedan";
 "possible dans" = "tillgänglig om";
-"pour cent restants" = "procent kvar";
 "restants" = "kvar";
 "réinit." = "återställs";
 "réinit. dans" = "återställs om";

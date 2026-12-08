@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "残り %d パーセント";
 "Abonnement" = "サブスクリプション";
 "Accès refusé par le fournisseur" = "プロバイダがアクセスを拒否しました";
 "Accès refusé par le fournisseur — pause de 6 h" = "プロバイダがアクセスを拒否 — 6時間停止中";
@@ -134,7 +135,6 @@
 "Vérifier" = "確認";
 "maj il y a %d min" = "%d分前に更新";
 "possible dans" = "再開まで";
-"pour cent restants" = "パーセント残り";
 "restants" = "残り";
 "réinit." = "リセット";
 "réinit. dans" = "リセットまで";

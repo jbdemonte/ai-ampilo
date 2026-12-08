@@ -133,7 +133,7 @@
   "Vérifier": "验证",
   "maj il y a %d min": "%d 分钟前更新",
   "possible dans": "距可用",
-  "pour cent restants": "％剩余",
+  "%d pour cent restants": "剩余 %d％",
   "restants": "剩余",
   "réinit.": "重置",
   "réinit. dans": "距重置",

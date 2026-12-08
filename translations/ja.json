@@ -133,7 +133,7 @@
   "Vérifier": "確認",
   "maj il y a %d min": "%d分前に更新",
   "possible dans": "再開まで",
-  "pour cent restants": "パーセント残り",
+  "%d pour cent restants": "残り %d パーセント",
   "restants": "残り",
   "réinit.": "リセット",
   "réinit. dans": "リセットまで",

@@ -126,8 +126,9 @@ import AIUsageCore
         }
         store.settings.language = "de"
         await render(SettingsView(store: store), name: "settings-de", size: NSSize(width: 650, height: 570), directory: directory)
-        store.settings.language = language
+        store.settings.language = AppLanguage.english.rawValue
         await render(AccountEditor(store: store, account: Account(provider: .cursor)), name: "cursor-permission", size: NSSize(width: 578, height: 400), directory: directory, fitContent: true)
+        store.settings.language = language
     }
     private func render<V: View>(_ view: V, name: String, size: NSSize, directory: URL, fitContent: Bool = false) async {
         let window = NSWindow(contentRect: NSRect(origin: .init(x: 50, y: 50), size: size), styleMask: [.borderless], backing: .buffered, defer: false)

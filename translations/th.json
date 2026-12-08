@@ -133,7 +133,7 @@
   "Vérifier": "ตรวจสอบ",
   "maj il y a %d min": "อัปเดต %d นาทีที่แล้ว",
   "possible dans": "ใช้ได้ในอีก",
-  "pour cent restants": "เปอร์เซ็นต์ที่เหลือ",
+  "%d pour cent restants": "เหลือ %d เปอร์เซ็นต์",
   "restants": "คงเหลือ",
   "réinit.": "รีเซ็ต",
   "réinit. dans": "รีเซ็ตในอีก",

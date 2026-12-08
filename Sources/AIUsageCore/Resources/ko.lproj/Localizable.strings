@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "%d퍼센트 남음";
 "Abonnement" = "구독";
 "Accès refusé par le fournisseur" = "제공업체가 접근을 거부했습니다";
 "Accès refusé par le fournisseur — pause de 6 h" = "제공업체가 접근을 거부함 — 6시간 일시 정지";
@@ -134,7 +135,6 @@
 "Vérifier" = "확인";
 "maj il y a %d min" = "%d분 전 업데이트";
 "possible dans" = "재개까지";
-"pour cent restants" = "퍼센트 남음";
 "restants" = "남음";
 "réinit." = "재설정";
 "réinit. dans" = "재설정까지";

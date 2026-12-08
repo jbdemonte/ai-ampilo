@@ -1,4 +1,5 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d pour cent restants" = "απομένει %d τοις εκατό";
 "Abonnement" = "Συνδρομή";
 "Accès refusé par le fournisseur" = "Ο πάροχος αρνήθηκε την πρόσβαση";
 "Accès refusé par le fournisseur — pause de 6 h" = "Ο πάροχος αρνήθηκε την πρόσβαση — παύση 6 ώ.";
@@ -134,7 +135,6 @@
 "Vérifier" = "Επαλήθευση";
 "maj il y a %d min" = "ενημερώθηκε πριν από %d λεπ.";
 "possible dans" = "διαθέσιμο σε";
-"pour cent restants" = "τοις εκατό απομένει";
 "restants" = "απομένει";
 "réinit." = "επαναφ.";
 "réinit. dans" = "επαναφ. σε";
