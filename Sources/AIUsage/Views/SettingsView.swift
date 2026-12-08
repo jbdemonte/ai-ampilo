@@ -65,7 +65,11 @@ struct GeneralTab: View {
                 if !AppInstallation.isInApplications(Bundle.main.bundleURL) {
                     Text(L("Placez l’app dans /Applications pour le lancement automatique.")).font(.caption).foregroundStyle(.secondary)
                 }
-                Picker(L("Langue"), selection: $store.settings.language) {
+                Picker(L("Langue"), selection: Binding(get: {
+                    AppLanguage(rawValue: store.settings.language)?.rawValue ?? AppLanguage.systemSetting
+                }, set: { store.settings.language = $0 })) {
+                    Text(L("Système")).tag(AppLanguage.systemSetting)
+                    Divider()
                     ForEach(AppLanguage.allCases, id: \.rawValue) { language in
                         Text(language.nativeName).tag(language.rawValue)
                     }

@@ -124,6 +124,7 @@
 "Support expérimental — session CLI par défaut uniquement." = "Experimental support — default CLI session only.";
 "Supprimer" = "Remove";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Removing an account from the widget keeps its CLI session and folder.";
+"Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Finish signing in in Terminal, then click Verify.";
 "Trop de requêtes — nouvelle tentative différée" = "Too many requests — retry deferred";
 "Trousseau" = "Keychain";

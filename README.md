@@ -31,7 +31,7 @@ Current builds still use the filename `AIUsage.app` and appear as “AI Usage”
 - Configurable refresh interval, last-known values during network outages, and refresh after waking from sleep.
 - Optional alerts at 20% remaining and when a quota is exhausted, disabled by default.
 - Launch at login, light and dark appearances.
-- Six languages: English, French, Italian, Spanish, German, and Brazilian Portuguese.
+- 27 languages: English, Français, Español, Português, Português (Brasil), Deutsch, Italiano, Polski, Nederlands, Türkçe, Bahasa Indonesia, Čeština, Română, Magyar, Svenska, Dansk, Norsk bokmål, Suomi, 日本語, 한국어, 简体中文, 繁體中文, Русский, ไทย, Українська, Ελληνικά, and Tiếng Việt.
 
 The widget tracks **subscription allowance**, which may be shared with other tools from the same provider. For DeepSeek, it displays the prepaid API balance. It does not track individual requests or token costs.
 
@@ -122,7 +122,7 @@ Running `make` alone is equivalent to `make build`. The build targets the curren
 5. For Cursor, explicitly enable **Allow Cursor quotas through the web session** in the account settings. This option uses the CLI token to read quotas from `cursor.com` and is disabled by default.
 6. Use **Edit… → Account name** to rename an account. The name is independent of its subscription plan.
 
-Language, refresh interval, and notifications are under **General**. Executable paths can be set under **Advanced** if automatic detection fails. For Cursor, the widget looks for `cursor-agent` and `agent` in common installation locations.
+The interface follows the language of macOS and can be set in **Settings → General**; if macOS uses a language the widget does not have, it falls back to English. Refresh interval and notifications are also under **General**. Executable paths can be set under **Advanced** if automatic detection fails. For Cursor, the widget looks for `cursor-agent` and `agent` in common installation locations.
 
 Account and model names stay unchanged when you switch languages. Widget labels and dates immediately follow the selected language.
 

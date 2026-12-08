@@ -124,6 +124,7 @@
 "Support expérimental — session CLI par défaut uniquement." = "Experimentelle Unterstützung — nur die Standard-CLI-Sitzung.";
 "Supprimer" = "Entfernen";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Beim Entfernen eines Accounts aus dem Widget bleiben CLI-Sitzung und Ordner erhalten.";
+"Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Schließe die Anmeldung in Terminal ab und klicke dann auf Prüfen.";
 "Trop de requêtes — nouvelle tentative différée" = "Zu viele Anfragen — erneuter Versuch später";
 "Trousseau" = "Schlüsselbund";

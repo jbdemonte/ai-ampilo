@@ -248,7 +248,7 @@ public struct Settings: Codable, Equatable, Sendable {
     public var notify100 = false
     public var perAccountMenu = false
     public var extraUsage = false
-    public var language = "fr"
+    public var language = AppLanguage.systemSetting
     public var claudeBinary = ""
     public var codexBinary = ""
     public var additionalBinaries: [String: String]?

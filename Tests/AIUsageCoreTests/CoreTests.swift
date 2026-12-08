@@ -195,6 +195,29 @@ final class TestClock: @unchecked Sendable {
 
 
 @Suite struct DisplayLanguageTests {
+    @Test func languageListMatchesThePicker() {
+        #expect(AppLanguage.allCases.map(\.rawValue) == ["en", "fr", "es", "pt-PT", "pt-BR", "de", "it", "pl", "nl", "tr", "id", "cs", "ro", "hu",
+                                                         "sv", "da", "nb", "fi", "ja", "ko", "zh-Hans", "zh-Hant", "ru", "th", "uk", "el", "vi"])
+        #expect(AppLanguage.allCases.map(\.nativeName) == ["English", "Français", "Español", "Português", "Português (Brasil)", "Deutsch", "Italiano",
+                                                           "Polski", "Nederlands", "Türkçe", "Bahasa Indonesia", "Čeština", "Română", "Magyar", "Svenska",
+                                                           "Dansk", "Norsk bokmål", "Suomi", "日本語", "한국어", "简体中文", "繁體中文", "Русский", "ไทย",
+                                                           "Українська", "Ελληνικά", "Tiếng Việt"])
+    }
+    @Test(arguments: [
+        (["pt-PT"], "pt-PT"), (["pt"], "pt-PT"), (["pt-BR"], "pt-BR"), (["zh-Hant-TW"], "zh-Hant"), (["zh-TW"], "zh-Hant"),
+        (["zh-Hans-CN"], "zh-Hans"), (["zh-CN"], "zh-Hans"), (["nb-NO"], "nb"), (["no"], "nb"), (["fr-CA", "en"], "fr"),
+        (["xx"], "en"), (["xx", "ja-JP"], "ja"), ([], "en")
+    ] as [([String], String)]) func systemLanguageFollowsMacOSPreferences(preferred: [String], expected: String) {
+        for setting in [AppLanguage.systemSetting, "", "klingon"] {
+            #expect(AppLanguage.resolve(setting, preferred: preferred).rawValue == expected)
+        }
+    }
+    @Test func explicitLanguageWinsAndNewInstallsFollowTheSystem() throws {
+        #expect(AppLanguage.resolve("de", preferred: ["ja-JP"]) == .german)
+        #expect(Settings().language == AppLanguage.systemSetting)
+        let old = #"{"interval":300,"showPercent":true,"notify80":false,"notify100":false,"perAccountMenu":false,"extraUsage":false,"language":"fr","claudeBinary":"","codexBinary":""}"#
+        #expect(try JSONDecoder().decode(Settings.self, from: Data(old.utf8)).language == "fr")
+    }
     @Test(arguments: AppLanguage.allCases) func everySelectableLanguageHasPackagedTranslations(language: AppLanguage) throws {
         let code = language.rawValue
         let expected: [String: (String, String)] = [
@@ -202,10 +225,17 @@ final class TestClock: @unchecked Sendable {
             "it": ("Settimana", "aggiornato 7 min fa"), "es": ("Semana", "actualizado hace 7 min"),
             "de": ("Woche", "vor 7 Min. aktualisiert"), "pt-BR": ("Semana", "atualizado há 7 min")
         ]
-        let (week, updated) = try #require(expected[code])
         let window = UsageWindow(id: "claude:weekly_scoped:fable:", label: "Semaine · Fable", percent: 87)
-        #expect(window.displayLabel(language: code) == week + " · Fable")
-        #expect(String(format: L("maj il y a %d min", language: code), locale: appLocale(code), 7) == updated)
+        let updatedText = String(format: L("maj il y a %d min", language: code), locale: appLocale(code), 7)
+        if let (week, updated) = expected[code] {
+            #expect(window.displayLabel(language: code) == week + " · Fable")
+            #expect(updatedText == updated)
+        } else {
+            // Languages added in 1.1: the packaged table must load and keep the format argument.
+            #expect(window.displayLabel(language: code).hasSuffix(" · Fable"))
+            #expect(window.displayLabel(language: code) != "Semaine · Fable")
+            #expect(updatedText != "maj il y a 7 min" && updatedText.contains("7"))
+        }
         if language != .french {
             #expect(L("Quota restant", language: code) != "Quota restant")
             #expect(L("Réglages…", language: code) != "Réglages…")

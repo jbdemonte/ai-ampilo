@@ -120,7 +120,7 @@ import AIUsageCore
         await render(SettingsView(store: store), name: "settings", size: NSSize(width: 650, height: 570), directory: directory)
         await render(AccountsTab(store: store).padding(16), name: "settings-accounts", size: NSSize(width: 650, height: 280), directory: directory)
         await render(AdvancedTab(store: store).padding(16), name: "settings-advanced", size: NSSize(width: 650, height: 530), directory: directory)
-        for language in AppLanguage.allCases where language != .english {
+        for language in [AppLanguage.french, .italian, .spanish, .german, .portuguese] {
             store.settings.language = language.rawValue
             await render(PopoverView(store: store), name: "popover-" + language.rawValue, size: NSSize(width: 320, height: 620), directory: directory, fitContent: true)
         }

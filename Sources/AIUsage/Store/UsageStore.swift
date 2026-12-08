@@ -118,12 +118,14 @@ import AIUsageCore
         ["--demo", "--render-demo", "--render-context"].contains(where: ProcessInfo.processInfo.arguments.contains)
     }
     private func applyLanguage() {
+        // L() and appLocale() read the resolved code, never "system".
+        let language = AppLanguage.resolve(settings.language).rawValue
         if isDemo {
             var arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
-            arguments["AIUsageLanguage"] = settings.language
+            arguments["AIUsageLanguage"] = language
             UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
         } else {
-            UserDefaults.standard.set(settings.language, forKey: "AIUsageLanguage")
+            UserDefaults.standard.set(language, forKey: "AIUsageLanguage")
         }
     }
     private func schedule() async {
