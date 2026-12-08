@@ -215,7 +215,7 @@ struct PopoverView: View {
                     Button(L("Quitter")) { NSApp.terminate(nil) }.keyboardShortcut("q")
                 }
             }.buttonStyle(.plain).padding(14)
-        }.frame(width: 320).fixedSize(horizontal: false, vertical: true).background(.regularMaterial)
+        }.frame(width: 320).fixedSize(horizontal: false, vertical: true).background(.regularMaterial).focusEffectDisabled()
         .onAppear { if store.lastRefresh.map({ Date().timeIntervalSince($0) > 60 }) ?? true { Task { await store.refresh(.popover, only: only) } } }
     }
     private func showSettings() {

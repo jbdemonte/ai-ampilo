@@ -33,7 +33,7 @@ struct SettingsView: View {
             GeneralTab(store: store).tabItem { Label(L("Général"), systemImage: "gearshape") }
             AccountsTab(store: store).tabItem { Label(L("Comptes"), systemImage: "person.2") }
             AdvancedTab(store: store).tabItem { Label(L("Avancé"), systemImage: "slider.horizontal.3") }
-        }.padding(16).frame(width: 610, height: 530)
+        }.padding(16).frame(width: 610, height: 530).focusEffectDisabled()
     }
 }
 struct GeneralTab: View {
@@ -235,7 +235,7 @@ struct AccountEditor: View {
                 Button(L("Enregistrer")) { Task { await finishEditing(close: true) } }.keyboardShortcut(.defaultAction)
                     .disabled(working && account.provider.usesAPIKey)
             }
-        }.padding(24).frame(width: 530)
+        }.padding(24).frame(width: 530).focusEffectDisabled()
         .onChange(of: account.configDirMode) { _, mode in
             account.configDir = mode == .dedicated ? store.paths.file("accounts/\(account.id)/\(account.provider.rawValue)") : nil
         }
