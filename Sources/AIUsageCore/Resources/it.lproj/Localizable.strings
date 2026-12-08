@@ -10,6 +10,7 @@
 "Ajoutez un compte dans les réglages." = "Aggiungi un account nelle impostazioni.";
 "Alerte quand le quota est épuisé" = "Avvisa quando la quota è esaurita";
 "Alerte à 20 % restants" = "Avvisa al 20% rimanente";
+"Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Nessun elemento corrispondente trovato nel portachiavi. Inserisci servizio e account.";
 "Aucune fenêtre de quota disponible" = "Nessun periodo di quota disponibile";
 "Automatique" = "Automatico";
 "Autoriser dans les Réglages Système…" = "Consenti in Impostazioni di Sistema…";
@@ -137,3 +138,4 @@
 "réinit." = "ripristino";
 "réinit. dans" = "ripristino tra";
 "Élément du trousseau existant" = "Elemento esistente del portachiavi";
+"Éléments trouvés" = "Elementi trovati";

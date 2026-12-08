@@ -10,6 +10,7 @@
 "Ajoutez un compte dans les réglages." = "Adicione uma conta nos ajustes.";
 "Alerte quand le quota est épuisé" = "Alertar quando a cota se esgotar";
 "Alerte à 20 % restants" = "Alertar quando restarem 20%";
+"Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Nenhum item correspondente encontrado no Keychain. Informe o serviço e a conta.";
 "Aucune fenêtre de quota disponible" = "Nenhum período de cota disponível";
 "Automatique" = "Automático";
 "Autoriser dans les Réglages Système…" = "Permitir nos Ajustes do Sistema…";
@@ -137,3 +138,4 @@
 "réinit." = "renova";
 "réinit. dans" = "renova em";
 "Élément du trousseau existant" = "Item existente do Keychain";
+"Éléments trouvés" = "Itens encontrados";

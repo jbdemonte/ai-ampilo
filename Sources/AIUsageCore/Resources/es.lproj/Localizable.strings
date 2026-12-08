@@ -10,6 +10,7 @@
 "Ajoutez un compte dans les réglages." = "Añade una cuenta en los ajustes.";
 "Alerte quand le quota est épuisé" = "Avisar cuando se agote la cuota";
 "Alerte à 20 % restants" = "Avisar cuando quede un 20 %";
+"Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "No se encontró ningún elemento correspondiente en el llavero. Introduce su servicio y su cuenta.";
 "Aucune fenêtre de quota disponible" = "No hay períodos de cuota disponibles";
 "Automatique" = "Automático";
 "Autoriser dans les Réglages Système…" = "Permitir en Ajustes del Sistema…";
@@ -137,3 +138,4 @@
 "réinit." = "restablece";
 "réinit. dans" = "se restablece en";
 "Élément du trousseau existant" = "Elemento existente del llavero";
+"Éléments trouvés" = "Elementos encontrados";

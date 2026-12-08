@@ -10,6 +10,7 @@
 "Ajoutez un compte dans les réglages." = "Füge in den Einstellungen einen Account hinzu.";
 "Alerte quand le quota est épuisé" = "Bei aufgebrauchtem Kontingent benachrichtigen";
 "Alerte à 20 % restants" = "Bei 20 % Restkontingent benachrichtigen";
+"Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Kein passender Eintrag im Schlüsselbund gefunden. Gib Dienst und Account ein.";
 "Aucune fenêtre de quota disponible" = "Keine Kontingentzeiträume verfügbar";
 "Automatique" = "Automatisch";
 "Autoriser dans les Réglages Système…" = "In den Systemeinstellungen erlauben…";
@@ -137,3 +138,4 @@
 "réinit." = "Zurücksetzung";
 "réinit. dans" = "Zurücksetzung in";
 "Élément du trousseau existant" = "Vorhandener Schlüsselbund-Eintrag";
+"Éléments trouvés" = "Gefundene Einträge";

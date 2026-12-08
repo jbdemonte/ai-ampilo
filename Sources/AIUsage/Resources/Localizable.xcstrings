@@ -4693,6 +4693,74 @@
           }
         }
       }
+    },
+    "Éléments trouvés": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Items found"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elementi trovati"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elementos encontrados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefundene Einträge"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itens encontrados"
+          }
+        }
+      }
+    },
+    "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching item found in Keychain. Enter its service and account."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun elemento corrispondente trovato nel portachiavi. Inserisci servizio e account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ningún elemento correspondiente en el llavero. Introduce su servicio y su cuenta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein passender Eintrag im Schlüsselbund gefunden. Gib Dienst und Account ein."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum item correspondente encontrado no Keychain. Informe o serviço e a conta."
+          }
+        }
+      }
     }
   }
 }

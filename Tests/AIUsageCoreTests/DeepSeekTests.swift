@@ -159,6 +159,54 @@ private func decimal(_ value: String) -> Decimal {
         #expect(call.executable == "/usr/bin/security")
         #expect(call.arguments == ["find-generic-password", "-s", KeychainAPIKeyStore.widgetService, "-a", id.uuidString, "-w"])
     }
+    @Test func candidatesListMatchingNamesWithoutReadingSecrets() async throws {
+        let dump = """
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        version: 512
+        class: "genp"
+        attributes:
+            0x00000007 <blob>="duo-deepseek"
+            "acct"<blob>="duo"
+            "svce"<blob>="duo-deepseek"
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        class: "genp"
+        attributes:
+            "acct"<blob>="DeepSeek-work"
+            "svce"<blob>="api-keys"
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        class: "genp"
+        attributes:
+            "acct"<blob>="11111111-1111-4111-8111-111111111111"
+            "svce"<blob>="\(KeychainAPIKeyStore.widgetService)"
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        class: "genp"
+        attributes:
+            "acct"<blob>=<NULL>
+            "svce"<blob>="deepseek-no-account"
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        class: "genp"
+        attributes:
+            "acct"<blob>=0x64C3A9  "d\\303\\251"
+            "svce"<blob>="deepseek-hex"
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        class: "inet"
+        attributes:
+            "acct"<blob>="me"
+            "srvr"<blob>="platform.deepseek.com"
+            "svce"<blob>="deepseek-web"
+        keychain: "/Users/x/Library/Keychains/login.keychain-db"
+        class: "genp"
+        attributes:
+            "acct"<blob>="jbd"
+            "svce"<blob>="Claude Code-credentials"
+        """
+        let runner = FakeProcessRunner([keychainResult(dump)])
+        let items = try await KeychainAPIKeyStore(runner: runner).candidates(matching: "deepseek")
+        #expect(items == [.init(service: "api-keys", account: "DeepSeek-work"), .init(service: "duo-deepseek", account: "duo")])
+        #expect(runner.recorded.map(\.arguments) == [["dump-keychain"]])
+        let failing = FakeProcessRunner([keychainResult(code: 1)])
+        await #expect(throws: ErrorKind.process) { try await KeychainAPIKeyStore(runner: failing).candidates(matching: "deepseek") }
+    }
     @Test func externalItemArguments() async throws {
         var account = deepSeekAccount(source: .keychainItem)
         account.apiKeychainService = "duo-deepseek"

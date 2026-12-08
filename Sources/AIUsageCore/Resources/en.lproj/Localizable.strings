@@ -10,6 +10,7 @@
 "Ajoutez un compte dans les réglages." = "Add an account in Settings.";
 "Alerte quand le quota est épuisé" = "Alert when quota is exhausted";
 "Alerte à 20 % restants" = "Alert at 20% remaining";
+"Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "No matching item found in Keychain. Enter its service and account.";
 "Aucune fenêtre de quota disponible" = "No quota windows available";
 "Automatique" = "Automatic";
 "Autoriser dans les Réglages Système…" = "Allow in System Settings…";
@@ -137,3 +138,4 @@
 "réinit." = "resets";
 "réinit. dans" = "resets in";
 "Élément du trousseau existant" = "Existing Keychain item";
+"Éléments trouvés" = "Items found";

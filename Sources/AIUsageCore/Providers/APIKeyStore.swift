@@ -91,3 +91,44 @@ public struct KeychainAPIKeyStore: APIKeyStoring {
         guard result.exitCode == 0 else { throw ErrorKind.storage }
     }
 }
+
+/// A generic password the user may point an API-key account at. Holds names only, never a secret.
+public struct KeychainItemReference: Identifiable, Hashable, Sendable {
+    public var service: String
+    public var account: String
+    public var id: String { service + "\u{0}" + account }
+    public init(service: String, account: String) { self.service = service; self.account = account }
+}
+
+extension KeychainAPIKeyStore {
+    /// Lists generic passwords whose service or account name contains `keyword`.
+    /// `dump-keychain` without `-d` prints attributes only: no secret is read and macOS asks nothing.
+    public func candidates(matching keyword: String) async throws -> [KeychainItemReference] {
+        let result = try await run(["dump-keychain"])
+        guard result.exitCode == 0 else { throw ErrorKind.process }
+        return Self.candidates(in: String(decoding: result.stdout, as: UTF8.self), matching: keyword)
+    }
+
+    static func candidates(in dump: String, matching keyword: String) -> [KeychainItemReference] {
+        let needle = keyword.lowercased()
+        guard !needle.isEmpty else { return [] }
+        var found = Set<KeychainItemReference>()
+        for block in dump.components(separatedBy: "keychain: ") where block.contains("class: \"genp\"") {
+            // Names printed in hexadecimal or with escapes cannot be passed back reliably: skip them.
+            guard let service = attribute("svce", in: block), let account = attribute("acct", in: block),
+                  service.lowercased().contains(needle) || account.lowercased().contains(needle) else { continue }
+            var probe = Account(provider: .deepseek, apiKeySource: .keychainItem)
+            probe.apiKeychainService = service; probe.apiKeychainAccount = account
+            guard (try? target(for: probe)) != nil else { continue }
+            found.insert(.init(service: service, account: account))
+        }
+        return found.sorted { ($0.service, $0.account) < ($1.service, $1.account) }
+    }
+
+    private static func attribute(_ name: String, in block: String) -> String? {
+        guard let regex = try? NSRegularExpression(pattern: "^\\s*\"" + name + "\"<blob>=\"([^\"\\\\\\n]+)\"$", options: .anchorsMatchLines),
+              let match = regex.firstMatch(in: block, range: NSRange(block.startIndex..., in: block)),
+              let range = Range(match.range(at: 1), in: block) else { return nil }
+        return String(block[range])
+    }
+}

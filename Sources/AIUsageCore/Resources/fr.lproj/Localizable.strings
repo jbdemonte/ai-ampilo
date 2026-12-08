@@ -10,6 +10,7 @@
 "Ajoutez un compte dans les réglages." = "Ajoutez un compte dans les réglages.";
 "Alerte quand le quota est épuisé" = "Alerte quand le quota est épuisé";
 "Alerte à 20 % restants" = "Alerte à 20 % restants";
+"Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte.";
 "Aucune fenêtre de quota disponible" = "Aucune fenêtre de quota disponible";
 "Automatique" = "Automatique";
 "Autoriser dans les Réglages Système…" = "Autoriser dans les Réglages Système…";
@@ -137,3 +138,4 @@
 "réinit." = "réinit.";
 "réinit. dans" = "réinit. dans";
 "Élément du trousseau existant" = "Élément du trousseau existant";
+"Éléments trouvés" = "Éléments trouvés";
