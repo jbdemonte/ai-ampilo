@@ -175,8 +175,12 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         try Data("{}".utf8).write(to: ownerURL(maintained, account: other))
         let maintenanceStore = HistoryStore(paths: maintained)
         // An orphan written a moment ago may belong to an account that was just added.
+        // Its older owner file stays with it: samples are never left without their owner.
+        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-7200)],
+                                              ofItemAtPath: ownerURL(maintained, account: other).path)
         maintenanceStore.maintain(keeping: [kept], now: Date())
         #expect(FileManager.default.fileExists(atPath: sampleURL(maintained, account: other).path))
+        #expect(FileManager.default.fileExists(atPath: ownerURL(maintained, account: other).path))
         maintenanceStore.maintain(keeping: [kept], now: Date().addingTimeInterval(7200))
         #expect(FileManager.default.fileExists(atPath: sampleURL(maintained, account: kept).path))
         #expect((try? Data(contentsOf: sampleURL(maintained, account: kept)))?.isEmpty == true)
@@ -239,11 +243,16 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         store.restoreStaged(account)
         #expect(store.samples(for: account, since: .distantPast).count == 1)
         #expect(FileManager.default.fileExists(atPath: ownerURL(paths, account: account).path))
+        // An account that has not refreshed for hours: its files are old when the key change starts.
+        for url in [sampleURL(paths, account: account), ownerURL(paths, account: account)] {
+            try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-7200)], ofItemAtPath: url.path)
+        }
         try store.stage(account)
         // A stage in progress is recent whatever the age of its samples; an abandoned one is removed.
         store.maintain(keeping: [account], now: Date().addingTimeInterval(1800))
         store.restoreStaged(account)
         #expect(store.samples(for: account, since: .distantPast).count == 1)
+        #expect(FileManager.default.fileExists(atPath: ownerURL(paths, account: account).path))
         try store.stage(account)
         store.maintain(keeping: [account], now: Date().addingTimeInterval(7200))
         store.restoreStaged(account)

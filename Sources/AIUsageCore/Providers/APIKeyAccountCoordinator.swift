@@ -40,16 +40,21 @@ public struct APIKeyAccountCoordinator {
             // write fails or the app quits between the Keychain and JSON writes.
             try invalidateUsage()
         }
+        var keySaved = false
         do {
-            if let key { try await keys.save(key, for: account) }
+            if let key { try await keys.save(key, for: account); keySaved = true }
             try commit(account)
         } catch {
             if key != nil {
-                // Tell the caller before rethrowing: the replacement key may still be the active one.
                 do {
                     if let previousKey { try await keys.save(previousKey, for: account) }
                     else { try await keys.delete(for: account) }
-                } catch { rollbackFailed(); throw error }
+                } catch {
+                    // Only a key that was actually written can still be the active one: tell the caller
+                    // before rethrowing. If the save itself failed, the credential never changed.
+                    if keySaved { rollbackFailed() }
+                    throw error
+                }
             }
             throw ErrorKind.storage
         }

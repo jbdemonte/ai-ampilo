@@ -74,9 +74,13 @@ import AIUsageCore
     /// A missing or unreadable accounts.json is not a list of accounts: nothing is deleted from it.
     private func maintainHistoryIfDue() {
         guard !isDemo, Date().timeIntervalSince(lastHistoryMaintenance ?? .distantPast) > 86400 else { return }
-        lastHistoryMaintenance = Date()
         // Read again now: the file may have been restored or repaired since launch.
-        guard let persisted = try? paths.read([Account].self, from: "accounts.json") else { return }
+        guard let persisted = try? paths.read([Account].self, from: "accounts.json") else {
+            // Not a day lost: try again in five minutes.
+            lastHistoryMaintenance = Date().addingTimeInterval(300 - 86400)
+            return
+        }
+        lastHistoryMaintenance = Date()
         let history = history, ids = Set(accounts.map(\.id)).union(persisted.map(\.id))
         // A month of samples takes up to a second to parse: not on the main thread.
         Task.detached(priority: .utility) { history.maintain(keeping: ids) }
