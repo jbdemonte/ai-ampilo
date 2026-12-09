@@ -25,24 +25,35 @@ struct HistoryPreset {
 
 @MainActor enum HistoryWindow {
     private static var window: NSWindow?
+    private static let defaultSize = NSSize(width: 760, height: 540)
 
     static func show(store: UsageStore, account: UUID?) {
         let target = account ?? store.enabledAccounts.first?.id
         let window: NSWindow
+        let isNew = self.window == nil
         if let existing = self.window {
             window = existing
         } else {
-            window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 540),
+            window = NSWindow(contentRect: NSRect(origin: .zero, size: defaultSize),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
             window.isReleasedWhenClosed = false
             window.contentMinSize = NSSize(width: 620, height: 440)
-            window.center()
             self.window = window
         }
         window.title = L("Historique")
         // Replacing the content picks up the current language and account.
-        window.contentViewController = NSHostingController(rootView: HistoryView(store: store, account: target))
+        let controller = NSHostingController(rootView: HistoryView(store: store, account: target))
+        // Otherwise the window shrinks to the smallest size the view accepts.
+        controller.sizingOptions = []
+        let frame = window.frame
+        window.contentViewController = controller
+        if isNew {
+            window.setContentSize(defaultSize)
+            window.center()
+        } else {
+            window.setFrame(frame, display: true)
+        }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }
@@ -258,18 +269,29 @@ struct HistoryPreset {
     }
 
     private var topBar: some View {
-        HStack(spacing: 12) {
-            accountControl
-            Spacer(minLength: 8)
-            Picker("", selection: rangeBinding) {
-                ForEach(HistoryRange.allCases, id: \.self) { range in
-                    Text(rangeTitle(range)).tag(range)
-                }
+        // A long account name next to eight ranges is wider than a narrow window: wrap instead of overflowing.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                accountControl
+                Spacer(minLength: 8)
+                rangeControl
             }
-            .labelsHidden()
-            .pickerStyle(.segmented)
-            .fixedSize()
+            VStack(alignment: .leading, spacing: 8) {
+                accountControl
+                rangeControl
+            }
         }
+    }
+
+    private var rangeControl: some View {
+        Picker("", selection: rangeBinding) {
+            ForEach(HistoryRange.allCases, id: \.self) { range in
+                Text(rangeTitle(range)).tag(range)
+            }
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .fixedSize()
     }
 
     @ViewBuilder private var accountControl: some View {
