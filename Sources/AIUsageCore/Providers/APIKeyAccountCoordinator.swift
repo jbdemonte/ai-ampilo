@@ -9,6 +9,7 @@ public struct APIKeyAccountCoordinator {
     @MainActor
     public func save(_ draft: Account, apiKey: String?, previous: Account?,
                      invalidateUsage: () throws -> Void,
+                     rollbackFailed: () -> Void = {},
                      commit: (Account) throws -> Void) async throws -> Bool {
         var account = draft
         guard account.provider.usesAPIKey, account.configDirMode == .cliDefault else { throw ErrorKind.invalidConfig }
@@ -44,8 +45,11 @@ public struct APIKeyAccountCoordinator {
             try commit(account)
         } catch {
             if key != nil {
-                if let previousKey { try await keys.save(previousKey, for: account) }
-                else { try await keys.delete(for: account) }
+                // Tell the caller before rethrowing: the replacement key may still be the active one.
+                do {
+                    if let previousKey { try await keys.save(previousKey, for: account) }
+                    else { try await keys.delete(for: account) }
+                } catch { rollbackFailed(); throw error }
             }
             throw ErrorKind.storage
         }

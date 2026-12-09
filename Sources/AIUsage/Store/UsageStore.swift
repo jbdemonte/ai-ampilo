@@ -27,7 +27,6 @@ import AIUsageCore
     let paths: AppPaths
     @ObservationIgnored private let history: HistoryStore
     @ObservationIgnored private var lastHistoryMaintenance: Date?
-    @ObservationIgnored private var accountsReadable = false
     @ObservationIgnored private var demoCreatedAt = Date()
     @ObservationIgnored private var demoHistoryCleared = false
     @ObservationIgnored private let engine: UsageEngine
@@ -59,7 +58,6 @@ import AIUsageCore
         applyLanguage()
         do {
             accounts = try paths.read([Account].self, from: "accounts.json") ?? []
-            accountsReadable = true
             for account in accounts { try paths.validate(account, among: accounts) }
             let cache = try paths.read(CacheDocument.self, from: "cache.json") ?? .init()
             memory = cache.notifications
@@ -75,10 +73,11 @@ import AIUsageCore
     /// Retention and orphan cleanup, at launch then daily, whether or not refreshes succeed.
     /// A missing or unreadable accounts.json is not a list of accounts: nothing is deleted from it.
     private func maintainHistoryIfDue() {
-        guard !isDemo, accountsReadable, FileManager.default.fileExists(atPath: paths.file("accounts.json").path),
-              Date().timeIntervalSince(lastHistoryMaintenance ?? .distantPast) > 86400 else { return }
+        guard !isDemo, Date().timeIntervalSince(lastHistoryMaintenance ?? .distantPast) > 86400 else { return }
         lastHistoryMaintenance = Date()
-        let history = history, ids = Set(accounts.map(\.id))
+        // Read again now: the file may have been restored or repaired since launch.
+        guard let persisted = try? paths.read([Account].self, from: "accounts.json") else { return }
+        let history = history, ids = Set(accounts.map(\.id)).union(persisted.map(\.id))
         // A month of samples takes up to a second to parse: not on the main thread.
         Task.detached(priority: .utility) { history.maintain(keeping: ids) }
     }
@@ -232,7 +231,6 @@ import AIUsageCore
         guard incoming != ProviderIdentity() else { return }
         // The history has its own persisted owner: a logout or a cache reset forgets the identity
         // here, and a refresh can reveal a new user without returning any quota.
-        if !isDemo, history.checkOwner(id, hashedIdentity: incoming) { historyRevision += 1 }
         if let old = knownIdentities[id] {
             switch old.compare(to: incoming) {
             case .different:
@@ -249,6 +247,10 @@ import AIUsageCore
             case .incomparable: break
             }
         } else { knownIdentities[id] = incoming }
+        // The history has its own persisted owner: a logout or a cache reset forgets the identity
+        // here, and a refresh can reveal a new user without returning any quota. Checked after the
+        // purge above so that the new owner stays recorded.
+        if !isDemo, history.checkOwner(id, hashedIdentity: incoming) { historyRevision += 1 }
     }
     func add(_ account: Account) throws {
         try paths.validate(account, among: accounts)
@@ -273,22 +275,27 @@ import AIUsageCore
         defer { editingAPIKeys.remove(id) }
         let previous = accounts.first { $0.id == id }
         // The history is set aside while the key changes, then dropped on success or put back on rollback.
-        var staged = false
+        var staged = false, keyUncertain = false
         let cleanedUp: Bool
         do {
-            cleanedUp = try await saveAPIKey(account, apiKey: apiKey, previous: previous) { staged = true }
+            cleanedUp = try await saveAPIKey(account, apiKey: apiKey, previous: previous) { staged = true } rollbackFailed: { keyUncertain = true }
         } catch {
-            if staged { history.restoreStaged(id); historyRevision += 1 }
+            // Balances of an unknown key must not continue the previous curve.
+            if staged, keyUncertain { history.discardStaged(id) }
+            else if staged { history.restoreStaged(id); historyRevision += 1 }
             throw error
         }
         if staged { history.discardStaged(id) }
         if !cleanedUp { storageError = L("Impossible de supprimer la clé du trousseau") }
     }
-    private func saveAPIKey(_ account: Account, apiKey: String?, previous: Account?, staged: () -> Void) async throws -> Bool {
+    private func saveAPIKey(_ account: Account, apiKey: String?, previous: Account?, staged: () -> Void,
+                            rollbackFailed: () -> Void) async throws -> Bool {
         let id = account.id
         return try await apiAccountCoordinator.save(account, apiKey: apiKey, previous: previous) {
             try invalidateAPIUsage(id)
             staged()
+        } rollbackFailed: {
+            rollbackFailed()
         } commit: { updated in
             var latest = accounts
             if let index = latest.firstIndex(where: { $0.id == id }) {

@@ -62,6 +62,7 @@ struct HistoryPreset {
     }
 
     private struct Derived: Sendable {
+        var mode = HistoryMode.remaining
         var keys: [String] = []
         var points: [String: [HistoryPoint]] = [:]
         var buckets: [String: [HistoryBucket]] = [:]
@@ -70,8 +71,11 @@ struct HistoryPreset {
         nonisolated init() {}
 
         nonisolated init(samples: [HistorySample], range: HistoryRange, mode: HistoryMode, now: Date) {
+            self.mode = mode
             keys = HistoryMath.keys(in: samples, range: range, now: now)
             for key in keys {
+                // A superseded request stops between two series.
+                if Task.isCancelled { break }
                 summaries[key] = HistoryMath.summary(samples, key: key, range: range, now: now)
                 switch mode {
                 case .remaining:
@@ -186,12 +190,16 @@ struct HistoryPreset {
     private func compute() async {
         let key = computeKey, snapshot = samples
         // A month of samples takes a few tenths of a second: not on the main thread.
-        let result = await Task.detached(priority: .userInitiated) {
-            Derived(samples: snapshot, range: key.range, mode: key.mode, now: key.now)
-        }.value
+        // Not a detached task: this one is cancelled with the request it serves.
+        let result = await Self.derive(snapshot, range: key.range, mode: key.mode, now: key.now)
         guard !Task.isCancelled else { return }
         derived = result
         updateActiveKeys(with: result.keys)
+    }
+
+    private nonisolated static func derive(_ samples: [HistorySample], range: HistoryRange, mode: HistoryMode,
+                                           now: Date) async -> Derived {
+        Derived(samples: samples, range: range, mode: mode, now: now)
     }
 
     private func reconcileSelection() {
@@ -330,7 +338,8 @@ struct HistoryPreset {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            switch mode {
+            // The mode of the computed data, not the one just selected: its points arrive a moment later.
+            switch derived.mode {
             case .remaining: remainingChart
             case .pace: paceCharts
             case .cumulative: cumulativeChart

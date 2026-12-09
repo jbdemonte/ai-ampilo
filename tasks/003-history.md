@@ -84,9 +84,9 @@ public final class HistoryStore: @unchecked Sendable {
 - `remove` : supprime les deux fichiers du compte et sa mémoire (un relevé identique au précédent sera donc réécrit). Un fichier absent n'est pas une erreur.
 - `removeAll` : supprime tout le contenu de `history/` et toute la mémoire.
 - `checkOwner` : applique l'étape 1 de `record` à une identité déjà hachée, sans échantillon ; renvoie `true` si l'historique a été purgé.
-- `stage` / `restoreStaged` / `discardStaged` : mettent l'historique de côté (fichiers renommés en `.staged`, ni lus ni complétés), le remettent en place ou le suppriment. Un fichier `.staged` de plus d'une heure est supprimé par `maintain`.
+- `stage` / `restoreStaged` / `discardStaged` : mettent l'historique de côté (fichiers renommés en `.staged`, ni lus ni complétés), le remettent en place ou le suppriment. `stage` date les fichiers mis de côté de l'instant de l'opération et annule ses déplacements s'il échoue en route ; un fichier `.staged` de plus d'une heure est supprimé par `maintain`.
 - `samples` ne garde le verrou que pour lire le fichier, pas pour le décoder ; `maintain` le prend fichier par fichier.
-- `maintain(keeping:)` : supprime les fichiers de `history/` dont l'UUID n'est pas dans `accounts` (orphelins), et applique la rétention de l'étape 2 à chaque fichier restant, même si le compte ne reçoit plus de relevé. Ne lève pas : journalise.
+- `maintain(keeping:)` : supprime les fichiers de `history/` dont l'UUID n'est pas dans `accounts` (orphelins) et qui n'ont pas été modifiés depuis une heure (un compte tout juste ajouté n'est pas un orphelin), et applique la rétention de l'étape 2 à chaque fichier restant, même si le compte ne reçoit plus de relevé. Ne lève pas : journalise.
 
 ## Calculs (`Sources/AIUsageCore/Model/HistoryMath.swift`, nouveau)
 
@@ -186,10 +186,10 @@ Toutes reçoivent **tout** l'historique du compte, trié : la référence `high`
 - **Enregistrer** : uniquement dans `refreshOne`, cas `.success`, après `states[account.id] = .ok(usage)` : `if history.record(usage) { historyRevision += 1 }`. Rien d'autre n'enregistre : ni les états restaurés du cache, ni la statusline, ni les états périmés ou en erreur.
 - **Supprimer l'historique d'un compte** :
   - dans `remove(_:)`, une fois `accounts.json` réécrit (échec → `storageError`, comme les autres écritures) ;
-  - dans `invalidateAPIUsage`, par `try history.stage(id)` : la clé API change, le solde suivant peut être celui d'un autre compte, et un échec doit annuler la modification comme le fait déjà l'écriture du cache. `saveAPIKeyAccount` supprime ensuite l'historique mis de côté si le changement aboutit, et le remet en place s'il est annulé. Un simple renommage ne passe pas par là et garde l'historique.
+  - dans `invalidateAPIUsage`, par `try history.stage(id)` : la clé API change, le solde suivant peut être celui d'un autre compte, et un échec doit annuler la modification comme le fait déjà l'écriture du cache. `saveAPIKeyAccount` supprime ensuite l'historique mis de côté si le changement aboutit, et le remet en place s'il est annulé ; si l'ancienne clé n'a pas pu être rétablie (`rollbackFailed` du coordinateur), il le supprime aussi, la clé active étant incertaine. Un simple renommage ne passe pas par là et garde l'historique.
   - dans `applyIdentity`, pour toute identité non vide : `history.checkOwner` (et `historyRevision += 1` s'il a purgé), puis `history.remove` dans le cas `.different` : une identité reçue avec une réponse en échec masque aussitôt l'ancienne courbe, même après une déconnexion ;
   - le changement de propriétaire est de toute façon revérifié dans `HistoryStore.record` (étape 1), y compris après une déconnexion ou « Réinitialiser le cache », qui font oublier l'identité à `UsageStore`.
-- **Au lancement puis une fois par jour** (hors démo), depuis l'horloge du store et non depuis les actualisations, hors du fil principal, seulement si `accounts.json` existe et a été lu sans erreur : `history.maintain(keeping: Set(accounts.map(\.id)))`.
+- **Au lancement puis une fois par jour** (hors démo), depuis l'horloge du store et non depuis les actualisations, hors du fil principal, seulement si `accounts.json`, relu à ce moment-là, existe et se décode : `history.maintain` reçoit les comptes en mémoire et ceux du fichier.
 - `clearCache()` ne touche pas à l'historique.
 - Nouvelles méthodes :
   - `func history(for account: UUID) async -> [HistorySample]` : tout l'historique du compte, lu hors du fil principal (`Task.detached`, en capturant le `HistoryStore` avant de quitter le fil principal) ;

@@ -174,12 +174,23 @@ public final class HistoryStore: @unchecked Sendable {
     public func stage(_ account: UUID) throws {
         lock.lock(); defer { lock.unlock() }
         let fileManager = FileManager.default
-        for url in [sampleURL(account), ownerURL(account)] {
-            let staged = url.appendingPathExtension(Self.stagedExtension)
-            if fileManager.fileExists(atPath: staged.path) { try fileManager.removeItem(at: staged) }
-            if fileManager.fileExists(atPath: url.path) { try fileManager.moveItem(at: url, to: staged) }
-        }
         states[account] = nil
+        var moved: [(live: URL, staged: URL)] = []
+        do {
+            for url in [sampleURL(account), ownerURL(account)] {
+                let staged = url.appendingPathExtension(Self.stagedExtension)
+                if fileManager.fileExists(atPath: staged.path) { try fileManager.removeItem(at: staged) }
+                guard fileManager.fileExists(atPath: url.path) else { continue }
+                try fileManager.moveItem(at: url, to: staged)
+                moved.append((url, staged))
+                // A rename keeps the date of the last sample: maintenance measures the age of the stage.
+                try fileManager.setAttributes([.modificationDate: Date()], ofItemAtPath: staged.path)
+            }
+        } catch {
+            // The credential stays as it was: so does its history.
+            for pair in moved { try? fileManager.moveItem(at: pair.staged, to: pair.live) }
+            throw error
+        }
     }
 
     /// Puts a staged history back after the credential change was rolled back.
@@ -266,6 +277,10 @@ public final class HistoryStore: @unchecked Sendable {
                 }
                 guard suffix == ".jsonl" || suffix == ".owner.json" else { continue }
                 if !accounts.contains(id) {
+                    // An account added after the caller listed its accounts has a recent file: leave it
+                    // to the next run rather than delete a history that just started.
+                    let modified = (try? fileManager.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date
+                    guard now.timeIntervalSince(modified ?? .distantPast) > 3600 else { continue }
                     do { try fileManager.removeItem(at: url) }
                     catch let error as CocoaError where error.code == .fileNoSuchFile {}
                     states[id] = nil
