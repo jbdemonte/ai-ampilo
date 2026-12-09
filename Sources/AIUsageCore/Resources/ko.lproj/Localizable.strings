@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d시간";
+"%d j" = "%d일";
 "%d pour cent restants" = "%d퍼센트 남음";
 "Abonnement" = "구독";
 "Accès refusé par le fournisseur" = "제공업체가 접근을 거부했습니다";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "할당량 소진 시 알림";
 "Alerte à 20 % restants" = "20% 남았을 때 알림";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "키체인에서 일치하는 항목을 찾을 수 없습니다. 서비스와 계정을 입력하십시오.";
+"Aucune donnée sur cette période" = "이 기간의 데이터가 없습니다";
 "Aucune fenêtre de quota disponible" = "사용 가능한 할당량 기간 없음";
 "Automatique" = "자동";
 "Autoriser dans les Réglages Système…" = "시스템 설정에서 허용…";
@@ -35,9 +38,11 @@
 "Comptes" = "계정";
 "Connecté" = "연결됨";
 "Connexion requise" = "로그인 필요";
+"Consommé sur la période" = "기간 사용량";
 "Copier la commande" = "명령어 복사";
 "Crédits supplémentaires" = "추가 크레딧";
 "Crédits supplémentaires Claude" = "Claude 추가 크레딧";
+"Cumul" = "누적";
 "Diagnostic" = "진단";
 "Données locales de Claude Code" = "Claude Code 로컬 데이터";
 "Dossier de configuration" = "구성 폴더";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "요청 시간 초과";
 "Détecter les binaires" = "바이너리 감지";
 "Détection automatique" = "자동 감지";
+"Effacer l’historique" = "기록 지우기";
 "Enregistrer" = "저장";
 "Expiration" = "만료";
 "Exporter un diagnostic…" = "진단 내보내기…";
@@ -54,6 +60,8 @@
 "Fermer" = "닫기";
 "Fournisseur temporairement indisponible" = "제공업체를 일시적으로 사용할 수 없음";
 "Général" = "일반";
+"Historique" = "기록";
+"Historique…" = "기록…";
 "Hors ligne — dernières valeurs connues" = "오프라인 — 마지막으로 확인된 값";
 "Identité changée" = "계정 신원이 변경됨";
 "Identité non vérifiée" = "계정 신원이 확인되지 않음";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI 실행 실패";
 "Le widget lit cet élément sans le modifier." = "위젯은 이 항목을 읽기만 하고 수정하지 않습니다.";
 "Lister les services" = "서비스 목록 보기";
+"L’historique se remplit à chaque actualisation." = "기록은 새로 고칠 때마다 채워집니다.";
 "Modifier…" = "편집…";
 "Modèles nommés" = "지정 모델";
 "Nom" = "이름";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "다음 새로 고침 시 인증 정보가 갱신됨";
 "Renouvellement en cours…" = "인증 정보 갱신 중…";
 "Requêtes premium" = "프리미엄 요청";
+"Restant" = "남은 양";
+"Rythme" = "속도";
 "Réglages…" = "설정…";
 "Réinitialisation" = "재설정";
 "Réinitialisation inconnue" = "재설정 시간 알 수 없음";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "위젯에서 계정을 삭제해도 CLI 세션과 폴더는 유지됩니다.";
 "Système" = "시스템";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Terminal에서 로그인을 완료한 다음 ‘확인’을 클릭하십시오.";
+"Tient jusqu’à la réinitialisation" = "재설정까지 유지";
 "Trop de requêtes — nouvelle tentative différée" = "요청이 너무 많음 — 재시도 연기됨";
 "Trousseau" = "키체인";
 "Un élément de barre par compte" = "계정마다 메뉴 막대 항목 표시";
@@ -140,3 +152,4 @@
 "réinit. dans" = "재설정까지";
 "Élément du trousseau existant" = "기존 키체인 항목";
 "Éléments trouvés" = "찾은 항목";
+"Épuisé vers %@" = "%@경 고갈";

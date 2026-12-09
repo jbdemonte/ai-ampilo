@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d h";
+"%d j" = "%d d";
 "%d pour cent restants" = "zbývá %d procent";
 "Abonnement" = "Předplatné";
 "Accès refusé par le fournisseur" = "Poskytovatel odepřel přístup";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Upozornit při vyčerpání kvóty";
 "Alerte à 20 % restants" = "Upozornit při zbývajících 20 %";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "V Klíčence nebyla nalezena odpovídající položka. Zadejte její službu a účet.";
+"Aucune donnée sur cette période" = "Žádná data za toto období";
 "Aucune fenêtre de quota disponible" = "Žádné okno kvóty není k dispozici";
 "Automatique" = "Automaticky";
 "Autoriser dans les Réglages Système…" = "Povolit v Nastavení systému…";
@@ -35,9 +38,11 @@
 "Comptes" = "Účty";
 "Connecté" = "Připojeno";
 "Connexion requise" = "Vyžadováno přihlášení";
+"Consommé sur la période" = "Spotřebováno za období";
 "Copier la commande" = "Zkopírovat příkaz";
 "Crédits supplémentaires" = "Dodatečné kredity";
 "Crédits supplémentaires Claude" = "Dodatečné kredity Claude";
+"Cumul" = "Kumulativně";
 "Diagnostic" = "Diagnostika";
 "Données locales de Claude Code" = "Místní data Claude Code";
 "Dossier de configuration" = "Konfigurační složka";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Vypršel časový limit";
 "Détecter les binaires" = "Vyhledat binární soubory";
 "Détection automatique" = "Automatická detekce";
+"Effacer l’historique" = "Vymazat historii";
 "Enregistrer" = "Uložit";
 "Expiration" = "Vypršení platnosti";
 "Exporter un diagnostic…" = "Exportovat diagnostiku…";
@@ -54,6 +60,8 @@
 "Fermer" = "Zavřít";
 "Fournisseur temporairement indisponible" = "Poskytovatel je dočasně nedostupný";
 "Général" = "Obecné";
+"Historique" = "Historie";
+"Historique…" = "Historie…";
 "Hors ligne — dernières valeurs connues" = "Offline — poslední známé hodnoty";
 "Identité changée" = "Identita účtu se změnila";
 "Identité non vérifiée" = "Identita účtu není ověřena";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI selhalo";
 "Le widget lit cet élément sans le modifier." = "Widget tuto položku čte, aniž by ji měnil.";
 "Lister les services" = "Vypsat služby";
+"L’historique se remplit à chaque actualisation." = "Historie se doplňuje při každé aktualizaci.";
 "Modifier…" = "Upravit…";
 "Modèles nommés" = "Pojmenované modely";
 "Nom" = "Název";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Přihlašovací údaje se obnoví při příští aktualizaci";
 "Renouvellement en cours…" = "Obnovování přihlašovacích údajů…";
 "Requêtes premium" = "Prémiové požadavky";
+"Restant" = "Zbývá";
+"Rythme" = "Tempo";
 "Réglages…" = "Nastavení…";
 "Réinitialisation" = "Obnovení";
 "Réinitialisation inconnue" = "Čas obnovení neznámý";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Při odstranění účtu z widgetu zůstane jeho relace CLI i složka zachována.";
 "Système" = "Systém";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Dokončete přihlášení v aplikaci Terminal a pak klikněte na Ověřit.";
+"Tient jusqu’à la réinitialisation" = "Vydrží do obnovení";
 "Trop de requêtes — nouvelle tentative différée" = "Příliš mnoho požadavků — další pokus odložen";
 "Trousseau" = "Klíčenka";
 "Un élément de barre par compte" = "Jedna položka řádku nabídek na účet";
@@ -140,3 +152,4 @@
 "réinit. dans" = "obnovení za";
 "Élément du trousseau existant" = "Existující položka Klíčenky";
 "Éléments trouvés" = "Nalezené položky";
+"Épuisé vers %@" = "Vyčerpáno kolem %@";

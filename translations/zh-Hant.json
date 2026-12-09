@@ -139,5 +139,18 @@
   "réinit. dans": "距重置",
   "Élément du trousseau existant": "現有的鑰匙圈項目",
   "Éléments trouvés": "找到的項目",
-  "Système": "系統"
+  "Système": "系統",
+  "Historique": "歷史",
+  "Historique…": "歷史…",
+  "%d h": "%d 小時",
+  "%d j": "%d 天",
+  "Restant": "剩餘",
+  "Rythme": "速度",
+  "Cumul": "累計",
+  "Aucune donnée sur cette période": "此期間沒有資料",
+  "L’historique se remplit à chaque actualisation.": "每次重新整理都會記錄歷史。",
+  "Consommé sur la période": "期間已用",
+  "Épuisé vers %@": "約 %@ 用盡",
+  "Tient jusqu’à la réinitialisation": "可維持到重置",
+  "Effacer l’historique": "清除歷史"
 }

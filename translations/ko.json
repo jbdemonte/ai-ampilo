@@ -139,5 +139,18 @@
   "réinit. dans": "재설정까지",
   "Élément du trousseau existant": "기존 키체인 항목",
   "Éléments trouvés": "찾은 항목",
-  "Système": "시스템"
+  "Système": "시스템",
+  "Historique": "기록",
+  "Historique…": "기록…",
+  "%d h": "%d시간",
+  "%d j": "%d일",
+  "Restant": "남은 양",
+  "Rythme": "속도",
+  "Cumul": "누적",
+  "Aucune donnée sur cette période": "이 기간의 데이터가 없습니다",
+  "L’historique se remplit à chaque actualisation.": "기록은 새로 고칠 때마다 채워집니다.",
+  "Consommé sur la période": "기간 사용량",
+  "Épuisé vers %@": "%@경 고갈",
+  "Tient jusqu’à la réinitialisation": "재설정까지 유지",
+  "Effacer l’historique": "기록 지우기"
 }

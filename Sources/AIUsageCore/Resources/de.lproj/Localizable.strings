@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d h";
+"%d j" = "%d T";
 "%d pour cent restants" = "%d Prozent verbleibend";
 "Abonnement" = "Abonnement";
 "Accès refusé par le fournisseur" = "Zugriff vom Anbieter verweigert";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Bei aufgebrauchtem Kontingent benachrichtigen";
 "Alerte à 20 % restants" = "Bei 20 % Restkontingent benachrichtigen";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Kein passender Eintrag im Schlüsselbund gefunden. Gib Dienst und Account ein.";
+"Aucune donnée sur cette période" = "Keine Daten für diesen Zeitraum";
 "Aucune fenêtre de quota disponible" = "Keine Kontingentzeiträume verfügbar";
 "Automatique" = "Automatisch";
 "Autoriser dans les Réglages Système…" = "In den Systemeinstellungen erlauben…";
@@ -35,9 +38,11 @@
 "Comptes" = "Accounts";
 "Connecté" = "Angemeldet";
 "Connexion requise" = "Anmeldung erforderlich";
+"Consommé sur la période" = "Im Zeitraum verbraucht";
 "Copier la commande" = "Befehl kopieren";
 "Crédits supplémentaires" = "Zusätzliche Credits";
 "Crédits supplémentaires Claude" = "Zusätzliche Claude-Credits";
+"Cumul" = "Kumuliert";
 "Diagnostic" = "Diagnose";
 "Données locales de Claude Code" = "Lokale Daten von Claude Code";
 "Dossier de configuration" = "Konfigurationsordner";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Zeitüberschreitung";
 "Détecter les binaires" = "Programme erkennen";
 "Détection automatique" = "Automatische Erkennung";
+"Effacer l’historique" = "Verlauf löschen";
 "Enregistrer" = "Speichern";
 "Expiration" = "Ablauf";
 "Exporter un diagnostic…" = "Diagnose exportieren…";
@@ -54,6 +60,8 @@
 "Fermer" = "Schließen";
 "Fournisseur temporairement indisponible" = "Anbieter vorübergehend nicht verfügbar";
 "Général" = "Allgemein";
+"Historique" = "Verlauf";
+"Historique…" = "Verlauf…";
 "Hors ligne — dernières valeurs connues" = "Offline — zuletzt bekannte Werte";
 "Identité changée" = "Account-Identität geändert";
 "Identité non vérifiée" = "Account-Identität nicht bestätigt";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI fehlgeschlagen";
 "Le widget lit cet élément sans le modifier." = "Das Widget liest diesen Eintrag, ohne ihn zu ändern.";
 "Lister les services" = "Dienste auflisten";
+"L’historique se remplit à chaque actualisation." = "Der Verlauf füllt sich mit jeder Aktualisierung.";
 "Modifier…" = "Bearbeiten…";
 "Modèles nommés" = "Benannte Modelle";
 "Nom" = "Name";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Erneuerung bei der nächsten Aktualisierung";
 "Renouvellement en cours…" = "Zugangsdaten werden erneuert…";
 "Requêtes premium" = "Premium-Anfragen";
+"Restant" = "Verbleibend";
+"Rythme" = "Tempo";
 "Réglages…" = "Einstellungen…";
 "Réinitialisation" = "Zurücksetzung";
 "Réinitialisation inconnue" = "Zeitpunkt der Zurücksetzung unbekannt";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Beim Entfernen eines Accounts aus dem Widget bleiben CLI-Sitzung und Ordner erhalten.";
 "Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Schließe die Anmeldung in Terminal ab und klicke dann auf Prüfen.";
+"Tient jusqu’à la réinitialisation" = "Reicht bis zur Zurücksetzung";
 "Trop de requêtes — nouvelle tentative différée" = "Zu viele Anfragen — erneuter Versuch später";
 "Trousseau" = "Schlüsselbund";
 "Un élément de barre par compte" = "Ein Menüleistenelement pro Account";
@@ -140,3 +152,4 @@
 "réinit. dans" = "Zurücksetzung in";
 "Élément du trousseau existant" = "Vorhandener Schlüsselbund-Eintrag";
 "Éléments trouvés" = "Gefundene Einträge";
+"Épuisé vers %@" = "Aufgebraucht gegen %@";

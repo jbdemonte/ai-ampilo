@@ -139,5 +139,18 @@
   "réinit. dans": "сброс через",
   "Élément du trousseau existant": "Существующий объект Связки ключей",
   "Éléments trouvés": "Найденные объекты",
-  "Système": "Системный"
+  "Système": "Системный",
+  "Historique": "История",
+  "Historique…": "История…",
+  "%d h": "%d ч",
+  "%d j": "%d дн.",
+  "Restant": "Остаток",
+  "Rythme": "Темп",
+  "Cumul": "Накопительно",
+  "Aucune donnée sur cette période": "Нет данных за этот период",
+  "L’historique se remplit à chaque actualisation.": "История пополняется при каждом обновлении.",
+  "Consommé sur la période": "Израсходовано за период",
+  "Épuisé vers %@": "Закончится около %@",
+  "Tient jusqu’à la réinitialisation": "Хватит до сброса",
+  "Effacer l’historique": "Очистить историю"
 }

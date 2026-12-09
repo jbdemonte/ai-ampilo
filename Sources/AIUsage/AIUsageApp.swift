@@ -128,6 +128,12 @@ import AIUsageCore
         await render(SettingsView(store: store), name: "settings-de", size: NSSize(width: 650, height: 570), directory: directory)
         store.settings.language = AppLanguage.english.rawValue
         await render(AccountEditor(store: store, account: Account(provider: .cursor)), name: "cursor-permission", size: NSSize(width: 578, height: 400), directory: directory, fitContent: true)
+        if let claude = store.accounts.first(where: { $0.provider == .claude }) {
+            let samples = await store.history(for: claude.id)
+            let preset = HistoryPreset(samples: samples, range: .h24, mode: .remaining, now: samples.last?.t ?? Date())
+            await render(HistoryView(store: store, account: claude.id, preset: preset), name: "history-light", size: NSSize(width: 760, height: 540), directory: directory)
+            await render(HistoryView(store: store, account: claude.id, preset: preset), name: "history-dark", size: NSSize(width: 760, height: 540), directory: directory)
+        }
         store.settings.language = language
     }
     private func render<V: View>(_ view: V, name: String, size: NSSize, directory: URL, fitContent: Bool = false) async {

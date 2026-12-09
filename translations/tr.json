@@ -139,5 +139,18 @@
   "réinit. dans": "sıfırlanma:",
   "Élément du trousseau existant": "Mevcut Anahtar Zinciri öğesi",
   "Éléments trouvés": "Bulunan öğeler",
-  "Système": "Sistem"
+  "Système": "Sistem",
+  "Historique": "Geçmiş",
+  "Historique…": "Geçmiş…",
+  "%d h": "%d sa",
+  "%d j": "%d g",
+  "Restant": "Kalan",
+  "Rythme": "Hız",
+  "Cumul": "Kümülatif",
+  "Aucune donnée sur cette période": "Bu dönem için veri yok",
+  "L’historique se remplit à chaque actualisation.": "Geçmiş her yenilemede doldurulur.",
+  "Consommé sur la période": "Dönemde kullanılan",
+  "Épuisé vers %@": "Yaklaşık %@ tarihinde tükenir",
+  "Tient jusqu’à la réinitialisation": "Sıfırlanmaya kadar yeter",
+  "Effacer l’historique": "Geçmişi sil"
 }

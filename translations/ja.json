@@ -139,5 +139,18 @@
   "réinit. dans": "リセットまで",
   "Élément du trousseau existant": "既存のキーチェーン項目",
   "Éléments trouvés": "見つかった項目",
-  "Système": "システム"
+  "Système": "システム",
+  "Historique": "履歴",
+  "Historique…": "履歴…",
+  "%d h": "%d時間",
+  "%d j": "%d日",
+  "Restant": "残り",
+  "Rythme": "ペース",
+  "Cumul": "累計",
+  "Aucune donnée sur cette période": "この期間のデータはありません",
+  "L’historique se remplit à chaque actualisation.": "履歴は更新のたびに記録されます。",
+  "Consommé sur la période": "期間中の使用量",
+  "Épuisé vers %@": "%@ 頃に枯渇",
+  "Tient jusqu’à la réinitialisation": "リセットまで持ちます",
+  "Effacer l’historique": "履歴を消去"
 }

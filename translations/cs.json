@@ -139,5 +139,18 @@
   "réinit. dans": "obnovení za",
   "Élément du trousseau existant": "Existující položka Klíčenky",
   "Éléments trouvés": "Nalezené položky",
-  "Système": "Systém"
+  "Système": "Systém",
+  "Historique": "Historie",
+  "Historique…": "Historie…",
+  "%d h": "%d h",
+  "%d j": "%d d",
+  "Restant": "Zbývá",
+  "Rythme": "Tempo",
+  "Cumul": "Kumulativně",
+  "Aucune donnée sur cette période": "Žádná data za toto období",
+  "L’historique se remplit à chaque actualisation.": "Historie se doplňuje při každé aktualizaci.",
+  "Consommé sur la période": "Spotřebováno za období",
+  "Épuisé vers %@": "Vyčerpáno kolem %@",
+  "Tient jusqu’à la réinitialisation": "Vydrží do obnovení",
+  "Effacer l’historique": "Vymazat historii"
 }

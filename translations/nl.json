@@ -139,5 +139,18 @@
   "réinit. dans": "reset over",
   "Élément du trousseau existant": "Bestaand sleutelhangeronderdeel",
   "Éléments trouvés": "Gevonden onderdelen",
-  "Système": "Systeem"
+  "Système": "Systeem",
+  "Historique": "Geschiedenis",
+  "Historique…": "Geschiedenis…",
+  "%d h": "%d u",
+  "%d j": "%d d",
+  "Restant": "Resterend",
+  "Rythme": "Tempo",
+  "Cumul": "Cumulatief",
+  "Aucune donnée sur cette période": "Geen gegevens voor deze periode",
+  "L’historique se remplit à chaque actualisation.": "De geschiedenis wordt bij elke vernieuwing aangevuld.",
+  "Consommé sur la période": "Verbruikt in de periode",
+  "Épuisé vers %@": "Raakt op rond %@",
+  "Tient jusqu’à la réinitialisation": "Houdt tot de reset",
+  "Effacer l’historique": "Geschiedenis wissen"
 }

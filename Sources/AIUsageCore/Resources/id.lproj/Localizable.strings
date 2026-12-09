@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d j";
+"%d j" = "%d hr";
 "%d pour cent restants" = "%d persen tersisa";
 "Abonnement" = "Langganan";
 "Accès refusé par le fournisseur" = "Akses ditolak oleh penyedia";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Beri tahu saat kuota habis";
 "Alerte à 20 % restants" = "Beri tahu saat tersisa 20%";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Tidak ada item yang cocok di Rantai Kunci. Masukkan layanan dan akunnya.";
+"Aucune donnée sur cette période" = "Tidak ada data untuk periode ini";
 "Aucune fenêtre de quota disponible" = "Tidak ada jendela kuota tersedia";
 "Automatique" = "Otomatis";
 "Autoriser dans les Réglages Système…" = "Izinkan di Pengaturan Sistem…";
@@ -35,9 +38,11 @@
 "Comptes" = "Akun";
 "Connecté" = "Terhubung";
 "Connexion requise" = "Perlu masuk";
+"Consommé sur la période" = "Terpakai selama periode";
 "Copier la commande" = "Salin perintah";
 "Crédits supplémentaires" = "Kredit tambahan";
 "Crédits supplémentaires Claude" = "Kredit tambahan Claude";
+"Cumul" = "Kumulatif";
 "Diagnostic" = "Diagnostik";
 "Données locales de Claude Code" = "Data lokal Claude Code";
 "Dossier de configuration" = "Folder konfigurasi";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Waktu permintaan habis";
 "Détecter les binaires" = "Deteksi biner";
 "Détection automatique" = "Deteksi otomatis";
+"Effacer l’historique" = "Hapus riwayat";
 "Enregistrer" = "Simpan";
 "Expiration" = "Kedaluwarsa";
 "Exporter un diagnostic…" = "Ekspor diagnostik…";
@@ -54,6 +60,8 @@
 "Fermer" = "Tutup";
 "Fournisseur temporairement indisponible" = "Penyedia sementara tidak tersedia";
 "Général" = "Umum";
+"Historique" = "Riwayat";
+"Historique…" = "Riwayat…";
 "Hors ligne — dernières valeurs connues" = "Offline — nilai terakhir yang diketahui";
 "Identité changée" = "Identitas akun berubah";
 "Identité non vérifiée" = "Identitas akun belum diverifikasi";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI gagal";
 "Le widget lit cet élément sans le modifier." = "Widget membaca item ini tanpa mengubahnya.";
 "Lister les services" = "Tampilkan daftar layanan";
+"L’historique se remplit à chaque actualisation." = "Riwayat terisi setiap penyegaran.";
 "Modifier…" = "Edit…";
 "Modèles nommés" = "Model bernama";
 "Nom" = "Nama";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Kredensial diperbarui pada penyegaran berikutnya";
 "Renouvellement en cours…" = "Memperbarui kredensial…";
 "Requêtes premium" = "Permintaan premium";
+"Restant" = "Tersisa";
+"Rythme" = "Laju";
 "Réglages…" = "Pengaturan…";
 "Réinitialisation" = "Reset";
 "Réinitialisation inconnue" = "Waktu reset tidak diketahui";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Menghapus akun dari widget tidak menghapus sesi CLI dan foldernya.";
 "Système" = "Sistem";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Selesaikan proses masuk di Terminal, lalu klik Verifikasi.";
+"Tient jusqu’à la réinitialisation" = "Bertahan hingga reset";
 "Trop de requêtes — nouvelle tentative différée" = "Terlalu banyak permintaan — percobaan ulang ditunda";
 "Trousseau" = "Rantai Kunci";
 "Un élément de barre par compte" = "Satu item bar menu per akun";
@@ -140,3 +152,4 @@
 "réinit. dans" = "reset dalam";
 "Élément du trousseau existant" = "Item Rantai Kunci yang ada";
 "Éléments trouvés" = "Item ditemukan";
+"Épuisé vers %@" = "Habis sekitar %@";

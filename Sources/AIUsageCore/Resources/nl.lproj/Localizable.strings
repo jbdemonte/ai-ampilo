@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d u";
+"%d j" = "%d d";
 "%d pour cent restants" = "%d procent resterend";
 "Abonnement" = "Abonnement";
 "Accès refusé par le fournisseur" = "Toegang geweigerd door aanbieder";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Melding wanneer quotum op is";
 "Alerte à 20 % restants" = "Melding bij 20% resterend";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Geen overeenkomend onderdeel gevonden in de sleutelhanger. Voer de service en het account in.";
+"Aucune donnée sur cette période" = "Geen gegevens voor deze periode";
 "Aucune fenêtre de quota disponible" = "Geen quotumvensters beschikbaar";
 "Automatique" = "Automatisch";
 "Autoriser dans les Réglages Système…" = "Sta toe in Systeeminstellingen…";
@@ -35,9 +38,11 @@
 "Comptes" = "Accounts";
 "Connecté" = "Verbonden";
 "Connexion requise" = "Inloggen vereist";
+"Consommé sur la période" = "Verbruikt in de periode";
 "Copier la commande" = "Kopieer commando";
 "Crédits supplémentaires" = "Extra tegoed";
 "Crédits supplémentaires Claude" = "Extra tegoed Claude";
+"Cumul" = "Cumulatief";
 "Diagnostic" = "Diagnose";
 "Données locales de Claude Code" = "Lokale gegevens van Claude Code";
 "Dossier de configuration" = "Configuratiemap";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Time-out opgetreden";
 "Détecter les binaires" = "Detecteer binaire bestanden";
 "Détection automatique" = "Automatische detectie";
+"Effacer l’historique" = "Geschiedenis wissen";
 "Enregistrer" = "Bewaar";
 "Expiration" = "Vervaldatum";
 "Exporter un diagnostic…" = "Exporteer diagnose…";
@@ -54,6 +60,8 @@
 "Fermer" = "Sluit";
 "Fournisseur temporairement indisponible" = "Aanbieder tijdelijk niet beschikbaar";
 "Général" = "Algemeen";
+"Historique" = "Geschiedenis";
+"Historique…" = "Geschiedenis…";
 "Hors ligne — dernières valeurs connues" = "Offline — laatst bekende waarden";
 "Identité changée" = "Accountidentiteit gewijzigd";
 "Identité non vérifiée" = "Accountidentiteit niet geverifieerd";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI mislukt";
 "Le widget lit cet élément sans le modifier." = "De widget leest dit onderdeel zonder het te wijzigen.";
 "Lister les services" = "Toon services";
+"L’historique se remplit à chaque actualisation." = "De geschiedenis wordt bij elke vernieuwing aangevuld.";
 "Modifier…" = "Wijzig…";
 "Modèles nommés" = "Benoemde modellen";
 "Nom" = "Naam";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Verlenging bij volgende vernieuwing";
 "Renouvellement en cours…" = "Bezig met verlengen…";
 "Requêtes premium" = "Premiumverzoeken";
+"Restant" = "Resterend";
+"Rythme" = "Tempo";
 "Réglages…" = "Instellingen…";
 "Réinitialisation" = "Reset";
 "Réinitialisation inconnue" = "Resettijd onbekend";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Als je een account uit de widget verwijdert, blijven de CLI-sessie en map behouden.";
 "Système" = "Systeem";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Rond het inloggen af in Terminal en klik vervolgens op Controleer.";
+"Tient jusqu’à la réinitialisation" = "Houdt tot de reset";
 "Trop de requêtes — nouvelle tentative différée" = "Te veel verzoeken — nieuwe poging uitgesteld";
 "Trousseau" = "Sleutelhanger";
 "Un élément de barre par compte" = "Eén menubalkonderdeel per account";
@@ -140,3 +152,4 @@
 "réinit. dans" = "reset over";
 "Élément du trousseau existant" = "Bestaand sleutelhangeronderdeel";
 "Éléments trouvés" = "Gevonden onderdelen";
+"Épuisé vers %@" = "Raakt op rond %@";

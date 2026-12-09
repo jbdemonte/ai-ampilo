@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d sa";
+"%d j" = "%d g";
 "%d pour cent restants" = "yüzde %d kaldı";
 "Abonnement" = "Abonelik";
 "Accès refusé par le fournisseur" = "Sağlayıcı erişimi reddetti";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Kota tükendiğinde uyar";
 "Alerte à 20 % restants" = "%20 kaldığında uyar";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Anahtar Zinciri’nde eşleşen öğe bulunamadı. Servisini ve hesabını girin.";
+"Aucune donnée sur cette période" = "Bu dönem için veri yok";
 "Aucune fenêtre de quota disponible" = "Kullanılabilir kota penceresi yok";
 "Automatique" = "Otomatik";
 "Autoriser dans les Réglages Système…" = "Sistem Ayarları’nda izin ver…";
@@ -35,9 +38,11 @@
 "Comptes" = "Hesaplar";
 "Connecté" = "Bağlı";
 "Connexion requise" = "Giriş gerekli";
+"Consommé sur la période" = "Dönemde kullanılan";
 "Copier la commande" = "Komutu kopyala";
 "Crédits supplémentaires" = "Ek krediler";
 "Crédits supplémentaires Claude" = "Claude ek kredileri";
+"Cumul" = "Kümülatif";
 "Diagnostic" = "Tanılama";
 "Données locales de Claude Code" = "Claude Code yerel verileri";
 "Dossier de configuration" = "Yapılandırma klasörü";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "İstek zaman aşımına uğradı";
 "Détecter les binaires" = "İkili dosyaları algıla";
 "Détection automatique" = "Otomatik algılama";
+"Effacer l’historique" = "Geçmişi sil";
 "Enregistrer" = "Kaydet";
 "Expiration" = "Sona erme";
 "Exporter un diagnostic…" = "Tanılamayı dışa aktar…";
@@ -54,6 +60,8 @@
 "Fermer" = "Kapat";
 "Fournisseur temporairement indisponible" = "Sağlayıcı geçici olarak kullanılamıyor";
 "Général" = "Genel";
+"Historique" = "Geçmiş";
+"Historique…" = "Geçmiş…";
 "Hors ligne — dernières valeurs connues" = "Çevrimdışı — bilinen son değerler";
 "Identité changée" = "Hesap kimliği değişti";
 "Identité non vérifiée" = "Hesap kimliği doğrulanmadı";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI başarısız oldu";
 "Le widget lit cet élément sans le modifier." = "Widget bu öğeyi değiştirmeden okur.";
 "Lister les services" = "Servisleri listele";
+"L’historique se remplit à chaque actualisation." = "Geçmiş her yenilemede doldurulur.";
 "Modifier…" = "Düzenle…";
 "Modèles nommés" = "Adlandırılmış modeller";
 "Nom" = "Ad";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Sonraki yenilemede kimlik bilgileri yenilenecek";
 "Renouvellement en cours…" = "Kimlik bilgileri yenileniyor…";
 "Requêtes premium" = "Premium istekler";
+"Restant" = "Kalan";
+"Rythme" = "Hız";
 "Réglages…" = "Ayarlar…";
 "Réinitialisation" = "Sıfırlanma";
 "Réinitialisation inconnue" = "Sıfırlanma zamanı bilinmiyor";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Widget’tan bir hesabı kaldırmak, CLI oturumunu ve klasörünü korur.";
 "Système" = "Sistem";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Terminal’de girişi tamamlayın, ardından Doğrula’yı tıklayın.";
+"Tient jusqu’à la réinitialisation" = "Sıfırlanmaya kadar yeter";
 "Trop de requêtes — nouvelle tentative différée" = "Çok fazla istek — yeniden deneme ertelendi";
 "Trousseau" = "Anahtar Zinciri";
 "Un élément de barre par compte" = "Her hesap için bir menü çubuğu öğesi";
@@ -140,3 +152,4 @@
 "réinit. dans" = "sıfırlanma:";
 "Élément du trousseau existant" = "Mevcut Anahtar Zinciri öğesi";
 "Éléments trouvés" = "Bulunan öğeler";
+"Épuisé vers %@" = "Yaklaşık %@ tarihinde tükenir";

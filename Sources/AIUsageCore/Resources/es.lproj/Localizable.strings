@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d h";
+"%d j" = "%d d";
 "%d pour cent restants" = "%d por ciento restante";
 "Abonnement" = "Suscripción";
 "Accès refusé par le fournisseur" = "Acceso denegado por el proveedor";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Avisar cuando se agote la cuota";
 "Alerte à 20 % restants" = "Avisar cuando quede un 20 %";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "No se encontró ningún elemento correspondiente en el llavero. Introduce su servicio y su cuenta.";
+"Aucune donnée sur cette période" = "Sin datos en este periodo";
 "Aucune fenêtre de quota disponible" = "No hay períodos de cuota disponibles";
 "Automatique" = "Automático";
 "Autoriser dans les Réglages Système…" = "Permitir en Ajustes del Sistema…";
@@ -35,9 +38,11 @@
 "Comptes" = "Cuentas";
 "Connecté" = "Conectado";
 "Connexion requise" = "Es necesario iniciar sesión";
+"Consommé sur la période" = "Consumido en el periodo";
 "Copier la commande" = "Copiar comando";
 "Crédits supplémentaires" = "Créditos adicionales";
 "Crédits supplémentaires Claude" = "Créditos adicionales de Claude";
+"Cumul" = "Acumulado";
 "Diagnostic" = "Diagnóstico";
 "Données locales de Claude Code" = "Datos locales de Claude Code";
 "Dossier de configuration" = "Carpeta de configuración";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Tiempo de espera agotado";
 "Détecter les binaires" = "Detectar ejecutables";
 "Détection automatique" = "Detección automática";
+"Effacer l’historique" = "Borrar historial";
 "Enregistrer" = "Guardar";
 "Expiration" = "Caducidad";
 "Exporter un diagnostic…" = "Exportar diagnóstico…";
@@ -54,6 +60,8 @@
 "Fermer" = "Cerrar";
 "Fournisseur temporairement indisponible" = "Proveedor temporalmente no disponible";
 "Général" = "General";
+"Historique" = "Historial";
+"Historique…" = "Historial…";
 "Hors ligne — dernières valeurs connues" = "Sin conexión — últimos valores conocidos";
 "Identité changée" = "La identidad de la cuenta ha cambiado";
 "Identité non vérifiée" = "Identidad de la cuenta sin verificar";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "La CLI ha fallado";
 "Le widget lit cet élément sans le modifier." = "El widget lee este elemento sin modificarlo.";
 "Lister les services" = "Listar servicios";
+"L’historique se remplit à chaque actualisation." = "El historial se completa con cada actualización.";
 "Modifier…" = "Editar…";
 "Modèles nommés" = "Modelos específicos";
 "Nom" = "Nombre";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Renovación en la próxima actualización";
 "Renouvellement en cours…" = "Renovación en curso…";
 "Requêtes premium" = "Solicitudes premium";
+"Restant" = "Restante";
+"Rythme" = "Ritmo";
 "Réglages…" = "Ajustes…";
 "Réinitialisation" = "Restablecimiento";
 "Réinitialisation inconnue" = "Hora de restablecimiento desconocida";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Al eliminar una cuenta del widget, se conservan su sesión CLI y su carpeta.";
 "Système" = "Sistema";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Termina de iniciar sesión en Terminal y haz clic en Verificar.";
+"Tient jusqu’à la réinitialisation" = "Alcanza hasta el restablecimiento";
 "Trop de requêtes — nouvelle tentative différée" = "Demasiadas solicitudes — reintento aplazado";
 "Trousseau" = "Llavero";
 "Un élément de barre par compte" = "Un elemento de barra por cuenta";
@@ -140,3 +152,4 @@
 "réinit. dans" = "se restablece en";
 "Élément du trousseau existant" = "Elemento existente del llavero";
 "Éléments trouvés" = "Elementos encontrados";
+"Épuisé vers %@" = "Se agota hacia %@";

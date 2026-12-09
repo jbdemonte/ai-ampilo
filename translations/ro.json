@@ -139,5 +139,18 @@
   "réinit. dans": "resetare în",
   "Élément du trousseau existant": "Articol existent din portchei",
   "Éléments trouvés": "Articole găsite",
-  "Système": "Sistem"
+  "Système": "Sistem",
+  "Historique": "Istoric",
+  "Historique…": "Istoric…",
+  "%d h": "%d h",
+  "%d j": "%d z",
+  "Restant": "Rămas",
+  "Rythme": "Ritm",
+  "Cumul": "Cumulat",
+  "Aucune donnée sur cette période": "Nu există date pentru această perioadă",
+  "L’historique se remplit à chaque actualisation.": "Istoricul se completează la fiecare actualizare.",
+  "Consommé sur la période": "Consumat în perioadă",
+  "Épuisé vers %@": "Se epuizează în jurul %@",
+  "Tient jusqu’à la réinitialisation": "Rezistă până la resetare",
+  "Effacer l’historique": "Șterge istoricul"
 }

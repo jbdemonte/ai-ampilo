@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d ชม.";
+"%d j" = "%d วัน";
 "%d pour cent restants" = "เหลือ %d เปอร์เซ็นต์";
 "Abonnement" = "การสมัครสมาชิก";
 "Accès refusé par le fournisseur" = "ผู้ให้บริการปฏิเสธการเข้าถึง";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "แจ้งเตือนเมื่อโควตาหมด";
 "Alerte à 20 % restants" = "แจ้งเตือนเมื่อเหลือ 20%";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "ไม่พบรายการที่ตรงกันในพวงกุญแจ โปรดป้อนบริการและบัญชี";
+"Aucune donnée sur cette période" = "ไม่มีข้อมูลในช่วงนี้";
 "Aucune fenêtre de quota disponible" = "ไม่มีช่วงโควตาที่ใช้งานได้";
 "Automatique" = "อัตโนมัติ";
 "Autoriser dans les Réglages Système…" = "อนุญาตในการตั้งค่าระบบ…";
@@ -35,9 +38,11 @@
 "Comptes" = "บัญชี";
 "Connecté" = "เชื่อมต่อแล้ว";
 "Connexion requise" = "ต้องลงชื่อเข้า";
+"Consommé sur la période" = "ใช้ไปในช่วงนี้";
 "Copier la commande" = "คัดลอกคำสั่ง";
 "Crédits supplémentaires" = "เครดิตเพิ่มเติม";
 "Crédits supplémentaires Claude" = "เครดิตเพิ่มเติมของ Claude";
+"Cumul" = "สะสม";
 "Diagnostic" = "การวินิจฉัย";
 "Données locales de Claude Code" = "ข้อมูลในเครื่องของ Claude Code";
 "Dossier de configuration" = "โฟลเดอร์การกำหนดค่า";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "หมดเวลาการร้องขอ";
 "Détecter les binaires" = "ตรวจหาไบนารี";
 "Détection automatique" = "ตรวจหาอัตโนมัติ";
+"Effacer l’historique" = "ล้างประวัติ";
 "Enregistrer" = "บันทึก";
 "Expiration" = "วันหมดอายุ";
 "Exporter un diagnostic…" = "ส่งออกการวินิจฉัย…";
@@ -54,6 +60,8 @@
 "Fermer" = "ปิด";
 "Fournisseur temporairement indisponible" = "ผู้ให้บริการไม่พร้อมใช้งานชั่วคราว";
 "Général" = "ทั่วไป";
+"Historique" = "ประวัติ";
+"Historique…" = "ประวัติ…";
 "Hors ligne — dernières valeurs connues" = "ออฟไลน์ — ค่าล่าสุดที่ทราบ";
 "Identité changée" = "ตัวตนบัญชีเปลี่ยนไป";
 "Identité non vérifiée" = "ยังไม่ได้ยืนยันตัวตนบัญชี";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI ทำงานล้มเหลว";
 "Le widget lit cet élément sans le modifier." = "วิดเจ็ตจะอ่านรายการนี้โดยไม่แก้ไข";
 "Lister les services" = "แสดงรายการบริการ";
+"L’historique se remplit à chaque actualisation." = "ประวัติจะถูกบันทึกทุกครั้งที่รีเฟรช";
 "Modifier…" = "แก้ไข…";
 "Modèles nommés" = "โมเดลที่ระบุชื่อ";
 "Nom" = "ชื่อ";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "ข้อมูลประจำตัวจะต่ออายุเมื่อรีเฟรชครั้งถัดไป";
 "Renouvellement en cours…" = "กำลังต่ออายุข้อมูลประจำตัว…";
 "Requêtes premium" = "คำขอพรีเมียม";
+"Restant" = "คงเหลือ";
+"Rythme" = "จังหวะ";
 "Réglages…" = "การตั้งค่า…";
 "Réinitialisation" = "รีเซ็ต";
 "Réinitialisation inconnue" = "ไม่ทราบเวลารีเซ็ต";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "การลบบัญชีออกจากวิดเจ็ตจะยังคงเก็บเซสชัน CLI และโฟลเดอร์ของบัญชีไว้";
 "Système" = "ระบบ";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "ลงชื่อเข้าใน Terminal ให้เสร็จ แล้วคลิก “ตรวจสอบ”";
+"Tient jusqu’à la réinitialisation" = "อยู่ได้จนถึงรีเซ็ต";
 "Trop de requêtes — nouvelle tentative différée" = "คำขอมากเกินไป — เลื่อนการลองใหม่";
 "Trousseau" = "พวงกุญแจ";
 "Un élément de barre par compte" = "หนึ่งรายการในแถบเมนูต่อบัญชี";
@@ -140,3 +152,4 @@
 "réinit. dans" = "รีเซ็ตในอีก";
 "Élément du trousseau existant" = "รายการพวงกุญแจที่มีอยู่";
 "Éléments trouvés" = "รายการที่พบ";
+"Épuisé vers %@" = "หมดราว %@";

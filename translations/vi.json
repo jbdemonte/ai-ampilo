@@ -139,5 +139,18 @@
   "réinit. dans": "đặt lại sau",
   "Élément du trousseau existant": "Mục Chuỗi khóa hiện có",
   "Éléments trouvés": "Các mục tìm thấy",
-  "Système": "Hệ thống"
+  "Système": "Hệ thống",
+  "Historique": "Lịch sử",
+  "Historique…": "Lịch sử…",
+  "%d h": "%d giờ",
+  "%d j": "%d ngày",
+  "Restant": "Còn lại",
+  "Rythme": "Nhịp độ",
+  "Cumul": "Tích lũy",
+  "Aucune donnée sur cette période": "Không có dữ liệu cho giai đoạn này",
+  "L’historique se remplit à chaque actualisation.": "Lịch sử được ghi lại mỗi lần làm mới.",
+  "Consommé sur la période": "Đã dùng trong giai đoạn",
+  "Épuisé vers %@": "Hết vào khoảng %@",
+  "Tient jusqu’à la réinitialisation": "Đủ dùng đến khi đặt lại",
+  "Effacer l’historique": "Xóa lịch sử"
 }

@@ -139,5 +139,18 @@
   "réinit. dans": "รีเซ็ตในอีก",
   "Élément du trousseau existant": "รายการพวงกุญแจที่มีอยู่",
   "Éléments trouvés": "รายการที่พบ",
-  "Système": "ระบบ"
+  "Système": "ระบบ",
+  "Historique": "ประวัติ",
+  "Historique…": "ประวัติ…",
+  "%d h": "%d ชม.",
+  "%d j": "%d วัน",
+  "Restant": "คงเหลือ",
+  "Rythme": "จังหวะ",
+  "Cumul": "สะสม",
+  "Aucune donnée sur cette période": "ไม่มีข้อมูลในช่วงนี้",
+  "L’historique se remplit à chaque actualisation.": "ประวัติจะถูกบันทึกทุกครั้งที่รีเฟรช",
+  "Consommé sur la période": "ใช้ไปในช่วงนี้",
+  "Épuisé vers %@": "หมดราว %@",
+  "Tient jusqu’à la réinitialisation": "อยู่ได้จนถึงรีเซ็ต",
+  "Effacer l’historique": "ล้างประวัติ"
 }

@@ -139,5 +139,18 @@
   "réinit. dans": "reset za",
   "Élément du trousseau existant": "Istniejąca rzecz pęku kluczy",
   "Éléments trouvés": "Znalezione rzeczy",
-  "Système": "Systemowy"
+  "Système": "Systemowy",
+  "Historique": "Historia",
+  "Historique…": "Historia…",
+  "%d h": "%d godz.",
+  "%d j": "%d dni",
+  "Restant": "Pozostało",
+  "Rythme": "Tempo",
+  "Cumul": "Narastająco",
+  "Aucune donnée sur cette période": "Brak danych za ten okres",
+  "L’historique se remplit à chaque actualisation.": "Historia wypełnia się przy każdym odświeżeniu.",
+  "Consommé sur la période": "Zużyto w okresie",
+  "Épuisé vers %@": "Wyczerpanie około %@",
+  "Tient jusqu’à la réinitialisation": "Wystarczy do resetu",
+  "Effacer l’historique": "Wyczyść historię"
 }

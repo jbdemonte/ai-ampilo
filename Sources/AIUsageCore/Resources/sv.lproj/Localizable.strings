@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d tim";
+"%d j" = "%d d";
 "%d pour cent restants" = "%d procent kvar";
 "Abonnement" = "Abonnemang";
 "Accès refusé par le fournisseur" = "Leverantören nekade åtkomst";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Varna när kvoten är slut";
 "Alerte à 20 % restants" = "Varna vid 20 % kvar";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Inget matchande objekt hittades i nyckelringen. Ange dess tjänst och konto.";
+"Aucune donnée sur cette période" = "Inga data för den här perioden";
 "Aucune fenêtre de quota disponible" = "Inga kvotfönster tillgängliga";
 "Automatique" = "Automatiskt";
 "Autoriser dans les Réglages Système…" = "Tillåt i Systeminställningar…";
@@ -35,9 +38,11 @@
 "Comptes" = "Konton";
 "Connecté" = "Ansluten";
 "Connexion requise" = "Inloggning krävs";
+"Consommé sur la période" = "Använt under perioden";
 "Copier la commande" = "Kopiera kommandot";
 "Crédits supplémentaires" = "Extra krediter";
 "Crédits supplémentaires Claude" = "Extra Claude-krediter";
+"Cumul" = "Kumulativt";
 "Diagnostic" = "Diagnostik";
 "Données locales de Claude Code" = "Lokala data från Claude Code";
 "Dossier de configuration" = "Konfigurationsmapp";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Tidsgränsen överskreds";
 "Détecter les binaires" = "Sök efter binärfiler";
 "Détection automatique" = "Automatisk identifiering";
+"Effacer l’historique" = "Rensa historiken";
 "Enregistrer" = "Spara";
 "Expiration" = "Utgång";
 "Exporter un diagnostic…" = "Exportera diagnostik…";
@@ -54,6 +60,8 @@
 "Fermer" = "Stäng";
 "Fournisseur temporairement indisponible" = "Leverantören är tillfälligt otillgänglig";
 "Général" = "Allmänt";
+"Historique" = "Historik";
+"Historique…" = "Historik…";
 "Hors ligne — dernières valeurs connues" = "Offline — senast kända värden";
 "Identité changée" = "Kontoidentiteten har ändrats";
 "Identité non vérifiée" = "Kontoidentiteten har inte verifierats";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI misslyckades";
 "Le widget lit cet élément sans le modifier." = "Widgeten läser objektet utan att ändra det.";
 "Lister les services" = "Lista tjänster";
+"L’historique se remplit à chaque actualisation." = "Historiken fylls på vid varje uppdatering.";
 "Modifier…" = "Redigera…";
 "Modèles nommés" = "Namngivna modeller";
 "Nom" = "Namn";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Förnyas vid nästa uppdatering";
 "Renouvellement en cours…" = "Förnyar…";
 "Requêtes premium" = "Premiumförfrågningar";
+"Restant" = "Återstående";
+"Rythme" = "Tempo";
 "Réglages…" = "Inställningar…";
 "Réinitialisation" = "Återställning";
 "Réinitialisation inconnue" = "Okänd återställningstid";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "När du tar bort ett konto från widgeten behålls dess CLI-session och mapp.";
 "Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Slutför inloggningen i Terminal och klicka sedan på Verifiera.";
+"Tient jusqu’à la réinitialisation" = "Räcker till återställning";
 "Trop de requêtes — nouvelle tentative différée" = "För många förfrågningar — nytt försök skjuts upp";
 "Trousseau" = "Nyckelring";
 "Un élément de barre par compte" = "Ett menyradsobjekt per konto";
@@ -140,3 +152,4 @@
 "réinit. dans" = "återställs om";
 "Élément du trousseau existant" = "Befintligt nyckelringsobjekt";
 "Éléments trouvés" = "Hittade objekt";
+"Épuisé vers %@" = "Tar slut omkring %@";

@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d t";
+"%d j" = "%d d";
 "%d pour cent restants" = "%d prosent igjen";
 "Abonnement" = "Abonnement";
 "Accès refusé par le fournisseur" = "Tilgang avvist av leverandøren";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Varsle når kvoten er brukt opp";
 "Alerte à 20 % restants" = "Varsle ved 20 % igjen";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Fant ingen samsvarende objekter i Nøkkelring. Skriv inn tjenesten og kontoen.";
+"Aucune donnée sur cette période" = "Ingen data for denne perioden";
 "Aucune fenêtre de quota disponible" = "Ingen kvotevinduer tilgjengelig";
 "Automatique" = "Automatisk";
 "Autoriser dans les Réglages Système…" = "Tillat i Systeminnstillinger…";
@@ -35,9 +38,11 @@
 "Comptes" = "Kontoer";
 "Connecté" = "Tilkoblet";
 "Connexion requise" = "Pålogging kreves";
+"Consommé sur la période" = "Brukt i perioden";
 "Copier la commande" = "Kopier kommandoen";
 "Crédits supplémentaires" = "Ekstra kreditter";
 "Crédits supplémentaires Claude" = "Ekstra Claude-kreditter";
+"Cumul" = "Kumulativt";
 "Diagnostic" = "Diagnostikk";
 "Données locales de Claude Code" = "Lokale data fra Claude Code";
 "Dossier de configuration" = "Konfigurasjonsmappe";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Tidsavbrudd";
 "Détecter les binaires" = "Finn binærfiler";
 "Détection automatique" = "Automatisk gjenkjenning";
+"Effacer l’historique" = "Tøm historikken";
 "Enregistrer" = "Lagre";
 "Expiration" = "Utløp";
 "Exporter un diagnostic…" = "Eksporter diagnostikk…";
@@ -54,6 +60,8 @@
 "Fermer" = "Lukk";
 "Fournisseur temporairement indisponible" = "Leverandøren er midlertidig utilgjengelig";
 "Général" = "Generelt";
+"Historique" = "Historikk";
+"Historique…" = "Historikk…";
 "Hors ligne — dernières valeurs connues" = "Frakoblet — sist kjente verdier";
 "Identité changée" = "Kontoidentiteten er endret";
 "Identité non vérifiée" = "Kontoidentiteten er ikke bekreftet";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI mislyktes";
 "Le widget lit cet élément sans le modifier." = "Widgeten leser dette objektet uten å endre det.";
 "Lister les services" = "Vis tjenester";
+"L’historique se remplit à chaque actualisation." = "Historikken fylles ut ved hver oppdatering.";
 "Modifier…" = "Rediger…";
 "Modèles nommés" = "Navngitte modeller";
 "Nom" = "Navn";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Fornyes ved neste oppdatering";
 "Renouvellement en cours…" = "Fornyer…";
 "Requêtes premium" = "Premium-forespørsler";
+"Restant" = "Gjenstående";
+"Rythme" = "Tempo";
 "Réglages…" = "Innstillinger…";
 "Réinitialisation" = "Nullstilling";
 "Réinitialisation inconnue" = "Nullstillingstidspunkt ukjent";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Når du fjerner en konto fra widgeten, beholdes CLI-økten og mappen.";
 "Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Fullfør påloggingen i Terminal, og klikk deretter på Bekreft.";
+"Tient jusqu’à la réinitialisation" = "Holder til nullstilling";
 "Trop de requêtes — nouvelle tentative différée" = "For mange forespørsler — nytt forsøk utsatt";
 "Trousseau" = "Nøkkelring";
 "Un élément de barre par compte" = "Ett menylinjeobjekt per konto";
@@ -140,3 +152,4 @@
 "réinit. dans" = "nullstilles om";
 "Élément du trousseau existant" = "Eksisterende objekt i Nøkkelring";
 "Éléments trouvés" = "Objekter funnet";
+"Épuisé vers %@" = "Tømmes rundt %@";

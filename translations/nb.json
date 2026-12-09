@@ -139,5 +139,18 @@
   "réinit. dans": "nullstilles om",
   "Élément du trousseau existant": "Eksisterende objekt i Nøkkelring",
   "Éléments trouvés": "Objekter funnet",
-  "Système": "System"
+  "Système": "System",
+  "Historique": "Historikk",
+  "Historique…": "Historikk…",
+  "%d h": "%d t",
+  "%d j": "%d d",
+  "Restant": "Gjenstående",
+  "Rythme": "Tempo",
+  "Cumul": "Kumulativt",
+  "Aucune donnée sur cette période": "Ingen data for denne perioden",
+  "L’historique se remplit à chaque actualisation.": "Historikken fylles ut ved hver oppdatering.",
+  "Consommé sur la période": "Brukt i perioden",
+  "Épuisé vers %@": "Tømmes rundt %@",
+  "Tient jusqu’à la réinitialisation": "Holder til nullstilling",
+  "Effacer l’historique": "Tøm historikken"
 }

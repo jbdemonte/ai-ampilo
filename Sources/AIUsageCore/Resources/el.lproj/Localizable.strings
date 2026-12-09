@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d ώρ.";
+"%d j" = "%d ημ.";
 "%d pour cent restants" = "απομένει %d τοις εκατό";
 "Abonnement" = "Συνδρομή";
 "Accès refusé par le fournisseur" = "Ο πάροχος αρνήθηκε την πρόσβαση";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Ειδοποίηση όταν εξαντληθεί το όριο";
 "Alerte à 20 % restants" = "Ειδοποίηση όταν απομένει 20%";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Δεν βρέθηκε αντίστοιχο στοιχείο στην Κλειδοθήκη. Εισαγάγετε την υπηρεσία και τον λογαριασμό του.";
+"Aucune donnée sur cette période" = "Δεν υπάρχουν δεδομένα για αυτή την περίοδο";
 "Aucune fenêtre de quota disponible" = "Κανένα διαθέσιμο παράθυρο ορίου";
 "Automatique" = "Αυτόματα";
 "Autoriser dans les Réglages Système…" = "Επιτρέψτε το στις Ρυθμίσεις συστήματος…";
@@ -35,9 +38,11 @@
 "Comptes" = "Λογαριασμοί";
 "Connecté" = "Συνδεδεμένο";
 "Connexion requise" = "Απαιτείται σύνδεση";
+"Consommé sur la période" = "Καταναλώθηκε στην περίοδο";
 "Copier la commande" = "Αντιγραφή εντολής";
 "Crédits supplémentaires" = "Επιπλέον πιστώσεις";
 "Crédits supplémentaires Claude" = "Επιπλέον πιστώσεις Claude";
+"Cumul" = "Σωρευτικά";
 "Diagnostic" = "Διαγνωστικά";
 "Données locales de Claude Code" = "Τοπικά δεδομένα του Claude Code";
 "Dossier de configuration" = "Φάκελος διαμόρφωσης";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Λήξη χρονικού ορίου";
 "Détecter les binaires" = "Εντοπισμός εκτελέσιμων";
 "Détection automatique" = "Αυτόματος εντοπισμός";
+"Effacer l’historique" = "Διαγραφή ιστορικού";
 "Enregistrer" = "Αποθήκευση";
 "Expiration" = "Λήξη";
 "Exporter un diagnostic…" = "Εξαγωγή διαγνωστικών…";
@@ -54,6 +60,8 @@
 "Fermer" = "Κλείσιμο";
 "Fournisseur temporairement indisponible" = "Ο πάροχος δεν είναι προσωρινά διαθέσιμος";
 "Général" = "Γενικά";
+"Historique" = "Ιστορικό";
+"Historique…" = "Ιστορικό…";
 "Hors ligne — dernières valeurs connues" = "Εκτός σύνδεσης — τελευταίες γνωστές τιμές";
 "Identité changée" = "Η ταυτότητα λογαριασμού άλλαξε";
 "Identité non vérifiée" = "Η ταυτότητα λογαριασμού δεν επαληθεύτηκε";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "Το CLI απέτυχε";
 "Le widget lit cet élément sans le modifier." = "Το widget διαβάζει αυτό το στοιχείο χωρίς να το τροποποιεί.";
 "Lister les services" = "Λίστα υπηρεσιών";
+"L’historique se remplit à chaque actualisation." = "Το ιστορικό συμπληρώνεται με κάθε ανανέωση.";
 "Modifier…" = "Επεξεργασία…";
 "Modèles nommés" = "Κατονομασμένα μοντέλα";
 "Nom" = "Όνομα";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Τα διαπιστευτήρια θα ανανεωθούν στην επόμενη ανανέωση";
 "Renouvellement en cours…" = "Ανανέωση διαπιστευτηρίων…";
 "Requêtes premium" = "Αιτήματα premium";
+"Restant" = "Υπόλοιπο";
+"Rythme" = "Ρυθμός";
 "Réglages…" = "Ρυθμίσεις…";
 "Réinitialisation" = "Επαναφορά";
 "Réinitialisation inconnue" = "Άγνωστος χρόνος επαναφοράς";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Η αφαίρεση ενός λογαριασμού από το widget διατηρεί τη συνεδρία CLI και τον φάκελό του.";
 "Système" = "Σύστημα";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Ολοκληρώστε τη σύνδεση στο Terminal και μετά κάντε κλικ στην «Επαλήθευση».";
+"Tient jusqu’à la réinitialisation" = "Επαρκεί μέχρι την επαναφορά";
 "Trop de requêtes — nouvelle tentative différée" = "Πάρα πολλά αιτήματα — η νέα προσπάθεια αναβλήθηκε";
 "Trousseau" = "Κλειδοθήκη";
 "Un élément de barre par compte" = "Ένα στοιχείο γραμμής μενού ανά λογαριασμό";
@@ -140,3 +152,4 @@
 "réinit. dans" = "επαναφ. σε";
 "Élément du trousseau existant" = "Υπάρχον στοιχείο Κλειδοθήκης";
 "Éléments trouvés" = "Στοιχεία που βρέθηκαν";
+"Épuisé vers %@" = "Εξαντλείται γύρω στις %@";

@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d 小时";
+"%d j" = "%d 天";
 "%d pour cent restants" = "剩余 %d％";
 "Abonnement" = "订阅";
 "Accès refusé par le fournisseur" = "提供商拒绝了访问";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "配额用尽时提醒";
 "Alerte à 20 % restants" = "剩余 20% 时提醒";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "钥匙串中未找到匹配的项目。请输入其服务和账户。";
+"Aucune donnée sur cette période" = "此时间段没有数据";
 "Aucune fenêtre de quota disponible" = "没有可用的配额周期";
 "Automatique" = "自动";
 "Autoriser dans les Réglages Système…" = "在系统设置中允许…";
@@ -35,9 +38,11 @@
 "Comptes" = "账户";
 "Connecté" = "已连接";
 "Connexion requise" = "需要登录";
+"Consommé sur la période" = "期间已用";
 "Copier la commande" = "拷贝命令";
 "Crédits supplémentaires" = "额外额度";
 "Crédits supplémentaires Claude" = "Claude 额外额度";
+"Cumul" = "累计";
 "Diagnostic" = "诊断";
 "Données locales de Claude Code" = "Claude Code 本地数据";
 "Dossier de configuration" = "配置文件夹";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "请求超时";
 "Détecter les binaires" = "检测二进制文件";
 "Détection automatique" = "自动检测";
+"Effacer l’historique" = "清除历史";
 "Enregistrer" = "存储";
 "Expiration" = "到期时间";
 "Exporter un diagnostic…" = "导出诊断…";
@@ -54,6 +60,8 @@
 "Fermer" = "关闭";
 "Fournisseur temporairement indisponible" = "提供商暂时不可用";
 "Général" = "通用";
+"Historique" = "历史";
+"Historique…" = "历史…";
 "Hors ligne — dernières valeurs connues" = "离线 — 上次已知的数值";
 "Identité changée" = "账户身份已更改";
 "Identité non vérifiée" = "账户身份未验证";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI 运行失败";
 "Le widget lit cet élément sans le modifier." = "小组件只读取此项目，不会修改它。";
 "Lister les services" = "列出服务";
+"L’historique se remplit à chaque actualisation." = "每次刷新都会记录历史。";
 "Modifier…" = "编辑…";
 "Modèles nommés" = "指定模型";
 "Nom" = "名称";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "凭证将在下次刷新时续期";
 "Renouvellement en cours…" = "正在续期凭证…";
 "Requêtes premium" = "高级请求";
+"Restant" = "剩余";
+"Rythme" = "速度";
 "Réglages…" = "设置…";
 "Réinitialisation" = "重置";
 "Réinitialisation inconnue" = "重置时间未知";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "从小组件移除账户时，会保留其 CLI 会话和文件夹。";
 "Système" = "系统";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "请在 Terminal 中完成登录，然后点按“验证”。";
+"Tient jusqu’à la réinitialisation" = "可维持到重置";
 "Trop de requêtes — nouvelle tentative différée" = "请求过多 — 已推迟重试";
 "Trousseau" = "钥匙串";
 "Un élément de barre par compte" = "每个账户一个菜单栏项目";
@@ -140,3 +152,4 @@
 "réinit. dans" = "距重置";
 "Élément du trousseau existant" = "现有钥匙串项目";
 "Éléments trouvés" = "找到的项目";
+"Épuisé vers %@" = "约 %@ 耗尽";

@@ -204,9 +204,14 @@ struct PopoverView: View {
                 HStack {
                     Button { Task { await store.refresh(.manual, only: only) } } label: { Label(L("Actualiser"), systemImage: "arrow.clockwise") }
                         .keyboardShortcut("r").disabled(store.isRefreshing)
-                    Spacer()
                     if let until = accounts.compactMap({ store.manualDeferred[$0.id] }).max() {
                         DeferredRefreshLabel(until: until).font(.caption2)
+                    }
+                    Spacer()
+                    if !store.enabledAccounts.isEmpty {
+                        Button { HistoryWindow.show(store: store, account: only) } label: {
+                            Label(L("Historique…"), systemImage: "chart.xyaxis.line")
+                        }
                     }
                 }
                 HStack {

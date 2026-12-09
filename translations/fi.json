@@ -139,5 +139,18 @@
   "réinit. dans": "nollaukseen",
   "Élément du trousseau existant": "Olemassa oleva Avainnipun kohde",
   "Éléments trouvés": "Löydetyt kohteet",
-  "Système": "Järjestelmä"
+  "Système": "Järjestelmä",
+  "Historique": "Historia",
+  "Historique…": "Historia…",
+  "%d h": "%d t",
+  "%d j": "%d pv",
+  "Restant": "Jäljellä",
+  "Rythme": "Tahti",
+  "Cumul": "Kertymä",
+  "Aucune donnée sur cette période": "Ei tietoja tältä ajanjaksolta",
+  "L’historique se remplit à chaque actualisation.": "Historia täydentyy jokaisella päivityksellä.",
+  "Consommé sur la période": "Käytetty ajanjaksolla",
+  "Épuisé vers %@": "Loppuu noin %@",
+  "Tient jusqu’à la réinitialisation": "Kestää nollaukseen",
+  "Effacer l’historique": "Tyhjennä historia"
 }

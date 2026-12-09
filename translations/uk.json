@@ -139,5 +139,18 @@
   "réinit. dans": "скид. через",
   "Élément du trousseau existant": "Наявний елемент В’язки",
   "Éléments trouvés": "Знайдені елементи",
-  "Système": "Система"
+  "Système": "Система",
+  "Historique": "Історія",
+  "Historique…": "Історія…",
+  "%d h": "%d год",
+  "%d j": "%d дн.",
+  "Restant": "Залишок",
+  "Rythme": "Темп",
+  "Cumul": "Накопичувально",
+  "Aucune donnée sur cette période": "Немає даних за цей період",
+  "L’historique se remplit à chaque actualisation.": "Історія поповнюється з кожним оновленням.",
+  "Consommé sur la période": "Використано за період",
+  "Épuisé vers %@": "Вичерпається близько %@",
+  "Tient jusqu’à la réinitialisation": "Вистачить до скидання",
+  "Effacer l’historique": "Очистити історію"
 }

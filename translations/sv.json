@@ -139,5 +139,18 @@
   "réinit. dans": "återställs om",
   "Élément du trousseau existant": "Befintligt nyckelringsobjekt",
   "Éléments trouvés": "Hittade objekt",
-  "Système": "System"
+  "Système": "System",
+  "Historique": "Historik",
+  "Historique…": "Historik…",
+  "%d h": "%d tim",
+  "%d j": "%d d",
+  "Restant": "Återstående",
+  "Rythme": "Tempo",
+  "Cumul": "Kumulativt",
+  "Aucune donnée sur cette période": "Inga data för den här perioden",
+  "L’historique se remplit à chaque actualisation.": "Historiken fylls på vid varje uppdatering.",
+  "Consommé sur la période": "Använt under perioden",
+  "Épuisé vers %@": "Tar slut omkring %@",
+  "Tient jusqu’à la réinitialisation": "Räcker till återställning",
+  "Effacer l’historique": "Rensa historiken"
 }

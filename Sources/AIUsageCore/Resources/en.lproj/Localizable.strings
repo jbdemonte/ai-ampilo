@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d h";
+"%d j" = "%d d";
 "%d pour cent restants" = "%d percent remaining";
 "Abonnement" = "Subscription";
 "Accès refusé par le fournisseur" = "Provider denied access";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Alert when quota is exhausted";
 "Alerte à 20 % restants" = "Alert at 20% remaining";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "No matching item found in Keychain. Enter its service and account.";
+"Aucune donnée sur cette période" = "No data for this period";
 "Aucune fenêtre de quota disponible" = "No quota windows available";
 "Automatique" = "Automatic";
 "Autoriser dans les Réglages Système…" = "Allow in System Settings…";
@@ -35,9 +38,11 @@
 "Comptes" = "Accounts";
 "Connecté" = "Connected";
 "Connexion requise" = "Sign-in required";
+"Consommé sur la période" = "Used over the period";
 "Copier la commande" = "Copy command";
 "Crédits supplémentaires" = "Extra credits";
 "Crédits supplémentaires Claude" = "Claude extra credits";
+"Cumul" = "Cumulative";
 "Diagnostic" = "Diagnostics";
 "Données locales de Claude Code" = "Local data from Claude Code";
 "Dossier de configuration" = "Configuration folder";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Request timed out";
 "Détecter les binaires" = "Detect binaries";
 "Détection automatique" = "Automatic detection";
+"Effacer l’historique" = "Clear history";
 "Enregistrer" = "Save";
 "Expiration" = "Expiration";
 "Exporter un diagnostic…" = "Export diagnostics…";
@@ -54,6 +60,8 @@
 "Fermer" = "Close";
 "Fournisseur temporairement indisponible" = "Provider temporarily unavailable";
 "Général" = "General";
+"Historique" = "History";
+"Historique…" = "History…";
 "Hors ligne — dernières valeurs connues" = "Offline — last known values";
 "Identité changée" = "Account identity changed";
 "Identité non vérifiée" = "Account identity not verified";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI failed";
 "Le widget lit cet élément sans le modifier." = "The widget reads this item without modifying it.";
 "Lister les services" = "List services";
+"L’historique se remplit à chaque actualisation." = "History fills in with each refresh.";
 "Modifier…" = "Edit…";
 "Modèles nommés" = "Named models";
 "Nom" = "Name";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Credentials will renew on the next refresh";
 "Renouvellement en cours…" = "Refreshing credentials…";
 "Requêtes premium" = "Premium requests";
+"Restant" = "Remaining";
+"Rythme" = "Pace";
 "Réglages…" = "Settings…";
 "Réinitialisation" = "Reset";
 "Réinitialisation inconnue" = "Reset time unknown";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Removing an account from the widget keeps its CLI session and folder.";
 "Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Finish signing in in Terminal, then click Verify.";
+"Tient jusqu’à la réinitialisation" = "Lasts until reset";
 "Trop de requêtes — nouvelle tentative différée" = "Too many requests — retry deferred";
 "Trousseau" = "Keychain";
 "Un élément de barre par compte" = "One menu bar item per account";
@@ -140,3 +152,4 @@
 "réinit. dans" = "resets in";
 "Élément du trousseau existant" = "Existing Keychain item";
 "Éléments trouvés" = "Items found";
+"Épuisé vers %@" = "Runs out around %@";

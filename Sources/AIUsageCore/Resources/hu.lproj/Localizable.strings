@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d ó";
+"%d j" = "%d nap";
 "%d pour cent restants" = "%d százalék maradt";
 "Abonnement" = "Előfizetés";
 "Accès refusé par le fournisseur" = "A szolgáltató megtagadta a hozzáférést";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Értesítés, ha a kvóta elfogyott";
 "Alerte à 20 % restants" = "Értesítés 20% maradéknál";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Nem található megfelelő elem a kulcskarikában. Adja meg a szolgáltatását és a fiókját.";
+"Aucune donnée sur cette période" = "Nincs adat erre az időszakra";
 "Aucune fenêtre de quota disponible" = "Nincs elérhető kvótaablak";
 "Automatique" = "Automatikus";
 "Autoriser dans les Réglages Système…" = "Engedélyezés a Rendszerbeállításokban…";
@@ -35,9 +38,11 @@
 "Comptes" = "Fiókok";
 "Connecté" = "Csatlakozva";
 "Connexion requise" = "Bejelentkezés szükséges";
+"Consommé sur la période" = "Az időszakban felhasználva";
 "Copier la commande" = "Parancs másolása";
 "Crédits supplémentaires" = "Extra kreditek";
 "Crédits supplémentaires Claude" = "Claude extra kreditek";
+"Cumul" = "Összesített";
 "Diagnostic" = "Diagnosztika";
 "Données locales de Claude Code" = "A Claude Code helyi adatai";
 "Dossier de configuration" = "Konfigurációs mappa";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Időtúllépés";
 "Détecter les binaires" = "Binárisok keresése";
 "Détection automatique" = "Automatikus észlelés";
+"Effacer l’historique" = "Előzmények törlése";
 "Enregistrer" = "Mentés";
 "Expiration" = "Lejárat";
 "Exporter un diagnostic…" = "Diagnosztika exportálása…";
@@ -54,6 +60,8 @@
 "Fermer" = "Bezárás";
 "Fournisseur temporairement indisponible" = "A szolgáltató átmenetileg nem érhető el";
 "Général" = "Általános";
+"Historique" = "Előzmények";
+"Historique…" = "Előzmények…";
 "Hors ligne — dernières valeurs connues" = "Offline — utolsó ismert értékek";
 "Identité changée" = "A fiók azonossága megváltozott";
 "Identité non vérifiée" = "A fiók azonossága nincs ellenőrizve";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "A CLI futása sikertelen";
 "Le widget lit cet élément sans le modifier." = "A widget módosítás nélkül olvassa ezt az elemet.";
 "Lister les services" = "Szolgáltatások listázása";
+"L’historique se remplit à chaque actualisation." = "Az előzmények minden frissítéskor bővülnek.";
 "Modifier…" = "Szerkesztés…";
 "Modèles nommés" = "Megnevezett modellek";
 "Nom" = "Név";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Megújítás a következő frissítéskor";
 "Renouvellement en cours…" = "Megújítás folyamatban…";
 "Requêtes premium" = "Prémium kérések";
+"Restant" = "Hátralévő";
+"Rythme" = "Ütem";
 "Réglages…" = "Beállítások…";
 "Réinitialisation" = "Visszaállás";
 "Réinitialisation inconnue" = "A visszaállás ideje ismeretlen";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Ha eltávolít egy fiókot a widgetből, a CLI-munkamenete és a mappája megmarad.";
 "Système" = "Rendszer";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Fejezze be a bejelentkezést a Terminalban, majd kattintson az Ellenőrzés gombra.";
+"Tient jusqu’à la réinitialisation" = "A visszaállásig kitart";
 "Trop de requêtes — nouvelle tentative différée" = "Túl sok kérés — az újrapróbálkozás elhalasztva";
 "Trousseau" = "Kulcskarika";
 "Un élément de barre par compte" = "Fiókonként egy menüsorelem";
@@ -140,3 +152,4 @@
 "réinit. dans" = "visszaállásig:";
 "Élément du trousseau existant" = "Meglévő kulcskarikaelem";
 "Éléments trouvés" = "Talált elemek";
+"Épuisé vers %@" = "Kimerül kb. ekkor: %@";

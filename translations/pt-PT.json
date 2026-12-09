@@ -139,5 +139,18 @@
   "réinit. dans": "repos. em",
   "Élément du trousseau existant": "Elemento do Porta-chaves existente",
   "Éléments trouvés": "Elementos encontrados",
-  "Système": "Sistema"
+  "Système": "Sistema",
+  "Historique": "Histórico",
+  "Historique…": "Histórico…",
+  "%d h": "%d h",
+  "%d j": "%d d",
+  "Restant": "Restante",
+  "Rythme": "Ritmo",
+  "Cumul": "Acumulado",
+  "Aucune donnée sur cette période": "Sem dados para este período",
+  "L’historique se remplit à chaque actualisation.": "O histórico é preenchido a cada atualização.",
+  "Consommé sur la période": "Consumido no período",
+  "Épuisé vers %@": "Esgota por volta de %@",
+  "Tient jusqu’à la réinitialisation": "Dura até à reposição",
+  "Effacer l’historique": "Apagar histórico"
 }

@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d h";
+"%d j" = "%d j";
 "%d pour cent restants" = "%d pour cent restants";
 "Abonnement" = "Abonnement";
 "Accès refusé par le fournisseur" = "Accès refusé par le fournisseur";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Alerte quand le quota est épuisé";
 "Alerte à 20 % restants" = "Alerte à 20 % restants";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte.";
+"Aucune donnée sur cette période" = "Aucune donnée sur cette période";
 "Aucune fenêtre de quota disponible" = "Aucune fenêtre de quota disponible";
 "Automatique" = "Automatique";
 "Autoriser dans les Réglages Système…" = "Autoriser dans les Réglages Système…";
@@ -35,9 +38,11 @@
 "Comptes" = "Comptes";
 "Connecté" = "Connecté";
 "Connexion requise" = "Connexion requise";
+"Consommé sur la période" = "Consommé sur la période";
 "Copier la commande" = "Copier la commande";
 "Crédits supplémentaires" = "Crédits supplémentaires";
 "Crédits supplémentaires Claude" = "Crédits supplémentaires Claude";
+"Cumul" = "Cumul";
 "Diagnostic" = "Diagnostic";
 "Données locales de Claude Code" = "Données locales de Claude Code";
 "Dossier de configuration" = "Dossier de configuration";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Délai dépassé";
 "Détecter les binaires" = "Détecter les binaires";
 "Détection automatique" = "Détection automatique";
+"Effacer l’historique" = "Effacer l’historique";
 "Enregistrer" = "Enregistrer";
 "Expiration" = "Expiration";
 "Exporter un diagnostic…" = "Exporter un diagnostic…";
@@ -54,6 +60,8 @@
 "Fermer" = "Fermer";
 "Fournisseur temporairement indisponible" = "Fournisseur temporairement indisponible";
 "Général" = "Général";
+"Historique" = "Historique";
+"Historique…" = "Historique…";
 "Hors ligne — dernières valeurs connues" = "Hors ligne — dernières valeurs connues";
 "Identité changée" = "Identité changée";
 "Identité non vérifiée" = "Identité non vérifiée";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "Le CLI a échoué";
 "Le widget lit cet élément sans le modifier." = "Le widget lit cet élément sans le modifier.";
 "Lister les services" = "Lister les services";
+"L’historique se remplit à chaque actualisation." = "L’historique se remplit à chaque actualisation.";
 "Modifier…" = "Modifier…";
 "Modèles nommés" = "Modèles nommés";
 "Nom" = "Nom";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Renouvellement au prochain rafraîchissement";
 "Renouvellement en cours…" = "Renouvellement en cours…";
 "Requêtes premium" = "Requêtes premium";
+"Restant" = "Restant";
+"Rythme" = "Rythme";
 "Réglages…" = "Réglages…";
 "Réinitialisation" = "Réinitialisation";
 "Réinitialisation inconnue" = "Réinitialisation inconnue";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Supprimer un compte du widget conserve sa session CLI et son dossier.";
 "Système" = "Système";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier.";
+"Tient jusqu’à la réinitialisation" = "Tient jusqu’à la réinitialisation";
 "Trop de requêtes — nouvelle tentative différée" = "Trop de requêtes — nouvelle tentative différée";
 "Trousseau" = "Trousseau";
 "Un élément de barre par compte" = "Un élément de barre par compte";
@@ -140,3 +152,4 @@
 "réinit. dans" = "réinit. dans";
 "Élément du trousseau existant" = "Élément du trousseau existant";
 "Éléments trouvés" = "Éléments trouvés";
+"Épuisé vers %@" = "Épuisé vers %@";

@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d год";
+"%d j" = "%d дн.";
 "%d pour cent restants" = "залишилося %d відсотків";
 "Abonnement" = "Підписка";
 "Accès refusé par le fournisseur" = "Провайдер відмовив у доступі";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Сповіщати, коли квоту вичерпано";
 "Alerte à 20 % restants" = "Сповіщати, коли залишається 20 %";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "У В’язці не знайдено відповідного елемента. Введіть його службу та обліковий запис.";
+"Aucune donnée sur cette période" = "Немає даних за цей період";
 "Aucune fenêtre de quota disponible" = "Немає доступних вікон квоти";
 "Automatique" = "Автоматично";
 "Autoriser dans les Réglages Système…" = "Дозволити в Системних параметрах…";
@@ -35,9 +38,11 @@
 "Comptes" = "Облікові записи";
 "Connecté" = "Підключено";
 "Connexion requise" = "Потрібен вхід";
+"Consommé sur la période" = "Використано за період";
 "Copier la commande" = "Скопіювати команду";
 "Crédits supplémentaires" = "Додаткові кредити";
 "Crédits supplémentaires Claude" = "Додаткові кредити Claude";
+"Cumul" = "Накопичувально";
 "Diagnostic" = "Діагностика";
 "Données locales de Claude Code" = "Локальні дані Claude Code";
 "Dossier de configuration" = "Папка конфігурації";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Час очікування вичерпано";
 "Détecter les binaires" = "Виявити виконувані файли";
 "Détection automatique" = "Автоматичне виявлення";
+"Effacer l’historique" = "Очистити історію";
 "Enregistrer" = "Зберегти";
 "Expiration" = "Термін дії";
 "Exporter un diagnostic…" = "Експортувати діагностику…";
@@ -54,6 +60,8 @@
 "Fermer" = "Закрити";
 "Fournisseur temporairement indisponible" = "Провайдер тимчасово недоступний";
 "Général" = "Загальні";
+"Historique" = "Історія";
+"Historique…" = "Історія…";
 "Hors ligne — dernières valeurs connues" = "Офлайн — останні відомі значення";
 "Identité changée" = "Обліковий запис змінився";
 "Identité non vérifiée" = "Обліковий запис не підтверджено";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "Помилка CLI";
 "Le widget lit cet élément sans le modifier." = "Віджет читає цей елемент, не змінюючи його.";
 "Lister les services" = "Показати служби";
+"L’historique se remplit à chaque actualisation." = "Історія поповнюється з кожним оновленням.";
 "Modifier…" = "Змінити…";
 "Modèles nommés" = "Іменовані моделі";
 "Nom" = "Назва";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Облікові дані поновляться за наступного оновлення";
 "Renouvellement en cours…" = "Поновлення облікових даних…";
 "Requêtes premium" = "Преміум-запити";
+"Restant" = "Залишок";
+"Rythme" = "Темп";
 "Réglages…" = "Параметри…";
 "Réinitialisation" = "Скидання";
 "Réinitialisation inconnue" = "Час скидання невідомий";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Видалення облікового запису з віджета не зачіпає його сеанс CLI та папку.";
 "Système" = "Система";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Завершіть вхід у Terminal, потім натисніть «Перевірити».";
+"Tient jusqu’à la réinitialisation" = "Вистачить до скидання";
 "Trop de requêtes — nouvelle tentative différée" = "Забагато запитів — повторну спробу відкладено";
 "Trousseau" = "В’язка";
 "Un élément de barre par compte" = "Окремий елемент смуги меню для кожного облікового запису";
@@ -140,3 +152,4 @@
 "réinit. dans" = "скид. через";
 "Élément du trousseau existant" = "Наявний елемент В’язки";
 "Éléments trouvés" = "Знайдені елементи";
+"Épuisé vers %@" = "Вичерпається близько %@";

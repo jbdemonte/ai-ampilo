@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d時間";
+"%d j" = "%d日";
 "%d pour cent restants" = "残り %d パーセント";
 "Abonnement" = "サブスクリプション";
 "Accès refusé par le fournisseur" = "プロバイダがアクセスを拒否しました";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "クォータを使い切ったら通知";
 "Alerte à 20 % restants" = "残り20%で通知";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "一致する項目がキーチェーンに見つかりません。サービスとアカウントを入力してください。";
+"Aucune donnée sur cette période" = "この期間のデータはありません";
 "Aucune fenêtre de quota disponible" = "利用可能なクォータ期間がありません";
 "Automatique" = "自動";
 "Autoriser dans les Réglages Système…" = "システム設定で許可…";
@@ -35,9 +38,11 @@
 "Comptes" = "アカウント";
 "Connecté" = "接続済み";
 "Connexion requise" = "サインインが必要です";
+"Consommé sur la période" = "期間中の使用量";
 "Copier la commande" = "コマンドをコピー";
 "Crédits supplémentaires" = "追加クレジット";
 "Crédits supplémentaires Claude" = "Claudeの追加クレジット";
+"Cumul" = "累計";
 "Diagnostic" = "診断";
 "Données locales de Claude Code" = "Claude Codeのローカルデータ";
 "Dossier de configuration" = "設定フォルダ";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "タイムアウトしました";
 "Détecter les binaires" = "バイナリを検出";
 "Détection automatique" = "自動検出";
+"Effacer l’historique" = "履歴を消去";
 "Enregistrer" = "保存";
 "Expiration" = "有効期限";
 "Exporter un diagnostic…" = "診断を書き出す…";
@@ -54,6 +60,8 @@
 "Fermer" = "閉じる";
 "Fournisseur temporairement indisponible" = "プロバイダが一時的に利用できません";
 "Général" = "一般";
+"Historique" = "履歴";
+"Historique…" = "履歴…";
 "Hors ligne — dernières valeurs connues" = "オフライン — 最後に取得した値";
 "Identité changée" = "アカウントが変更されました";
 "Identité non vérifiée" = "アカウントを確認できません";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLIの実行に失敗しました";
 "Le widget lit cet élément sans le modifier." = "ウィジェットはこの項目を読み取るだけで、変更しません。";
 "Lister les services" = "サービスを一覧表示";
+"L’historique se remplit à chaque actualisation." = "履歴は更新のたびに記録されます。";
 "Modifier…" = "編集…";
 "Modèles nommés" = "指定モデル";
 "Nom" = "名前";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "次回の更新時に認証情報を再取得します";
 "Renouvellement en cours…" = "認証情報を更新中…";
 "Requêtes premium" = "プレミアムリクエスト";
+"Restant" = "残り";
+"Rythme" = "ペース";
 "Réglages…" = "設定…";
 "Réinitialisation" = "リセット";
 "Réinitialisation inconnue" = "リセット時刻不明";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "ウィジェットからアカウントを削除しても、CLIセッションとフォルダは残ります。";
 "Système" = "システム";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Terminalでサインインを完了してから、“確認”をクリックしてください。";
+"Tient jusqu’à la réinitialisation" = "リセットまで持ちます";
 "Trop de requêtes — nouvelle tentative différée" = "リクエストが多すぎます — 再試行を延期しました";
 "Trousseau" = "キーチェーン";
 "Un élément de barre par compte" = "アカウントごとにメニューバー項目を表示";
@@ -140,3 +152,4 @@
 "réinit. dans" = "リセットまで";
 "Élément du trousseau existant" = "既存のキーチェーン項目";
 "Éléments trouvés" = "見つかった項目";
+"Épuisé vers %@" = "%@ 頃に枯渇";

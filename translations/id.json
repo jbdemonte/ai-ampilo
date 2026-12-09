@@ -139,5 +139,18 @@
   "réinit. dans": "reset dalam",
   "Élément du trousseau existant": "Item Rantai Kunci yang ada",
   "Éléments trouvés": "Item ditemukan",
-  "Système": "Sistem"
+  "Système": "Sistem",
+  "Historique": "Riwayat",
+  "Historique…": "Riwayat…",
+  "%d h": "%d j",
+  "%d j": "%d hr",
+  "Restant": "Tersisa",
+  "Rythme": "Laju",
+  "Cumul": "Kumulatif",
+  "Aucune donnée sur cette période": "Tidak ada data untuk periode ini",
+  "L’historique se remplit à chaque actualisation.": "Riwayat terisi setiap penyegaran.",
+  "Consommé sur la période": "Terpakai selama periode",
+  "Épuisé vers %@": "Habis sekitar %@",
+  "Tient jusqu’à la réinitialisation": "Bertahan hingga reset",
+  "Effacer l’historique": "Hapus riwayat"
 }

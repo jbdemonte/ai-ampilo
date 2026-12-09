@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d ч";
+"%d j" = "%d дн.";
 "%d pour cent restants" = "осталось %d процентов";
 "Abonnement" = "Подписка";
 "Accès refusé par le fournisseur" = "Провайдер отказал в доступе";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Оповещать, когда квота исчерпана";
 "Alerte à 20 % restants" = "Оповещать при остатке 20 %";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "В Связке ключей нет подходящих объектов. Введите службу и учётную запись.";
+"Aucune donnée sur cette période" = "Нет данных за этот период";
 "Aucune fenêtre de quota disponible" = "Нет доступных окон квоты";
 "Automatique" = "Автоматически";
 "Autoriser dans les Réglages Système…" = "Разрешить в Системных настройках…";
@@ -35,9 +38,11 @@
 "Comptes" = "Учётные записи";
 "Connecté" = "Подключено";
 "Connexion requise" = "Требуется вход";
+"Consommé sur la période" = "Израсходовано за период";
 "Copier la commande" = "Скопировать команду";
 "Crédits supplémentaires" = "Дополнительные кредиты";
 "Crédits supplémentaires Claude" = "Дополнительные кредиты Claude";
+"Cumul" = "Накопительно";
 "Diagnostic" = "Диагностика";
 "Données locales de Claude Code" = "Локальные данные Claude Code";
 "Dossier de configuration" = "Папка конфигурации";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Время ожидания истекло";
 "Détecter les binaires" = "Найти исполняемые файлы";
 "Détection automatique" = "Автоопределение";
+"Effacer l’historique" = "Очистить историю";
 "Enregistrer" = "Сохранить";
 "Expiration" = "Срок действия";
 "Exporter un diagnostic…" = "Экспортировать диагностику…";
@@ -54,6 +60,8 @@
 "Fermer" = "Закрыть";
 "Fournisseur temporairement indisponible" = "Провайдер временно недоступен";
 "Général" = "Основные";
+"Historique" = "История";
+"Historique…" = "История…";
 "Hors ligne — dernières valeurs connues" = "Офлайн — последние известные значения";
 "Identité changée" = "Учётная запись изменилась";
 "Identité non vérifiée" = "Учётная запись не проверена";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "Сбой CLI";
 "Le widget lit cet élément sans le modifier." = "Виджет читает этот объект, не изменяя его.";
 "Lister les services" = "Показать службы";
+"L’historique se remplit à chaque actualisation." = "История пополняется при каждом обновлении.";
 "Modifier…" = "Изменить…";
 "Modèles nommés" = "Именованные модели";
 "Nom" = "Название";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Учётные данные обновятся при следующем обновлении";
 "Renouvellement en cours…" = "Обновление учётных данных…";
 "Requêtes premium" = "Премиум-запросы";
+"Restant" = "Остаток";
+"Rythme" = "Темп";
 "Réglages…" = "Настройки…";
 "Réinitialisation" = "Сброс";
 "Réinitialisation inconnue" = "Время сброса неизвестно";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "При удалении учётной записи из виджета её сеанс CLI и папка сохраняются.";
 "Système" = "Системный";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Завершите вход в Terminal, затем нажмите «Проверить».";
+"Tient jusqu’à la réinitialisation" = "Хватит до сброса";
 "Trop de requêtes — nouvelle tentative différée" = "Слишком много запросов — повтор отложен";
 "Trousseau" = "Связка ключей";
 "Un élément de barre par compte" = "Значок в строке меню для каждой учётной записи";
@@ -140,3 +152,4 @@
 "réinit. dans" = "сброс через";
 "Élément du trousseau existant" = "Существующий объект Связки ключей";
 "Éléments trouvés" = "Найденные объекты";
+"Épuisé vers %@" = "Закончится около %@";

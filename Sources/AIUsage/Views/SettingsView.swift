@@ -352,6 +352,7 @@ struct AccountEditor: View {
 }
 struct AdvancedTab: View {
     @Bindable var store: UsageStore
+    @State private var confirmingClearHistory = false
     var body: some View {
         Form {
             Section(L("CLIs")) {
@@ -379,9 +380,13 @@ struct AdvancedTab: View {
                 Text("subsystem:com.jbd.AIUsage").font(.caption.monospaced()).textSelection(.enabled)
                 Button(L("Exporter un diagnostic…")) { store.exportDiagnostic() }
                 Button(L("Réinitialiser le cache")) { store.clearCache() }
+                Button(L("Effacer l’historique")) { confirmingClearHistory = true }
                 Button(L("Ouvrir le dossier de l’app")) { NSWorkspace.shared.open(store.paths.root) }
             }
             if let error = store.storageError { Text(error).font(.caption).foregroundStyle(.red) }
         }.formStyle(.grouped)
+        .confirmationDialog(L("Effacer l’historique"), isPresented: $confirmingClearHistory) {
+            Button(L("Effacer l’historique"), role: .destructive) { store.clearHistory() }
+        }
     }
 }

@@ -139,5 +139,18 @@
   "réinit. dans": "距重置",
   "Élément du trousseau existant": "现有钥匙串项目",
   "Éléments trouvés": "找到的项目",
-  "Système": "系统"
+  "Système": "系统",
+  "Historique": "历史",
+  "Historique…": "历史…",
+  "%d h": "%d 小时",
+  "%d j": "%d 天",
+  "Restant": "剩余",
+  "Rythme": "速度",
+  "Cumul": "累计",
+  "Aucune donnée sur cette période": "此时间段没有数据",
+  "L’historique se remplit à chaque actualisation.": "每次刷新都会记录历史。",
+  "Consommé sur la période": "期间已用",
+  "Épuisé vers %@": "约 %@ 耗尽",
+  "Tient jusqu’à la réinitialisation": "可维持到重置",
+  "Effacer l’historique": "清除历史"
 }

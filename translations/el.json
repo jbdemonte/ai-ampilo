@@ -139,5 +139,18 @@
   "réinit. dans": "επαναφ. σε",
   "Élément du trousseau existant": "Υπάρχον στοιχείο Κλειδοθήκης",
   "Éléments trouvés": "Στοιχεία που βρέθηκαν",
-  "Système": "Σύστημα"
+  "Système": "Σύστημα",
+  "Historique": "Ιστορικό",
+  "Historique…": "Ιστορικό…",
+  "%d h": "%d ώρ.",
+  "%d j": "%d ημ.",
+  "Restant": "Υπόλοιπο",
+  "Rythme": "Ρυθμός",
+  "Cumul": "Σωρευτικά",
+  "Aucune donnée sur cette période": "Δεν υπάρχουν δεδομένα για αυτή την περίοδο",
+  "L’historique se remplit à chaque actualisation.": "Το ιστορικό συμπληρώνεται με κάθε ανανέωση.",
+  "Consommé sur la période": "Καταναλώθηκε στην περίοδο",
+  "Épuisé vers %@": "Εξαντλείται γύρω στις %@",
+  "Tient jusqu’à la réinitialisation": "Επαρκεί μέχρι την επαναφορά",
+  "Effacer l’historique": "Διαγραφή ιστορικού"
 }

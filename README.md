@@ -27,6 +27,7 @@ Current builds still use the filename `AIUsage.app` and appear as “AI Usage”
 
 - **One value per account** in the menu bar, separated by `|`: the lowest remaining percentage across that account’s quota windows.
 - Every quota window in the panel: session, weekly, model-specific, or subscription allowance, depending on the provider.
+- Usage history charts for each account: remaining quota, pace, and cumulative consumption over 1 hour to 30 days.
 - Multiple Claude and Codex accounts with custom names, such as “Claude - Work” and “Claude - Personal”.
 - Configurable refresh interval, last-known values during network outages, and refresh after waking from sleep.
 - Optional alerts at 20% remaining and when a quota is exhausted, disabled by default.
@@ -162,10 +163,11 @@ Widget data is stored in:
 ├── accounts.json       # Accounts and custom names
 ├── settings.json       # Preferences
 ├── cache.json          # Last quotas and hashed identities
+├── history/            # Usage history, 30 days per account
 └── accounts/           # Dedicated CLI configurations, when used
 ```
 
-The cache contains no tokens, provider email addresses, or raw provider identifiers. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. To suggest existing items, the widget lists Keychain item names only; it reads no secret other than the item you select. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
+The cache contains no tokens, provider email addresses, or raw provider identifiers. The history contains only quota percentages, reset dates, balances, and a hashed identity; clear it from **Settings → Advanced**. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. To suggest existing items, the widget lists Keychain item names only; it reads no secret other than the item you select. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
 
 The widget does not implement OAuth itself or send generation prompts. Its operation depends on each provider’s interfaces and rules.
 

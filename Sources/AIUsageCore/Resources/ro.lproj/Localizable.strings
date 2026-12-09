@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d h";
+"%d j" = "%d z";
 "%d pour cent restants" = "%d procente rămase";
 "Abonnement" = "Abonament";
 "Accès refusé par le fournisseur" = "Acces refuzat de furnizor";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Alertă când cota este epuizată";
 "Alerte à 20 % restants" = "Alertă la 20% rămase";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Niciun articol corespunzător găsit în portchei. Introduceți serviciul și contul acestuia.";
+"Aucune donnée sur cette période" = "Nu există date pentru această perioadă";
 "Aucune fenêtre de quota disponible" = "Nicio fereastră de cotă disponibilă";
 "Automatique" = "Automat";
 "Autoriser dans les Réglages Système…" = "Permite în Configurări sistem…";
@@ -35,9 +38,11 @@
 "Comptes" = "Conturi";
 "Connecté" = "Conectat";
 "Connexion requise" = "Autentificare necesară";
+"Consommé sur la période" = "Consumat în perioadă";
 "Copier la commande" = "Copiază comanda";
 "Crédits supplémentaires" = "Credite suplimentare";
 "Crédits supplémentaires Claude" = "Credite suplimentare Claude";
+"Cumul" = "Cumulat";
 "Diagnostic" = "Diagnosticare";
 "Données locales de Claude Code" = "Date locale Claude Code";
 "Dossier de configuration" = "Dosar de configurare";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Timp de așteptare depășit";
 "Détecter les binaires" = "Detectează binarele";
 "Détection automatique" = "Detectare automată";
+"Effacer l’historique" = "Șterge istoricul";
 "Enregistrer" = "Salvează";
 "Expiration" = "Expirare";
 "Exporter un diagnostic…" = "Exportă diagnosticarea…";
@@ -54,6 +60,8 @@
 "Fermer" = "Închide";
 "Fournisseur temporairement indisponible" = "Furnizor temporar indisponibil";
 "Général" = "General";
+"Historique" = "Istoric";
+"Historique…" = "Istoric…";
 "Hors ligne — dernières valeurs connues" = "Offline — ultimele valori cunoscute";
 "Identité changée" = "Identitate schimbată";
 "Identité non vérifiée" = "Identitate neverificată";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI a eșuat";
 "Le widget lit cet élément sans le modifier." = "Widgetul citește acest articol fără a-l modifica.";
 "Lister les services" = "Listează serviciile";
+"L’historique se remplit à chaque actualisation." = "Istoricul se completează la fiecare actualizare.";
 "Modifier…" = "Editează…";
 "Modèles nommés" = "Modele denumite";
 "Nom" = "Nume";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Reînnoire la următoarea actualizare";
 "Renouvellement en cours…" = "Reînnoire în curs…";
 "Requêtes premium" = "Solicitări premium";
+"Restant" = "Rămas";
+"Rythme" = "Ritm";
 "Réglages…" = "Configurări…";
 "Réinitialisation" = "Resetare";
 "Réinitialisation inconnue" = "Resetare necunoscută";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Eliminarea unui cont din widget îi păstrează sesiunea CLI și dosarul.";
 "Système" = "Sistem";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Finalizați autentificarea în Terminal, apoi faceți clic pe Verifică.";
+"Tient jusqu’à la réinitialisation" = "Rezistă până la resetare";
 "Trop de requêtes — nouvelle tentative différée" = "Prea multe solicitări — reîncercare amânată";
 "Trousseau" = "Portchei";
 "Un élément de barre par compte" = "Un articol în bara de meniu per cont";
@@ -140,3 +152,4 @@
 "réinit. dans" = "resetare în";
 "Élément du trousseau existant" = "Articol existent din portchei";
 "Éléments trouvés" = "Articole găsite";
+"Épuisé vers %@" = "Se epuizează în jurul %@";

@@ -20,10 +20,15 @@ import AIUsageCore
     var identityChanged: [UUID: Date] = [:]
     var connecting: Set<UUID> = []
     var active: [UUID: Task<FetchOutcome, Never>] = [:]
+    var historyRevision = 0
     private var renewals: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored private var editingAPIKeys: Set<UUID> = []
     @ObservationIgnored private var removingStoredKeys: Set<UUID> = []
     let paths: AppPaths
+    @ObservationIgnored private let history: HistoryStore
+    @ObservationIgnored private var lastHistoryMaintenance: Date?
+    @ObservationIgnored private var demoCreatedAt = Date()
+    @ObservationIgnored private var demoHistoryCleared = false
     @ObservationIgnored private let engine: UsageEngine
     @ObservationIgnored private let apiKeys: any APIKeyStoring
     @ObservationIgnored private let apiAccountCoordinator: APIKeyAccountCoordinator
@@ -43,15 +48,18 @@ import AIUsageCore
     init(paths: AppPaths = .init(), apiKeys: any APIKeyStoring = KeychainAPIKeyStore(), http: any HTTPClient = URLSessionHTTPClient()) {
         self.paths = paths
         self.apiKeys = apiKeys
+        self.history = HistoryStore(paths: paths)
         self.engine = UsageEngine(deepseek: DeepSeekProvider(keys: apiKeys, http: http))
         self.apiAccountCoordinator = APIKeyAccountCoordinator(keys: apiKeys)
         // The language comes first and on its own: an unreadable accounts or cache file
         // must not discard the saved choice, and every text below is already translated.
         var failed = false
+        var accountsRead = false
         do { settings = try paths.read(Settings.self, from: "settings.json") ?? .init() } catch { failed = true }
         applyLanguage()
         do {
             accounts = try paths.read([Account].self, from: "accounts.json") ?? []
+            accountsRead = true
             for account in accounts { try paths.validate(account, among: accounts) }
             let cache = try paths.read(CacheDocument.self, from: "cache.json") ?? .init()
             memory = cache.notifications
@@ -61,6 +69,10 @@ import AIUsageCore
             }
         } catch { failed = true }
         if failed { storageError = ErrorKind.storage.message }
+        if accountsRead && !isDemo {
+            history.maintain(keeping: Set(accounts.map(\.id)))
+            lastHistoryMaintenance = Date()
+        }
         ready = true
     }
     var enabledAccounts: [Account] { accounts.filter(\.enabled) }
@@ -166,6 +178,14 @@ import AIUsageCore
         case .success(let usage):
             applyIdentity(usage.providerIdentity, for: account.id)
             states[account.id] = .ok(usage); connecting.remove(account.id)
+            if !isDemo {
+                if history.record(usage) { historyRevision += 1 }
+                let timestamp = Date()
+                if timestamp.timeIntervalSince(lastHistoryMaintenance ?? .distantPast) > 86400 {
+                    history.maintain(keeping: Set(accounts.map(\.id)))
+                    lastHistoryMaintenance = timestamp
+                }
+            }
             await notify(usage, account: account)
         case .failure(let error):
             if let identity = error.identity { applyIdentity(identity, for: account.id) }
@@ -217,6 +237,10 @@ import AIUsageCore
                 if let account = accounts.first(where: { $0.id == id }) {
                     try? FileManager.default.removeItem(at: StatuslineInstallation(paths: paths).outputURL(account: account))
                 }
+                if !isDemo {
+                    do { try history.remove(id) } catch { Log.history("history removal failed") }
+                    historyRevision += 1
+                }
             case .same: knownIdentities[id] = old.merging(incoming)
             case .incomparable: break
             }
@@ -262,6 +286,10 @@ import AIUsageCore
     private func invalidateAPIUsage(_ id: UUID) throws {
         // Abort the edit if the previous balance would survive a restart.
         try writeCache(excluding: id)
+        if !isDemo {
+            try history.remove(id)
+            historyRevision += 1
+        }
         active.removeValue(forKey: id)?.cancel()
         states[id] = nil
         deferred[id] = nil
@@ -310,6 +338,10 @@ import AIUsageCore
         catch { storageError = ErrorKind.storage.message; saveCache(); return }
         accounts = remaining
         knownIdentities[id] = nil; memory.purge(id); deferred[id] = nil; manualDeferred[id] = nil
+        if !isDemo {
+            do { try history.remove(id) } catch { storageError = ErrorKind.storage.message }
+            historyRevision += 1
+        }
         saveCache()
     }
     func saveAccounts() { do { try paths.write(accounts, to: "accounts.json") } catch { storageError = ErrorKind.storage.message } }
@@ -325,6 +357,50 @@ import AIUsageCore
     func clearCache() {
         states.removeAll(); knownIdentities.removeAll(); memory = .init(); saveCache()
         Task { await refresh(.manual) }
+    }
+    func history(for account: UUID) async -> [HistorySample] {
+        if isDemo { return demoHistory(account) }
+        let history = self.history
+        return await Task.detached(priority: .userInitiated) {
+            history.samples(for: account, since: .distantPast)
+        }.value
+    }
+    func clearHistory() {
+        if isDemo {
+            demoHistoryCleared = true
+        } else {
+            do { try history.removeAll() } catch { storageError = ErrorKind.storage.message }
+        }
+        historyRevision += 1
+    }
+    /// Deterministic 30-day history that ends exactly on the demo panel values.
+    private func demoHistory(_ account: UUID) -> [HistorySample] {
+        guard !demoHistoryCleared, let usage = states[account]?.usage else { return [] }
+        let end = demoCreatedAt
+        let step: TimeInterval = 300
+        var samples: [HistorySample] = []
+        var t = end.addingTimeInterval(-30 * 86400)
+        while t <= end {
+            var windows: [String: HistorySample.Window] = [:]
+            for window in usage.windows {
+                guard let reset = window.resetsAt, let minutes = window.durationMinutes, minutes > 0 else { continue }
+                let duration = TimeInterval(minutes) * 60
+                let cycleStart = reset.timeIntervalSince1970 - duration
+                func position(_ date: Date) -> Double {
+                    let cycles = (date.timeIntervalSince1970 - cycleStart) / duration
+                    return cycles - floor(cycles)
+                }
+                let endPosition = position(end)
+                let position = position(t)
+                let percent = endPosition > 0 ? min(100, window.percent * position / endPosition) : window.percent
+                let cycle = floor((t.timeIntervalSince1970 - cycleStart) / duration)
+                windows[window.id] = .init(percent: percent,
+                                           resetsAt: Date(timeIntervalSince1970: cycleStart + (cycle + 1) * duration))
+            }
+            samples.append(HistorySample(t: t, windows: windows))
+            t = t.addingTimeInterval(step)
+        }
+        return samples
     }
     func login(_ account: Account) async {
         guard !account.provider.usesAPIKey else { return }
@@ -385,7 +461,8 @@ import AIUsageCore
     }
     private func loadDemo() {
         accounts = [Account(provider: .claude, label: "Studio"), Account(provider: .codex, label: "Personal")]
-        let reset = Date().addingTimeInterval(15000)
+        let created = Date()
+        let reset = created.addingTimeInterval(15000)
         states[accounts[0].id] = .ok(.init(accountId: accounts[0].id, identity: .init(email: "studio@example.com", plan: "max", tier: "default_claude_max_20x"), windows: [
             .init(id: "claude:session::", label: L("Session 5 h"), percent: 11, resetsAt: reset, durationMinutes: 300),
             .init(id: "claude:weekly_all::", label: L("Semaine"), percent: 54, resetsAt: Date().addingTimeInterval(86400), durationMinutes: 10080),
@@ -394,7 +471,9 @@ import AIUsageCore
             .init(id: "codex:codex:primary", label: L("Semaine"), percent: 16, resetsAt: reset, durationMinutes: 10080, isActive: true),
             .init(id: "codex:spark:primary", label: L("Session 5 h"), group: "GPT-5.3-Codex-Spark", percent: 0, resetsAt: reset, durationMinutes: 300),
             .init(id: "codex:spark:secondary", label: L("Semaine"), group: "GPT-5.3-Codex-Spark", percent: 0, resetsAt: reset, durationMinutes: 10080)], source: "demo"))
-        lastRefresh = Date()
+        demoCreatedAt = created
+        now = created
+        lastRefresh = created
     }
     func toggleStatusline(_ account: Account, enabled: Bool) {
         do {

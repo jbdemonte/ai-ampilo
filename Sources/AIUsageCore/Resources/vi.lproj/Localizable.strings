@@ -1,4 +1,6 @@
 /* Generated from Localizable.xcstrings. Do not edit. */
+"%d h" = "%d giờ";
+"%d j" = "%d ngày";
 "%d pour cent restants" = "còn lại %d phần trăm";
 "Abonnement" = "Gói đăng ký";
 "Accès refusé par le fournisseur" = "Nhà cung cấp từ chối truy cập";
@@ -12,6 +14,7 @@
 "Alerte quand le quota est épuisé" = "Cảnh báo khi hết hạn mức";
 "Alerte à 20 % restants" = "Cảnh báo khi còn 20%";
 "Aucun élément correspondant trouvé dans le trousseau. Saisissez son service et son compte." = "Không tìm thấy mục phù hợp trong Chuỗi khóa. Hãy nhập dịch vụ và tài khoản của mục đó.";
+"Aucune donnée sur cette période" = "Không có dữ liệu cho giai đoạn này";
 "Aucune fenêtre de quota disponible" = "Không có khung hạn mức nào";
 "Automatique" = "Tự động";
 "Autoriser dans les Réglages Système…" = "Cho phép trong Cài đặt hệ thống…";
@@ -35,9 +38,11 @@
 "Comptes" = "Tài khoản";
 "Connecté" = "Đã kết nối";
 "Connexion requise" = "Cần đăng nhập";
+"Consommé sur la période" = "Đã dùng trong giai đoạn";
 "Copier la commande" = "Sao chép lệnh";
 "Crédits supplémentaires" = "Tín dụng bổ sung";
 "Crédits supplémentaires Claude" = "Tín dụng bổ sung Claude";
+"Cumul" = "Tích lũy";
 "Diagnostic" = "Chẩn đoán";
 "Données locales de Claude Code" = "Dữ liệu cục bộ của Claude Code";
 "Dossier de configuration" = "Thư mục cấu hình";
@@ -47,6 +52,7 @@
 "Délai dépassé" = "Hết thời gian chờ";
 "Détecter les binaires" = "Phát hiện tệp thực thi";
 "Détection automatique" = "Tự động phát hiện";
+"Effacer l’historique" = "Xóa lịch sử";
 "Enregistrer" = "Lưu";
 "Expiration" = "Hết hạn";
 "Exporter un diagnostic…" = "Xuất chẩn đoán…";
@@ -54,6 +60,8 @@
 "Fermer" = "Đóng";
 "Fournisseur temporairement indisponible" = "Nhà cung cấp tạm thời không khả dụng";
 "Général" = "Chung";
+"Historique" = "Lịch sử";
+"Historique…" = "Lịch sử…";
 "Hors ligne — dernières valeurs connues" = "Ngoại tuyến — giá trị đã biết gần nhất";
 "Identité changée" = "Danh tính tài khoản đã thay đổi";
 "Identité non vérifiée" = "Chưa xác minh danh tính tài khoản";
@@ -74,6 +82,7 @@
 "Le CLI a échoué" = "CLI gặp lỗi";
 "Le widget lit cet élément sans le modifier." = "Tiện ích đọc mục này mà không sửa đổi.";
 "Lister les services" = "Liệt kê dịch vụ";
+"L’historique se remplit à chaque actualisation." = "Lịch sử được ghi lại mỗi lần làm mới.";
 "Modifier…" = "Sửa…";
 "Modèles nommés" = "Mô hình có tên";
 "Nom" = "Tên";
@@ -100,6 +109,8 @@
 "Renouvellement au prochain rafraîchissement" = "Thông tin đăng nhập sẽ được gia hạn ở lần làm mới tới";
 "Renouvellement en cours…" = "Đang gia hạn thông tin đăng nhập…";
 "Requêtes premium" = "Yêu cầu premium";
+"Restant" = "Còn lại";
+"Rythme" = "Nhịp độ";
 "Réglages…" = "Cài đặt…";
 "Réinitialisation" = "Đặt lại";
 "Réinitialisation inconnue" = "Không rõ thời điểm đặt lại";
@@ -127,6 +138,7 @@
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Xóa tài khoản khỏi tiện ích vẫn giữ nguyên phiên CLI và thư mục của tài khoản.";
 "Système" = "Hệ thống";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Hoàn tất đăng nhập trong Terminal, rồi bấm Xác minh.";
+"Tient jusqu’à la réinitialisation" = "Đủ dùng đến khi đặt lại";
 "Trop de requêtes — nouvelle tentative différée" = "Quá nhiều yêu cầu — sẽ thử lại sau";
 "Trousseau" = "Chuỗi khóa";
 "Un élément de barre par compte" = "Một mục thanh menu cho mỗi tài khoản";
@@ -140,3 +152,4 @@
 "réinit. dans" = "đặt lại sau";
 "Élément du trousseau existant" = "Mục Chuỗi khóa hiện có";
 "Éléments trouvés" = "Các mục tìm thấy";
+"Épuisé vers %@" = "Hết vào khoảng %@";
