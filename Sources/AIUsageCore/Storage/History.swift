@@ -295,7 +295,10 @@ public final class HistoryStore: @unchecked Sendable {
                         return modified.map { now.timeIntervalSince($0) <= 3600 } ?? false
                     }
                     guard !recent else { continue }
-                    for file in files where fileManager.fileExists(atPath: file.path) { try fileManager.removeItem(at: file) }
+                    // Samples first: if a deletion fails or the app quits in between, no sample is left
+                    // without the owner file that says whose it is.
+                    let ordered = files.filter { $0.pathExtension == "jsonl" } + files.filter { $0.pathExtension != "jsonl" }
+                    for file in ordered where fileManager.fileExists(atPath: file.path) { try fileManager.removeItem(at: file) }
                     states[id] = nil
                     continue
                 }
