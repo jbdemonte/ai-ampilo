@@ -40,8 +40,10 @@ public struct APIKeyAccountCoordinator {
             // write fails or the app quits between the Keychain and JSON writes.
             try invalidateUsage()
         }
+        var commitAttempted = false
         do {
             if let key { try await keys.save(key, for: account) }
+            commitAttempted = true
             try commit(account)
         } catch {
             if key != nil {
@@ -54,6 +56,9 @@ public struct APIKeyAccountCoordinator {
                     // Tell the caller before rethrowing.
                     var confirmed = false
                     if let previousKey, (try? await keys.read(account: account)) == previousKey { confirmed = true }
+                    // An external item is never written here: while the account file was not touched,
+                    // it is still the credential in use.
+                    if previous?.apiKeySource == .keychainItem, !commitAttempted { confirmed = true }
                     if !confirmed { rollbackFailed() }
                     throw error
                 }

@@ -262,6 +262,14 @@ public final class HistoryStore: @unchecked Sendable {
             return
         }
         lock.unlock()
+        // Every file found for an account, whatever the spelling of the UUID in its name.
+        var found: [UUID: [URL]] = [:]
+        for url in urls {
+            let name = url.lastPathComponent
+            guard name.count > 36, let id = UUID(uuidString: String(name.prefix(36))),
+                  [".jsonl", ".owner.json"].contains(String(name.dropFirst(36))) else { continue }
+            found[id, default: []].append(url)
+        }
         // One file per lock hold: a record on the main thread waits for one file at most.
         for url in urls {
             lock.lock(); defer { lock.unlock() }
@@ -281,14 +289,13 @@ public final class HistoryStore: @unchecked Sendable {
                     // to the next run rather than delete a history that just started.
                     // Decided per account and at the moment of deletion, under the lock: samples never
                     // outlive the owner file that says whose they are, and a record that just ran counts.
-                    // The file as found is included: its name may spell the UUID differently.
-                    let recent = [url, sampleURL(id), ownerURL(id)].contains { file in
+                    let files = (found[id] ?? []) + [sampleURL(id), ownerURL(id)]
+                    let recent = files.contains { file in
                         let modified = (try? fileManager.attributesOfItem(atPath: file.path)[.modificationDate]) as? Date
                         return modified.map { now.timeIntervalSince($0) <= 3600 } ?? false
                     }
                     guard !recent else { continue }
-                    try removeFiles(id)
-                    if fileManager.fileExists(atPath: url.path) { try fileManager.removeItem(at: url) }
+                    for file in files where fileManager.fileExists(atPath: file.path) { try fileManager.removeItem(at: file) }
                     states[id] = nil
                     continue
                 }
