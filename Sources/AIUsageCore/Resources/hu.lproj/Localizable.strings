@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Binárisok keresése";
 "Détection automatique" = "Automatikus észlelés";
 "Effacer l’historique" = "Előzmények törlése";
+"Empilés" = "Halmozott";
 "Enregistrer" = "Mentés";
 "Expiration" = "Lejárat";
 "Exporter un diagnostic…" = "Diagnosztika exportálása…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Alapértelmezett CLI-munkamenet";
 "Solde" = "Egyenleg";
 "Solde insuffisant pour appeler l’API" = "Nincs elég egyenleg az API hívásához";
+"Soldes à leur propre échelle" = "Egyenlegek saját skálájukon";
 "Sources supplémentaires" = "További források";
 "Statusline Claude" = "Claude statusline";
+"Superposés" = "Egymásra helyezett";
 "Support expérimental — session CLI par défaut uniquement." = "Kísérleti támogatás — csak az alapértelmezett CLI-munkamenet.";
 "Supprimer" = "Eltávolítás";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Ha eltávolít egy fiókot a widgetből, a CLI-munkamenete és a mappája megmarad.";
 "Système" = "Rendszer";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Fejezze be a bejelentkezést a Terminalban, majd kattintson az Ellenőrzés gombra.";
 "Tient jusqu’à la réinitialisation" = "A visszaállásig kitart";
+"Tous les comptes" = "Minden fiók";
 "Trop de requêtes — nouvelle tentative différée" = "Túl sok kérés — az újrapróbálkozás elhalasztva";
 "Trousseau" = "Kulcskarika";
 "Un élément de barre par compte" = "Fiókonként egy menüsorelem";

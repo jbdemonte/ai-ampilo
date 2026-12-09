@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Vyhledat binární soubory";
 "Détection automatique" = "Automatická detekce";
 "Effacer l’historique" = "Vymazat historii";
+"Empilés" = "Skládané";
 "Enregistrer" = "Uložit";
 "Expiration" = "Vypršení platnosti";
 "Exporter un diagnostic…" = "Exportovat diagnostiku…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Výchozí relace CLI";
 "Solde" = "Zůstatek";
 "Solde insuffisant pour appeler l’API" = "Nedostatečný zůstatek pro volání API";
+"Soldes à leur propre échelle" = "Zůstatky ve vlastním měřítku";
 "Sources supplémentaires" = "Další zdroje";
 "Statusline Claude" = "Statusline Claude";
+"Superposés" = "Překryté";
 "Support expérimental — session CLI par défaut uniquement." = "Experimentální podpora — pouze výchozí relace CLI.";
 "Supprimer" = "Odstranit";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Při odstranění účtu z widgetu zůstane jeho relace CLI i složka zachována.";
 "Système" = "Systém";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Dokončete přihlášení v aplikaci Terminal a pak klikněte na Ověřit.";
 "Tient jusqu’à la réinitialisation" = "Vydrží do obnovení";
+"Tous les comptes" = "Všechny účty";
 "Trop de requêtes — nouvelle tentative différée" = "Příliš mnoho požadavků — další pokus odložen";
 "Trousseau" = "Klíčenka";
 "Un élément de barre par compte" = "Jedna položka řádku nabídek na účet";

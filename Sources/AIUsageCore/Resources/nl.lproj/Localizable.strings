@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Detecteer binaire bestanden";
 "Détection automatique" = "Automatische detectie";
 "Effacer l’historique" = "Geschiedenis wissen";
+"Empilés" = "Gestapeld";
 "Enregistrer" = "Bewaar";
 "Expiration" = "Vervaldatum";
 "Exporter un diagnostic…" = "Exporteer diagnose…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Standaard-CLI-sessie";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Onvoldoende saldo om de API aan te roepen";
+"Soldes à leur propre échelle" = "Saldi op eigen schaal";
 "Sources supplémentaires" = "Extra bronnen";
 "Statusline Claude" = "Claude-statusline";
+"Superposés" = "Overlappend";
 "Support expérimental — session CLI par défaut uniquement." = "Experimentele ondersteuning — alleen standaard-CLI-sessie.";
 "Supprimer" = "Verwijder";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Als je een account uit de widget verwijdert, blijven de CLI-sessie en map behouden.";
 "Système" = "Systeem";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Rond het inloggen af in Terminal en klik vervolgens op Controleer.";
 "Tient jusqu’à la réinitialisation" = "Houdt tot de reset";
+"Tous les comptes" = "Alle accounts";
 "Trop de requêtes — nouvelle tentative différée" = "Te veel verzoeken — nieuwe poging uitgesteld";
 "Trousseau" = "Sleutelhanger";
 "Un élément de barre par compte" = "Eén menubalkonderdeel per account";

@@ -53,6 +53,7 @@
 "Détecter les binaires" = "偵測二進位檔";
 "Détection automatique" = "自動偵測";
 "Effacer l’historique" = "清除歷史";
+"Empilés" = "堆疊";
 "Enregistrer" = "儲存";
 "Expiration" = "到期時間";
 "Exporter un diagnostic…" = "輸出診斷資料…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "預設 CLI 工作階段";
 "Solde" = "餘額";
 "Solde insuffisant pour appeler l’API" = "餘額不足，無法呼叫 API";
+"Soldes à leur propre échelle" = "餘額依自身刻度";
 "Sources supplémentaires" = "其他來源";
 "Statusline Claude" = "Claude statusline";
+"Superposés" = "疊加";
 "Support expérimental — session CLI par défaut uniquement." = "實驗性支援——僅限預設 CLI 工作階段。";
 "Supprimer" = "移除";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "從小工具移除帳號時，會保留其 CLI 工作階段與檔案夾。";
 "Système" = "系統";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "請在 Terminal 中完成登入，然後按一下「驗證」。";
 "Tient jusqu’à la réinitialisation" = "可維持到重置";
+"Tous les comptes" = "所有帳號";
 "Trop de requêtes — nouvelle tentative différée" = "要求過多——稍後重試";
 "Trousseau" = "鑰匙圈";
 "Un élément de barre par compte" = "每個帳號一個選單列項目";

@@ -496,4 +496,35 @@ private func consumed(_ samples: [HistorySample], key: String = "q", range: Hist
         let keys = HistoryMath.keys(in: [outside, inside], range: .h1, now: testTime.addingTimeInterval(60))
         #expect(keys == ["a", "b", "balance:EUR", "balance:USD"])
     }
+
+    @Test func scaledReachesTopAndKeepsProportions() {
+        #expect(HistoryMath.scaled([], to: 100).isEmpty)
+
+        let points = [HistoryPoint(t: testTime, value: 2, segment: 0),
+                      HistoryPoint(t: testTime.addingTimeInterval(300), value: 8, segment: 2),
+                      HistoryPoint(t: testTime.addingTimeInterval(600), value: -4, segment: 3)]
+        let scaled = HistoryMath.scaled(points, to: 100)
+        #expect(scaled.map(\.value) == [25, 100, 0])
+        #expect(scaled.map(\.t) == points.map(\.t))
+        #expect(scaled.map(\.segment) == [0, 2, 3])
+        #expect(points.map(\.value) == [2, 8, -4])
+        #expect(HistoryMath.scaled(points, to: 50).map(\.value) == [12.5, 50, 0])
+    }
+
+    @Test func scaledDegenerateInputsBecomeZero() {
+        let negativeMaximum = [HistoryPoint(t: testTime, value: -3, segment: 0),
+                               HistoryPoint(t: testTime.addingTimeInterval(300), value: -1, segment: 1)]
+        #expect(HistoryMath.scaled(negativeMaximum, to: 100).map(\.value) == [0, 0])
+
+        let zeroMaximum = [HistoryPoint(t: testTime, value: 0, segment: 0),
+                           HistoryPoint(t: testTime.addingTimeInterval(300), value: 0, segment: 1)]
+        #expect(HistoryMath.scaled(zeroMaximum, to: 100).map(\.value) == [0, 0])
+
+        let points = [HistoryPoint(t: testTime, value: 2, segment: 0),
+                      HistoryPoint(t: testTime.addingTimeInterval(300), value: 8, segment: 1)]
+        let zeroTop = HistoryMath.scaled(points, to: 0)
+        #expect(zeroTop.map(\.value) == [0, 0])
+        #expect(zeroTop.map(\.segment) == [0, 1])
+        #expect(HistoryMath.scaled(points, to: -10).map(\.value) == [0, 0])
+    }
 }

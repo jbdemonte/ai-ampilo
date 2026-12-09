@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Detectează binarele";
 "Détection automatique" = "Detectare automată";
 "Effacer l’historique" = "Șterge istoricul";
+"Empilés" = "Stivuite";
 "Enregistrer" = "Salvează";
 "Expiration" = "Expirare";
 "Exporter un diagnostic…" = "Exportă diagnosticarea…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Sesiune CLI implicită";
 "Solde" = "Sold";
 "Solde insuffisant pour appeler l’API" = "Sold insuficient pentru apelarea API-ului";
+"Soldes à leur propre échelle" = "Solduri la propria scară";
 "Sources supplémentaires" = "Surse suplimentare";
 "Statusline Claude" = "Statusline Claude";
+"Superposés" = "Suprapuse";
 "Support expérimental — session CLI par défaut uniquement." = "Suport experimental — doar sesiunea CLI implicită.";
 "Supprimer" = "Elimină";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Eliminarea unui cont din widget îi păstrează sesiunea CLI și dosarul.";
 "Système" = "Sistem";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Finalizați autentificarea în Terminal, apoi faceți clic pe Verifică.";
 "Tient jusqu’à la réinitialisation" = "Rezistă până la resetare";
+"Tous les comptes" = "Toate conturile";
 "Trop de requêtes — nouvelle tentative différée" = "Prea multe solicitări — reîncercare amânată";
 "Trousseau" = "Portchei";
 "Un élément de barre par compte" = "Un articol în bara de meniu per cont";

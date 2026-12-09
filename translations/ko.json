@@ -152,5 +152,9 @@
   "Consommé sur la période": "기간 사용량",
   "Épuisé vers %@": "%@경 고갈",
   "Tient jusqu’à la réinitialisation": "재설정까지 유지",
-  "Effacer l’historique": "기록 지우기"
+  "Effacer l’historique": "기록 지우기",
+  "Tous les comptes": "모든 계정",
+  "Empilés": "스택형",
+  "Superposés": "오버레이형",
+  "Soldes à leur propre échelle": "잔액은 자체 스케일"
 }

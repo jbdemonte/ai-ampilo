@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Etsi binaarit";
 "Détection automatique" = "Automaattinen tunnistus";
 "Effacer l’historique" = "Tyhjennä historia";
+"Empilés" = "Pinotut";
 "Enregistrer" = "Tallenna";
 "Expiration" = "Vanheneminen";
 "Exporter un diagnostic…" = "Vie diagnostiikka…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "CLI:n oletusistunto";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Saldo ei riitä API-kutsuun";
+"Soldes à leur propre échelle" = "Saldot omassa asteikossaan";
 "Sources supplémentaires" = "Lisälähteet";
 "Statusline Claude" = "Clauden statusline";
+"Superposés" = "Päällekkäiset";
 "Support expérimental — session CLI par défaut uniquement." = "Kokeellinen tuki — vain CLI:n oletusistunto.";
 "Supprimer" = "Poista";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Tilin poistaminen widgetistä säilyttää sen CLI-istunnon ja kansion.";
 "Système" = "Järjestelmä";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Viimeistele kirjautuminen Terminalissa ja klikkaa sitten Vahvista.";
 "Tient jusqu’à la réinitialisation" = "Kestää nollaukseen";
+"Tous les comptes" = "Kaikki tilit";
 "Trop de requêtes — nouvelle tentative différée" = "Liikaa pyyntöjä — uusi yritys myöhemmin";
 "Trousseau" = "Avainnippu";
 "Un élément de barre par compte" = "Oma valikkorivin kohde kullekin tilille";

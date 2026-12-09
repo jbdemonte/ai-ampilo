@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Rileva gli eseguibili";
 "Détection automatique" = "Rilevamento automatico";
 "Effacer l’historique" = "Cancella la cronologia";
+"Empilés" = "Impilati";
 "Enregistrer" = "Salva";
 "Expiration" = "Scadenza";
 "Exporter un diagnostic…" = "Esporta diagnostica…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Sessione CLI predefinita";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Saldo insufficiente per chiamare l’API";
+"Soldes à leur propre échelle" = "Saldi su scala propria";
 "Sources supplémentaires" = "Fonti aggiuntive";
 "Statusline Claude" = "Riga di stato Claude";
+"Superposés" = "Sovrapposti";
 "Support expérimental — session CLI par défaut uniquement." = "Supporto sperimentale — solo la sessione CLI predefinita.";
 "Supprimer" = "Rimuovi";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Rimuovere un account dal widget mantiene la sessione CLI e la relativa cartella.";
 "Système" = "Sistema";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Completa l’accesso in Terminale, poi fai clic su Verifica.";
 "Tient jusqu’à la réinitialisation" = "Basta fino al ripristino";
+"Tous les comptes" = "Tutti gli account";
 "Trop de requêtes — nouvelle tentative différée" = "Troppe richieste — nuovo tentativo rimandato";
 "Trousseau" = "Portachiavi";
 "Un élément de barre par compte" = "Un elemento nella barra per account";

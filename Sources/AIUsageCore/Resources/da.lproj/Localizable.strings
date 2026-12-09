@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Find binære filer";
 "Détection automatique" = "Automatisk registrering";
 "Effacer l’historique" = "Ryd historik";
+"Empilés" = "Stablede";
 "Enregistrer" = "Gem";
 "Expiration" = "Udløb";
 "Exporter un diagnostic…" = "Eksporter diagnosticering…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Standard-CLI-session";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Utilstrækkelig saldo til at kalde API’en";
+"Soldes à leur propre échelle" = "Saldoer på egen skala";
 "Sources supplémentaires" = "Yderligere kilder";
 "Statusline Claude" = "Claude-statusline";
+"Superposés" = "Overlejrede";
 "Support expérimental — session CLI par défaut uniquement." = "Eksperimentel understøttelse — kun standard-CLI-sessionen.";
 "Supprimer" = "Fjern";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Når du fjerner en konto fra widgetten, bevares dens CLI-session og mappe.";
 "Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Fuldfør log ind i Terminal, og klik derefter på Bekræft.";
 "Tient jusqu’à la réinitialisation" = "Holder til nulstilling";
+"Tous les comptes" = "Alle konti";
 "Trop de requêtes — nouvelle tentative différée" = "For mange anmodninger — nyt forsøg udskudt";
 "Trousseau" = "Nøglering";
 "Un élément de barre par compte" = "Ét menulinjeemne pr. konto";

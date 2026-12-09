@@ -53,6 +53,7 @@
 "Détecter les binaires" = "バイナリを検出";
 "Détection automatique" = "自動検出";
 "Effacer l’historique" = "履歴を消去";
+"Empilés" = "積み上げ";
 "Enregistrer" = "保存";
 "Expiration" = "有効期限";
 "Exporter un diagnostic…" = "診断を書き出す…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "デフォルトのCLIセッション";
 "Solde" = "残高";
 "Solde insuffisant pour appeler l’API" = "残高不足のためAPIを呼び出せません";
+"Soldes à leur propre échelle" = "残高は独自のスケール";
 "Sources supplémentaires" = "追加のソース";
 "Statusline Claude" = "Claudeのstatusline";
+"Superposés" = "重ね合わせ";
 "Support expérimental — session CLI par défaut uniquement." = "試験的サポート — デフォルトのCLIセッションのみ。";
 "Supprimer" = "削除";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "ウィジェットからアカウントを削除しても、CLIセッションとフォルダは残ります。";
 "Système" = "システム";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Terminalでサインインを完了してから、“確認”をクリックしてください。";
 "Tient jusqu’à la réinitialisation" = "リセットまで持ちます";
+"Tous les comptes" = "すべてのアカウント";
 "Trop de requêtes — nouvelle tentative différée" = "リクエストが多すぎます — 再試行を延期しました";
 "Trousseau" = "キーチェーン";
 "Un élément de barre par compte" = "アカウントごとにメニューバー項目を表示";

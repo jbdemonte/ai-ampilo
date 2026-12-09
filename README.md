@@ -27,7 +27,7 @@ Current builds still use the filename `AIUsage.app` and appear as “AI Usage”
 
 - **One value per account** in the menu bar, separated by `|`: the lowest remaining percentage across that account’s quota windows.
 - Every quota window in the panel: session, weekly, model-specific, or subscription allowance, depending on the provider.
-- Usage history charts for each account: remaining quota, pace, and cumulative consumption over 1 hour to 30 days.
+- Usage history charts for one account or all of them at once, stacked or overlaid: remaining quota, pace, and cumulative consumption over 1 hour to 30 days.
 - Multiple Claude and Codex accounts with custom names, such as “Claude - Work” and “Claude - Personal”.
 - Configurable refresh interval, last-known values during network outages, and refresh after waking from sleep.
 - Optional alerts at 20% remaining and when a quota is exhausted, disabled by default.
@@ -35,6 +35,23 @@ Current builds still use the filename `AIUsage.app` and appear as “AI Usage”
 - 27 languages: English, Français, Español, Português, Português (Brasil), Deutsch, Italiano, Polski, Nederlands, Türkçe, Bahasa Indonesia, Čeština, Română, Magyar, Svenska, Dansk, Norsk bokmål, Suomi, 日本語, 한국어, 简体中文, 繁體中文, Русский, ไทย, Українська, Ελληνικά, and Tiếng Việt.
 
 The widget tracks **subscription allowance**, which may be shared with other tools from the same provider. For DeepSeek, it displays the prepaid API balance. It does not track individual requests or token costs.
+
+## Usage history
+
+Every refresh is recorded locally, so the **History…** button in the panel can chart how each quota was spent: what remains, the pace per time slice, or the cumulative consumption, from the last hour to the last 30 days. Each series gets a summary with its hourly rate and an estimate of when it runs out.
+
+Choose **All accounts** to follow every account together. Charts are either stacked, one per account on its own scale, or overlaid in a single chart where prepaid balances are rescaled to fit the percentage axis.
+
+<p align="center">
+  <img src="docs/assets/history-all-dark.png" alt="AI Ampilo’s History window in dark appearance showing all accounts stacked: remaining quota curves over 24 hours for sample Claude and Codex accounts, with a summary card per series." width="760">
+</p>
+
+<details>
+  <summary>See a single account in light appearance</summary>
+  <p align="center">
+    <img src="docs/assets/history.png" alt="AI Ampilo’s History window in light appearance showing the remaining session and weekly quotas of one sample Claude account over 24 hours." width="760">
+  </p>
+</details>
 
 ## Providers
 

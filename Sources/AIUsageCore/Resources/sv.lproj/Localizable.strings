@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Sök efter binärfiler";
 "Détection automatique" = "Automatisk identifiering";
 "Effacer l’historique" = "Rensa historiken";
+"Empilés" = "Staplade";
 "Enregistrer" = "Spara";
 "Expiration" = "Utgång";
 "Exporter un diagnostic…" = "Exportera diagnostik…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Förvald CLI-session";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Otillräckligt saldo för att anropa API:et";
+"Soldes à leur propre échelle" = "Saldon på egen skala";
 "Sources supplémentaires" = "Ytterligare källor";
 "Statusline Claude" = "Claude-statusline";
+"Superposés" = "Överlagrade";
 "Support expérimental — session CLI par défaut uniquement." = "Experimentellt stöd — endast förvald CLI-session.";
 "Supprimer" = "Ta bort";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "När du tar bort ett konto från widgeten behålls dess CLI-session och mapp.";
 "Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Slutför inloggningen i Terminal och klicka sedan på Verifiera.";
 "Tient jusqu’à la réinitialisation" = "Räcker till återställning";
+"Tous les comptes" = "Alla konton";
 "Trop de requêtes — nouvelle tentative différée" = "För många förfrågningar — nytt försök skjuts upp";
 "Trousseau" = "Nyckelring";
 "Un élément de barre par compte" = "Ett menyradsobjekt per konto";

@@ -53,6 +53,7 @@
 "Détecter les binaires" = "ตรวจหาไบนารี";
 "Détection automatique" = "ตรวจหาอัตโนมัติ";
 "Effacer l’historique" = "ล้างประวัติ";
+"Empilés" = "แบบซ้อน";
 "Enregistrer" = "บันทึก";
 "Expiration" = "วันหมดอายุ";
 "Exporter un diagnostic…" = "ส่งออกการวินิจฉัย…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "เซสชัน CLI เริ่มต้น";
 "Solde" = "ยอดคงเหลือ";
 "Solde insuffisant pour appeler l’API" = "ยอดคงเหลือไม่พอสำหรับเรียกใช้ API";
+"Soldes à leur propre échelle" = "ยอดคงเหลือตามมาตราส่วนของตัวเอง";
 "Sources supplémentaires" = "แหล่งข้อมูลเพิ่มเติม";
 "Statusline Claude" = "Statusline ของ Claude";
+"Superposés" = "แบบวางทับ";
 "Support expérimental — session CLI par défaut uniquement." = "การรองรับแบบทดลอง — เฉพาะเซสชัน CLI เริ่มต้นเท่านั้น";
 "Supprimer" = "ลบ";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "การลบบัญชีออกจากวิดเจ็ตจะยังคงเก็บเซสชัน CLI และโฟลเดอร์ของบัญชีไว้";
 "Système" = "ระบบ";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "ลงชื่อเข้าใน Terminal ให้เสร็จ แล้วคลิก “ตรวจสอบ”";
 "Tient jusqu’à la réinitialisation" = "อยู่ได้จนถึงรีเซ็ต";
+"Tous les comptes" = "บัญชีทั้งหมด";
 "Trop de requêtes — nouvelle tentative différée" = "คำขอมากเกินไป — เลื่อนการลองใหม่";
 "Trousseau" = "พวงกุญแจ";
 "Un élément de barre par compte" = "หนึ่งรายการในแถบเมนูต่อบัญชี";

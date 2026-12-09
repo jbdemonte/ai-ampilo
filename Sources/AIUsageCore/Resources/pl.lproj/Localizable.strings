@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Wykryj pliki binarne";
 "Détection automatique" = "Wykrywanie automatyczne";
 "Effacer l’historique" = "Wyczyść historię";
+"Empilés" = "Warstwowe";
 "Enregistrer" = "Zachowaj";
 "Expiration" = "Wygaśnięcie";
 "Exporter un diagnostic…" = "Eksportuj diagnostykę…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Domyślna sesja CLI";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Niewystarczające saldo do wywołania API";
+"Soldes à leur propre échelle" = "Salda we własnej skali";
 "Sources supplémentaires" = "Dodatkowe źródła";
 "Statusline Claude" = "Statusline Claude";
+"Superposés" = "Nakładane";
 "Support expérimental — session CLI par défaut uniquement." = "Obsługa eksperymentalna — tylko domyślna sesja CLI.";
 "Supprimer" = "Usuń";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Usunięcie konta z widżetu zachowuje jego sesję CLI i folder.";
 "Système" = "Systemowy";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Dokończ logowanie w aplikacji Terminal, a następnie kliknij Sprawdź.";
 "Tient jusqu’à la réinitialisation" = "Wystarczy do resetu";
+"Tous les comptes" = "Wszystkie konta";
 "Trop de requêtes — nouvelle tentative différée" = "Zbyt wiele żądań — ponowna próba odroczona";
 "Trousseau" = "Pęk kluczy";
 "Un élément de barre par compte" = "Osobna pozycja na pasku menu dla każdego konta";

@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Détecter les binaires";
 "Détection automatique" = "Détection automatique";
 "Effacer l’historique" = "Effacer l’historique";
+"Empilés" = "Empilés";
 "Enregistrer" = "Enregistrer";
 "Expiration" = "Expiration";
 "Exporter un diagnostic…" = "Exporter un diagnostic…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Session CLI par défaut";
 "Solde" = "Solde";
 "Solde insuffisant pour appeler l’API" = "Solde insuffisant pour appeler l’API";
+"Soldes à leur propre échelle" = "Soldes à leur propre échelle";
 "Sources supplémentaires" = "Sources supplémentaires";
 "Statusline Claude" = "Statusline Claude";
+"Superposés" = "Superposés";
 "Support expérimental — session CLI par défaut uniquement." = "Support expérimental — session CLI par défaut uniquement.";
 "Supprimer" = "Supprimer";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Supprimer un compte du widget conserve sa session CLI et son dossier.";
 "Système" = "Système";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier.";
 "Tient jusqu’à la réinitialisation" = "Tient jusqu’à la réinitialisation";
+"Tous les comptes" = "Tous les comptes";
 "Trop de requêtes — nouvelle tentative différée" = "Trop de requêtes — nouvelle tentative différée";
 "Trousseau" = "Trousseau";
 "Un élément de barre par compte" = "Un élément de barre par compte";

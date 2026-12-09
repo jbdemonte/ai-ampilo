@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Deteksi biner";
 "Détection automatique" = "Deteksi otomatis";
 "Effacer l’historique" = "Hapus riwayat";
+"Empilés" = "Bertumpuk";
 "Enregistrer" = "Simpan";
 "Expiration" = "Kedaluwarsa";
 "Exporter un diagnostic…" = "Ekspor diagnostik…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Sesi CLI default";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Saldo tidak cukup untuk memanggil API";
+"Soldes à leur propre échelle" = "Saldo dalam skala masing-masing";
 "Sources supplémentaires" = "Sumber tambahan";
 "Statusline Claude" = "Statusline Claude";
+"Superposés" = "Bertumpang tindih";
 "Support expérimental — session CLI par défaut uniquement." = "Dukungan eksperimental — hanya sesi CLI default.";
 "Supprimer" = "Hapus";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Menghapus akun dari widget tidak menghapus sesi CLI dan foldernya.";
 "Système" = "Sistem";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Selesaikan proses masuk di Terminal, lalu klik Verifikasi.";
 "Tient jusqu’à la réinitialisation" = "Bertahan hingga reset";
+"Tous les comptes" = "Semua akun";
 "Trop de requêtes — nouvelle tentative différée" = "Terlalu banyak permintaan — percobaan ulang ditunda";
 "Trousseau" = "Rantai Kunci";
 "Un élément de barre par compte" = "Satu item bar menu per akun";

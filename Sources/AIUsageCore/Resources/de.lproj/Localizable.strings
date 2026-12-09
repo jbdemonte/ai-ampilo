@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Programme erkennen";
 "Détection automatique" = "Automatische Erkennung";
 "Effacer l’historique" = "Verlauf löschen";
+"Empilés" = "Gestapelt";
 "Enregistrer" = "Speichern";
 "Expiration" = "Ablauf";
 "Exporter un diagnostic…" = "Diagnose exportieren…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Standard-CLI-Sitzung";
 "Solde" = "Guthaben";
 "Solde insuffisant pour appeler l’API" = "Guthaben reicht nicht für den API-Aufruf";
+"Soldes à leur propre échelle" = "Guthaben mit eigener Skala";
 "Sources supplémentaires" = "Zusätzliche Quellen";
 "Statusline Claude" = "Claude-Statuszeile";
+"Superposés" = "Überlagert";
 "Support expérimental — session CLI par défaut uniquement." = "Experimentelle Unterstützung — nur die Standard-CLI-Sitzung.";
 "Supprimer" = "Entfernen";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Beim Entfernen eines Accounts aus dem Widget bleiben CLI-Sitzung und Ordner erhalten.";
 "Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Schließe die Anmeldung in Terminal ab und klicke dann auf Prüfen.";
 "Tient jusqu’à la réinitialisation" = "Reicht bis zur Zurücksetzung";
+"Tous les comptes" = "Alle Konten";
 "Trop de requêtes — nouvelle tentative différée" = "Zu viele Anfragen — erneuter Versuch später";
 "Trousseau" = "Schlüsselbund";
 "Un élément de barre par compte" = "Ein Menüleistenelement pro Account";

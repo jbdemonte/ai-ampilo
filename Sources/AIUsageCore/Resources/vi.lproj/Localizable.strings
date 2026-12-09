@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Phát hiện tệp thực thi";
 "Détection automatique" = "Tự động phát hiện";
 "Effacer l’historique" = "Xóa lịch sử";
+"Empilés" = "Xếp chồng";
 "Enregistrer" = "Lưu";
 "Expiration" = "Hết hạn";
 "Exporter un diagnostic…" = "Xuất chẩn đoán…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Phiên CLI mặc định";
 "Solde" = "Số dư";
 "Solde insuffisant pour appeler l’API" = "Số dư không đủ để gọi API";
+"Soldes à leur propre échelle" = "Số dư theo thang đo riêng";
 "Sources supplémentaires" = "Nguồn bổ sung";
 "Statusline Claude" = "Statusline Claude";
+"Superposés" = "Chồng lớp";
 "Support expérimental — session CLI par défaut uniquement." = "Hỗ trợ thử nghiệm — chỉ phiên CLI mặc định.";
 "Supprimer" = "Xóa";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Xóa tài khoản khỏi tiện ích vẫn giữ nguyên phiên CLI và thư mục của tài khoản.";
 "Système" = "Hệ thống";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Hoàn tất đăng nhập trong Terminal, rồi bấm Xác minh.";
 "Tient jusqu’à la réinitialisation" = "Đủ dùng đến khi đặt lại";
+"Tous les comptes" = "Tất cả tài khoản";
 "Trop de requêtes — nouvelle tentative différée" = "Quá nhiều yêu cầu — sẽ thử lại sau";
 "Trousseau" = "Chuỗi khóa";
 "Un élément de barre par compte" = "Một mục thanh menu cho mỗi tài khoản";

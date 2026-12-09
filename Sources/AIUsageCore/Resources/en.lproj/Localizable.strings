@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Detect binaries";
 "Détection automatique" = "Automatic detection";
 "Effacer l’historique" = "Clear history";
+"Empilés" = "Stacked";
 "Enregistrer" = "Save";
 "Expiration" = "Expiration";
 "Exporter un diagnostic…" = "Export diagnostics…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Default CLI session";
 "Solde" = "Balance";
 "Solde insuffisant pour appeler l’API" = "Insufficient balance to call the API";
+"Soldes à leur propre échelle" = "Balances on their own scale";
 "Sources supplémentaires" = "Additional sources";
 "Statusline Claude" = "Claude statusline";
+"Superposés" = "Overlaid";
 "Support expérimental — session CLI par défaut uniquement." = "Experimental support — default CLI session only.";
 "Supprimer" = "Remove";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Removing an account from the widget keeps its CLI session and folder.";
 "Système" = "System";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Finish signing in in Terminal, then click Verify.";
 "Tient jusqu’à la réinitialisation" = "Lasts until reset";
+"Tous les comptes" = "All accounts";
 "Trop de requêtes — nouvelle tentative différée" = "Too many requests — retry deferred";
 "Trousseau" = "Keychain";
 "Un élément de barre par compte" = "One menu bar item per account";

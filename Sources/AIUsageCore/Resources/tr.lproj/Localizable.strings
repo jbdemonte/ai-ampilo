@@ -53,6 +53,7 @@
 "Détecter les binaires" = "İkili dosyaları algıla";
 "Détection automatique" = "Otomatik algılama";
 "Effacer l’historique" = "Geçmişi sil";
+"Empilés" = "Yığılmış";
 "Enregistrer" = "Kaydet";
 "Expiration" = "Sona erme";
 "Exporter un diagnostic…" = "Tanılamayı dışa aktar…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Varsayılan CLI oturumu";
 "Solde" = "Bakiye";
 "Solde insuffisant pour appeler l’API" = "API’yi çağırmak için bakiye yetersiz";
+"Soldes à leur propre échelle" = "Bakiyeler kendi ölçeklerinde";
 "Sources supplémentaires" = "Ek kaynaklar";
 "Statusline Claude" = "Claude statusline";
+"Superposés" = "Üst üste";
 "Support expérimental — session CLI par défaut uniquement." = "Deneysel destek — yalnızca varsayılan CLI oturumu.";
 "Supprimer" = "Kaldır";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Widget’tan bir hesabı kaldırmak, CLI oturumunu ve klasörünü korur.";
 "Système" = "Sistem";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Terminal’de girişi tamamlayın, ardından Doğrula’yı tıklayın.";
 "Tient jusqu’à la réinitialisation" = "Sıfırlanmaya kadar yeter";
+"Tous les comptes" = "Tüm hesaplar";
 "Trop de requêtes — nouvelle tentative différée" = "Çok fazla istek — yeniden deneme ertelendi";
 "Trousseau" = "Anahtar Zinciri";
 "Un élément de barre par compte" = "Her hesap için bir menü çubuğu öğesi";

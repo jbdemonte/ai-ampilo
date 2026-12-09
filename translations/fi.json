@@ -152,5 +152,9 @@
   "Consommé sur la période": "Käytetty ajanjaksolla",
   "Épuisé vers %@": "Loppuu noin %@",
   "Tient jusqu’à la réinitialisation": "Kestää nollaukseen",
-  "Effacer l’historique": "Tyhjennä historia"
+  "Effacer l’historique": "Tyhjennä historia",
+  "Tous les comptes": "Kaikki tilit",
+  "Empilés": "Pinotut",
+  "Superposés": "Päällekkäiset",
+  "Soldes à leur propre échelle": "Saldot omassa asteikossaan"
 }

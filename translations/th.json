@@ -152,5 +152,9 @@
   "Consommé sur la période": "ใช้ไปในช่วงนี้",
   "Épuisé vers %@": "หมดราว %@",
   "Tient jusqu’à la réinitialisation": "อยู่ได้จนถึงรีเซ็ต",
-  "Effacer l’historique": "ล้างประวัติ"
+  "Effacer l’historique": "ล้างประวัติ",
+  "Tous les comptes": "บัญชีทั้งหมด",
+  "Empilés": "แบบซ้อน",
+  "Superposés": "แบบวางทับ",
+  "Soldes à leur propre échelle": "ยอดคงเหลือตามมาตราส่วนของตัวเอง"
 }

@@ -101,6 +101,15 @@ public enum HistoryMath {
         return windowKeys.sorted() + balanceKeys.sorted().map { balancePrefix + $0 }
     }
 
+    /// Rescales points so that their highest value reaches `top`. Used to draw a balance on a percentage axis.
+    public static func scaled(_ points: [HistoryPoint], to top: Double) -> [HistoryPoint] {
+        guard let maximum = points.map(\.value).max() else { return [] }
+        guard maximum > 0, top > 0 else {
+            return points.map { HistoryPoint(t: $0.t, value: 0, segment: $0.segment) }
+        }
+        return points.map { HistoryPoint(t: $0.t, value: max(0, $0.value) * top / maximum, segment: $0.segment) }
+    }
+
     public static func remaining(_ samples: [HistorySample], key: String, range: HistoryRange, now: Date,
                                  maxPoints: Int = 600) -> [HistoryPoint] {
         precondition(maxPoints >= 2)

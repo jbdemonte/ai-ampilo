@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Найти исполняемые файлы";
 "Détection automatique" = "Автоопределение";
 "Effacer l’historique" = "Очистить историю";
+"Empilés" = "Сложенные";
 "Enregistrer" = "Сохранить";
 "Expiration" = "Срок действия";
 "Exporter un diagnostic…" = "Экспортировать диагностику…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Сеанс CLI по умолчанию";
 "Solde" = "Баланс";
 "Solde insuffisant pour appeler l’API" = "Недостаточно средств для вызова API";
+"Soldes à leur propre échelle" = "Балансы в собственном масштабе";
 "Sources supplémentaires" = "Дополнительные источники";
 "Statusline Claude" = "Statusline Claude";
+"Superposés" = "Наложенные";
 "Support expérimental — session CLI par défaut uniquement." = "Экспериментальная поддержка — только сеанс CLI по умолчанию.";
 "Supprimer" = "Удалить";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "При удалении учётной записи из виджета её сеанс CLI и папка сохраняются.";
 "Système" = "Системный";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Завершите вход в Terminal, затем нажмите «Проверить».";
 "Tient jusqu’à la réinitialisation" = "Хватит до сброса";
+"Tous les comptes" = "Все учётные записи";
 "Trop de requêtes — nouvelle tentative différée" = "Слишком много запросов — повтор отложен";
 "Trousseau" = "Связка ключей";
 "Un élément de barre par compte" = "Значок в строке меню для каждой учётной записи";

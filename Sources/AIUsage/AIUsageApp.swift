@@ -130,10 +130,21 @@ import AIUsageCore
         await render(AccountEditor(store: store, account: Account(provider: .cursor)), name: "cursor-permission", size: NSSize(width: 578, height: 400), directory: directory, fitContent: true)
         if let claude = store.accounts.first(where: { $0.provider == .claude }) {
             let samples = await store.history(for: claude.id)
-            let preset = HistoryPreset(samples: samples, range: .h24, mode: .remaining, now: samples.last?.t ?? Date())
+            let preset = HistoryPreset(samples: [claude.id: samples], range: .h24, mode: .remaining,
+                                       now: samples.last?.t ?? Date())
             await render(HistoryView(store: store, account: claude.id, preset: preset), name: "history-light", size: NSSize(width: 760, height: 540), directory: directory)
             await render(HistoryView(store: store, account: claude.id, preset: preset), name: "history-dark", size: NSSize(width: 760, height: 540), directory: directory)
         }
+        let enabledAccounts = store.enabledAccounts
+        var allSamples: [UUID: [HistorySample]] = [:]
+        for account in enabledAccounts {
+            allSamples[account.id] = await store.history(for: account.id)
+        }
+        let allNow = enabledAccounts.compactMap { allSamples[$0.id]?.last?.t }.max() ?? Date()
+        let allPreset = HistoryPreset(samples: allSamples, range: .h24, mode: .remaining,
+                                      now: allNow, scope: HistoryScope.all, layout: .stacked)
+        await render(HistoryView(store: store, account: nil, preset: allPreset), name: "history-all-light", size: NSSize(width: 760, height: 640), directory: directory)
+        await render(HistoryView(store: store, account: nil, preset: allPreset), name: "history-all-dark", size: NSSize(width: 760, height: 640), directory: directory)
         store.settings.language = language
     }
     private func render<V: View>(_ view: V, name: String, size: NSSize, directory: URL, fitContent: Bool = false) async {

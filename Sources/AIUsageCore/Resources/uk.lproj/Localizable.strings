@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Виявити виконувані файли";
 "Détection automatique" = "Автоматичне виявлення";
 "Effacer l’historique" = "Очистити історію";
+"Empilés" = "Складені";
 "Enregistrer" = "Зберегти";
 "Expiration" = "Термін дії";
 "Exporter un diagnostic…" = "Експортувати діагностику…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Типовий сеанс CLI";
 "Solde" = "Баланс";
 "Solde insuffisant pour appeler l’API" = "Недостатньо коштів для виклику API";
+"Soldes à leur propre échelle" = "Баланси у власному масштабі";
 "Sources supplémentaires" = "Додаткові джерела";
 "Statusline Claude" = "Statusline Claude";
+"Superposés" = "Накладені";
 "Support expérimental — session CLI par défaut uniquement." = "Експериментальна підтримка — лише типовий сеанс CLI.";
 "Supprimer" = "Видалити";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Видалення облікового запису з віджета не зачіпає його сеанс CLI та папку.";
 "Système" = "Система";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Завершіть вхід у Terminal, потім натисніть «Перевірити».";
 "Tient jusqu’à la réinitialisation" = "Вистачить до скидання";
+"Tous les comptes" = "Усі облікові записи";
 "Trop de requêtes — nouvelle tentative différée" = "Забагато запитів — повторну спробу відкладено";
 "Trousseau" = "В’язка";
 "Un élément de barre par compte" = "Окремий елемент смуги меню для кожного облікового запису";

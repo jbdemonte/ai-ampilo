@@ -53,6 +53,7 @@
 "Détecter les binaires" = "Εντοπισμός εκτελέσιμων";
 "Détection automatique" = "Αυτόματος εντοπισμός";
 "Effacer l’historique" = "Διαγραφή ιστορικού";
+"Empilés" = "Στοιβαγμένα";
 "Enregistrer" = "Αποθήκευση";
 "Expiration" = "Λήξη";
 "Exporter un diagnostic…" = "Εξαγωγή διαγνωστικών…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "Προεπιλεγμένη συνεδρία CLI";
 "Solde" = "Υπόλοιπο";
 "Solde insuffisant pour appeler l’API" = "Ανεπαρκές υπόλοιπο για κλήση του API";
+"Soldes à leur propre échelle" = "Υπόλοιπα στη δική τους κλίμακα";
 "Sources supplémentaires" = "Πρόσθετες πηγές";
 "Statusline Claude" = "Statusline του Claude";
+"Superposés" = "Επικαλυμμένα";
 "Support expérimental — session CLI par défaut uniquement." = "Πειραματική υποστήριξη — μόνο η προεπιλεγμένη συνεδρία CLI.";
 "Supprimer" = "Αφαίρεση";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "Η αφαίρεση ενός λογαριασμού από το widget διατηρεί τη συνεδρία CLI και τον φάκελό του.";
 "Système" = "Σύστημα";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Ολοκληρώστε τη σύνδεση στο Terminal και μετά κάντε κλικ στην «Επαλήθευση».";
 "Tient jusqu’à la réinitialisation" = "Επαρκεί μέχρι την επαναφορά";
+"Tous les comptes" = "Όλοι οι λογαριασμοί";
 "Trop de requêtes — nouvelle tentative différée" = "Πάρα πολλά αιτήματα — η νέα προσπάθεια αναβλήθηκε";
 "Trousseau" = "Κλειδοθήκη";
 "Un élément de barre par compte" = "Ένα στοιχείο γραμμής μενού ανά λογαριασμό";

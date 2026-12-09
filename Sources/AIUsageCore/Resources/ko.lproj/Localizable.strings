@@ -53,6 +53,7 @@
 "Détecter les binaires" = "바이너리 감지";
 "Détection automatique" = "자동 감지";
 "Effacer l’historique" = "기록 지우기";
+"Empilés" = "스택형";
 "Enregistrer" = "저장";
 "Expiration" = "만료";
 "Exporter un diagnostic…" = "진단 내보내기…";
@@ -131,14 +132,17 @@
 "Session CLI par défaut" = "기본 CLI 세션";
 "Solde" = "잔액";
 "Solde insuffisant pour appeler l’API" = "잔액이 부족하여 API를 호출할 수 없음";
+"Soldes à leur propre échelle" = "잔액은 자체 스케일";
 "Sources supplémentaires" = "추가 소스";
 "Statusline Claude" = "Claude statusline";
+"Superposés" = "오버레이형";
 "Support expérimental — session CLI par défaut uniquement." = "실험적 지원 — 기본 CLI 세션만 해당.";
 "Supprimer" = "삭제";
 "Supprimer un compte du widget conserve sa session CLI et son dossier." = "위젯에서 계정을 삭제해도 CLI 세션과 폴더는 유지됩니다.";
 "Système" = "시스템";
 "Terminez la connexion dans le Terminal, puis cliquez sur Vérifier." = "Terminal에서 로그인을 완료한 다음 ‘확인’을 클릭하십시오.";
 "Tient jusqu’à la réinitialisation" = "재설정까지 유지";
+"Tous les comptes" = "모든 계정";
 "Trop de requêtes — nouvelle tentative différée" = "요청이 너무 많음 — 재시도 연기됨";
 "Trousseau" = "키체인";
 "Un élément de barre par compte" = "계정마다 메뉴 막대 항목 표시";
