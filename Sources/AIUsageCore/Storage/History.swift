@@ -252,18 +252,10 @@ public final class HistoryStore: @unchecked Sendable {
     public func maintain(keeping accounts: Set<UUID>, now: Date = Date()) {
         let fileManager = FileManager.default
         let urls: [URL]
-        // Decided per account, not per file: samples must never outlive the owner file that
-        // says whose they are.
-        var recent: Set<UUID> = []
         lock.lock()
         do {
             try ensureDirectory()
             urls = try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-            for url in urls {
-                guard let id = UUID(uuidString: String(url.lastPathComponent.prefix(36))), !accounts.contains(id) else { continue }
-                let modified = (try? fileManager.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date
-                if now.timeIntervalSince(modified ?? .distantPast) <= 3600 { recent.insert(id) }
-            }
         } catch {
             lock.unlock()
             Log.history("history maintenance failed")
@@ -287,9 +279,14 @@ public final class HistoryStore: @unchecked Sendable {
                 if !accounts.contains(id) {
                     // An account added after the caller listed its accounts has a recent file: leave it
                     // to the next run rather than delete a history that just started.
-                    guard !recent.contains(id) else { continue }
-                    do { try fileManager.removeItem(at: url) }
-                    catch let error as CocoaError where error.code == .fileNoSuchFile {}
+                    // Decided per account and at the moment of deletion, under the lock: samples never
+                    // outlive the owner file that says whose they are, and a record that just ran counts.
+                    let recent = [sampleURL(id), ownerURL(id)].contains { file in
+                        let modified = (try? fileManager.attributesOfItem(atPath: file.path)[.modificationDate]) as? Date
+                        return modified.map { now.timeIntervalSince($0) <= 3600 } ?? false
+                    }
+                    guard !recent else { continue }
+                    try removeFiles(id)
                     states[id] = nil
                     continue
                 }
