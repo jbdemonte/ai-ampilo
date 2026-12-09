@@ -27,6 +27,7 @@ import AIUsageCore
     let paths: AppPaths
     @ObservationIgnored private let history: HistoryStore
     @ObservationIgnored private var lastHistoryMaintenance: Date?
+    @ObservationIgnored private var accountsReadable = false
     @ObservationIgnored private var demoCreatedAt = Date()
     @ObservationIgnored private var demoHistoryCleared = false
     @ObservationIgnored private let engine: UsageEngine
@@ -54,12 +55,11 @@ import AIUsageCore
         // The language comes first and on its own: an unreadable accounts or cache file
         // must not discard the saved choice, and every text below is already translated.
         var failed = false
-        var accountsRead = false
         do { settings = try paths.read(Settings.self, from: "settings.json") ?? .init() } catch { failed = true }
         applyLanguage()
         do {
             accounts = try paths.read([Account].self, from: "accounts.json") ?? []
-            accountsRead = true
+            accountsReadable = true
             for account in accounts { try paths.validate(account, among: accounts) }
             let cache = try paths.read(CacheDocument.self, from: "cache.json") ?? .init()
             memory = cache.notifications
@@ -69,11 +69,18 @@ import AIUsageCore
             }
         } catch { failed = true }
         if failed { storageError = ErrorKind.storage.message }
-        if accountsRead && !isDemo {
-            history.maintain(keeping: Set(accounts.map(\.id)))
-            lastHistoryMaintenance = Date()
-        }
         ready = true
+        maintainHistoryIfDue()
+    }
+    /// Retention and orphan cleanup, at launch then daily, whether or not refreshes succeed.
+    /// A missing or unreadable accounts.json is not a list of accounts: nothing is deleted from it.
+    private func maintainHistoryIfDue() {
+        guard !isDemo, accountsReadable, FileManager.default.fileExists(atPath: paths.file("accounts.json").path),
+              Date().timeIntervalSince(lastHistoryMaintenance ?? .distantPast) > 86400 else { return }
+        lastHistoryMaintenance = Date()
+        let history = history, ids = Set(accounts.map(\.id))
+        // A month of samples takes up to a second to parse: not on the main thread.
+        Task.detached(priority: .utility) { history.maintain(keeping: ids) }
     }
     var enabledAccounts: [Account] { accounts.filter(\.enabled) }
     var isRefreshing: Bool { !active.isEmpty }
@@ -109,6 +116,7 @@ import AIUsageCore
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(30)) } catch { return }
                 self?.now = Date()
+                self?.maintainHistoryIfDue()
             }
         }
         await schedule()
@@ -178,14 +186,7 @@ import AIUsageCore
         case .success(let usage):
             applyIdentity(usage.providerIdentity, for: account.id)
             states[account.id] = .ok(usage); connecting.remove(account.id)
-            if !isDemo {
-                if history.record(usage) { historyRevision += 1 }
-                let timestamp = Date()
-                if timestamp.timeIntervalSince(lastHistoryMaintenance ?? .distantPast) > 86400 {
-                    history.maintain(keeping: Set(accounts.map(\.id)))
-                    lastHistoryMaintenance = timestamp
-                }
-            }
+            if !isDemo, history.record(usage) { historyRevision += 1 }
             await notify(usage, account: account)
         case .failure(let error):
             if let identity = error.identity { applyIdentity(identity, for: account.id) }
@@ -229,6 +230,9 @@ import AIUsageCore
     private func applyIdentity(_ identity: ProviderIdentity, for id: UUID) {
         let incoming = identity.hashed
         guard incoming != ProviderIdentity() else { return }
+        // The history has its own persisted owner: a logout or a cache reset forgets the identity
+        // here, and a refresh can reveal a new user without returning any quota.
+        if !isDemo, history.checkOwner(id, hashedIdentity: incoming) { historyRevision += 1 }
         if let old = knownIdentities[id] {
             switch old.compare(to: incoming) {
             case .different:
@@ -268,8 +272,23 @@ import AIUsageCore
         guard editingAPIKeys.insert(id).inserted else { throw ErrorKind.storage }
         defer { editingAPIKeys.remove(id) }
         let previous = accounts.first { $0.id == id }
-        let cleanedUp = try await apiAccountCoordinator.save(account, apiKey: apiKey, previous: previous) {
+        // The history is set aside while the key changes, then dropped on success or put back on rollback.
+        var staged = false
+        let cleanedUp: Bool
+        do {
+            cleanedUp = try await saveAPIKey(account, apiKey: apiKey, previous: previous) { staged = true }
+        } catch {
+            if staged { history.restoreStaged(id); historyRevision += 1 }
+            throw error
+        }
+        if staged { history.discardStaged(id) }
+        if !cleanedUp { storageError = L("Impossible de supprimer la clé du trousseau") }
+    }
+    private func saveAPIKey(_ account: Account, apiKey: String?, previous: Account?, staged: () -> Void) async throws -> Bool {
+        let id = account.id
+        return try await apiAccountCoordinator.save(account, apiKey: apiKey, previous: previous) {
             try invalidateAPIUsage(id)
+            staged()
         } commit: { updated in
             var latest = accounts
             if let index = latest.firstIndex(where: { $0.id == id }) {
@@ -280,14 +299,13 @@ import AIUsageCore
             try paths.write(latest, to: "accounts.json")
             accounts = latest
         }
-        if !cleanedUp { storageError = L("Impossible de supprimer la clé du trousseau") }
     }
 
     private func invalidateAPIUsage(_ id: UUID) throws {
         // Abort the edit if the previous balance would survive a restart.
         try writeCache(excluding: id)
         if !isDemo {
-            try history.remove(id)
+            try history.stage(id)
             historyRevision += 1
         }
         active.removeValue(forKey: id)?.cancel()

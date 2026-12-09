@@ -198,6 +198,60 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         #expect(samples.first?.windows["q"]?.percent == 20)
     }
 
+    @Test func ownerIsCheckedWithoutASample() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let account = UUID()
+        let first = ProviderIdentity(accountId: "first"), second = ProviderIdentity(accountId: "second")
+        let store = HistoryStore(paths: paths)
+        #expect(store.record(makeUsage(account, at: testTime, percent: 10, identity: first), now: testTime))
+        #expect(!store.checkOwner(account, hashedIdentity: first.hashed))
+        #expect(store.samples(for: account, since: .distantPast).count == 1)
+        // A refresh that fails can still reveal another user.
+        #expect(HistoryStore(paths: paths).checkOwner(account, hashedIdentity: second.hashed))
+        #expect(store.samples(for: account, since: .distantPast).isEmpty)
+        // The former owner is not recognised again through a leftover identifier.
+        let owner = try JSONDecoder().decode(ProviderIdentity.self, from: Data(contentsOf: ownerURL(paths, account: account)))
+        #expect(owner == second.hashed)
+    }
+
+    @Test func unreadableOwnerDiscardsTheHistory() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let account = UUID()
+        let store = HistoryStore(paths: paths)
+        #expect(store.record(makeUsage(account, at: testTime, percent: 10, identity: .init(accountId: "first")), now: testTime))
+        try writeText("not json", to: ownerURL(paths, account: account))
+        let later = testTime.addingTimeInterval(300)
+        #expect(HistoryStore(paths: paths).record(makeUsage(account, at: later, percent: 20, identity: .init(accountId: "second")), now: later))
+        let samples = store.samples(for: account, since: .distantPast)
+        #expect(samples.map { $0.windows["q"]?.percent } == [20])
+    }
+
+    @Test func stagedHistoryIsHiddenThenRestoredOrDiscarded() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let account = UUID()
+        let store = HistoryStore(paths: paths)
+        #expect(store.record(makeUsage(account, at: testTime, percent: 10, identity: .init(accountId: "owner")), now: testTime))
+        try store.stage(account)
+        #expect(store.samples(for: account, since: .distantPast).isEmpty)
+        store.restoreStaged(account)
+        #expect(store.samples(for: account, since: .distantPast).count == 1)
+        #expect(FileManager.default.fileExists(atPath: ownerURL(paths, account: account).path))
+        try store.stage(account)
+        store.discardStaged(account)
+        store.restoreStaged(account)
+        #expect(store.samples(for: account, since: .distantPast).isEmpty)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: historyDirectory(paths).path).isEmpty)
+    }
+
+    @Test func unrepresentableDatesNeverReachTheFile() throws {
+        #expect(HistorySample(line: #"{"t":1e300,"w":{"q":[10,null]}}"#) == nil)
+        let parsed = try #require(HistorySample(line: #"{"t":1765272000,"w":{"q":[10,1e300]}}"#))
+        #expect(parsed.windows["q"]?.resetsAt == nil)
+        let sample = HistorySample(t: testTime, windows: ["q": .init(percent: 10, resetsAt: Date(timeIntervalSince1970: .infinity))])
+        #expect(sample.line == #"{"t":1765272000,"w":{"q":[10.0,null]}}"#)
+        #expect(HistorySample(t: Date(timeIntervalSince1970: 1e300)).line == #"{"t":0}"#)
+    }
+
     @Test func emptyIdentityKeepsTheHistory() throws {
         let paths = try temporaryPaths(); defer { cleanup(paths) }
         let account = UUID()
@@ -316,8 +370,10 @@ private func consumed(_ samples: [HistorySample], key: String = "q", range: Hist
     }
 
     @Test func smallDipCountsOnEveryRange() {
-        let samples = [windowSample(testTime, 50), windowSample(testTime.addingTimeInterval(1800), 49),
-                       windowSample(testTime.addingTimeInterval(3600), 50)]
+        // The 50 precedes the one-hour range: the return to 50 only counts nothing if the
+        // high-water mark comes from the whole history, with no interruption in between.
+        let samples = [windowSample(testTime, 50), windowSample(testTime.addingTimeInterval(2100), 49),
+                       windowSample(testTime.addingTimeInterval(3900), 49), windowSample(testTime.addingTimeInterval(4500), 50)]
         #expect(consumed(samples, range: .h1) == 0)
         #expect(consumed(samples, range: .h24) == 0)
     }

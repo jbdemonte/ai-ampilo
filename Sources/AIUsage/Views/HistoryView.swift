@@ -54,22 +54,22 @@ struct HistoryPreset {
         var revision: Int
     }
 
-    private struct ComputeKey: Equatable {
+    private struct ComputeKey: Equatable, Sendable {
         var samplesVersion: Int
         var range: HistoryRange
         var mode: HistoryMode
         var now: Date
     }
 
-    private struct Derived {
+    private struct Derived: Sendable {
         var keys: [String] = []
         var points: [String: [HistoryPoint]] = [:]
         var buckets: [String: [HistoryBucket]] = [:]
         var summaries: [String: HistorySummary] = [:]
 
-        init() {}
+        nonisolated init() {}
 
-        init(samples: [HistorySample], range: HistoryRange, mode: HistoryMode, now: Date) {
+        nonisolated init(samples: [HistorySample], range: HistoryRange, mode: HistoryMode, now: Date) {
             keys = HistoryMath.keys(in: samples, range: range, now: now)
             for key in keys {
                 summaries[key] = HistoryMath.summary(samples, key: key, range: range, now: now)
@@ -154,7 +154,7 @@ struct HistoryPreset {
         .padding(16)
         .frame(minWidth: 620, minHeight: 440)
         .task(id: loadKey) { await load() }
-        .task(id: computeKey) { compute() }
+        .task(id: computeKey) { await compute() }
         .onAppear { reconcileSelection() }
         .onChange(of: store.enabledAccounts.map(\.id)) { _, _ in reconcileSelection() }
         .onChange(of: selection) { _, _ in
@@ -183,10 +183,12 @@ struct HistoryPreset {
         samplesVersion += 1
     }
 
-    private func compute() {
-        guard !Task.isCancelled else { return }
-        let key = computeKey
-        let result = Derived(samples: samples, range: key.range, mode: key.mode, now: key.now)
+    private func compute() async {
+        let key = computeKey, snapshot = samples
+        // A month of samples takes a few tenths of a second: not on the main thread.
+        let result = await Task.detached(priority: .userInitiated) {
+            Derived(samples: snapshot, range: key.range, mode: key.mode, now: key.now)
+        }.value
         guard !Task.isCancelled else { return }
         derived = result
         updateActiveKeys(with: result.keys)
@@ -242,6 +244,8 @@ struct HistoryPreset {
             let name = window.displayLabel()
             return window.group.map { $0 + " · " + name } ?? name
         }
+        // Without live data a Codex window has no duration to name it: show what the key says.
+        if key.hasPrefix("codex:") { return key.split(separator: ":").dropFirst().joined(separator: " · ") }
         return UsageWindow(id: key, label: key, percent: 0).displayLabel()
     }
 
@@ -392,7 +396,8 @@ extension HistoryView {
     }
 
     private var cumulativeChart: some View {
-        let maxValue = max(1, activeSeries.flatMap { derived.points[$0] ?? [] }.map(\.value).max() ?? 0)
+        let highest = activeSeries.flatMap { derived.points[$0] ?? [] }.map(\.value).max() ?? 0
+        let maxValue = highest > 0 ? highest : 1
         return Chart {
             ForEach(activeSeries, id: \.self) { series in
                 ForEach(Array((derived.points[series] ?? []).enumerated()), id: \.offset) { _, point in
@@ -433,7 +438,9 @@ extension HistoryView {
 
     private func paceChart(_ series: String) -> some View {
         let buckets = derived.buckets[series] ?? []
-        let maxValue = max(1, buckets.map(\.value).max() ?? 0)
+        let highest = buckets.map(\.value).max() ?? 0
+        // Spending a cent per bucket must still fill the plot.
+        let maxValue = highest > 0 ? highest : 1
         return Chart {
             ForEach(Array(buckets.enumerated()), id: \.offset) { index, bucket in
                 let isLast = index == buckets.count - 1

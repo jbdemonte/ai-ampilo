@@ -16,10 +16,11 @@ public struct HistorySample: Equatable, Sendable {
     public var balances: [String: Double]
 
     public init(t: Date, windows: [String: Window] = [:], balances: [String: Double] = [:]) {
-        self.t = Self.wholeSecond(t)
+        // An unrepresentable instant becomes 1970: retention then discards the sample.
+        self.t = Self.wholeSecond(t) ?? Date(timeIntervalSince1970: 0)
         self.windows = windows.compactMapValues { window in
             guard window.percent.isFinite else { return nil }
-            return Window(percent: window.percent, resetsAt: window.resetsAt.map(Self.wholeSecond))
+            return Window(percent: window.percent, resetsAt: window.resetsAt.flatMap(Self.wholeSecond))
         }
         self.balances = balances.filter { $0.value.isFinite }
     }
@@ -28,7 +29,7 @@ public struct HistorySample: Equatable, Sendable {
         var windows: [String: Window] = [:]
         for window in usage.windows where window.percent.isFinite {
             // A repeated key keeps the last value.
-            windows[window.id] = Window(percent: window.percent, resetsAt: window.resetsAt.map(Self.wholeSecond))
+            windows[window.id] = Window(percent: window.percent, resetsAt: window.resetsAt.flatMap(Self.wholeSecond))
         }
         var balances: [String: Double] = [:]
         for balance in usage.balances ?? [] {
@@ -43,7 +44,8 @@ public struct HistorySample: Equatable, Sendable {
         guard let data = line.data(using: .utf8),
               let parsed = try? JSONSerialization.jsonObject(with: data),
               let object = parsed as? [String: Any],
-              let rawT = object["t"] as? NSNumber else { return nil }
+              let rawT = object["t"] as? NSNumber,
+              Self.wholeSecond(Date(timeIntervalSince1970: rawT.doubleValue)) != nil else { return nil }
         var windows: [String: Window] = [:]
         if let rawWindows = object["w"] as? [String: Any] {
             for (key, value) in rawWindows {
@@ -52,7 +54,7 @@ public struct HistorySample: Equatable, Sendable {
                 guard percent.isFinite else { continue }
                 var resetsAt: Date?
                 if array.count > 1, let second = array[1] as? NSNumber {
-                    resetsAt = Self.wholeSecond(Date(timeIntervalSince1970: second.doubleValue))
+                    resetsAt = Date(timeIntervalSince1970: second.doubleValue)
                 }
                 windows[key] = Window(percent: percent, resetsAt: resetsAt)
             }
@@ -89,8 +91,11 @@ public struct HistorySample: Equatable, Sendable {
         return "{" + parts.joined(separator: ",") + "}"
     }
 
-    private static func wholeSecond(_ date: Date) -> Date {
-        Date(timeIntervalSince1970: date.timeIntervalSince1970.rounded(.down))
+    /// `nil` when the date cannot be written as whole seconds (the integer conversion would trap).
+    private static func wholeSecond(_ date: Date) -> Date? {
+        let seconds = date.timeIntervalSince1970.rounded(.down)
+        guard seconds.isFinite, abs(seconds) < 1e11 else { return nil }
+        return Date(timeIntervalSince1970: seconds)
     }
 
     private static func number(_ value: Double) -> String {
@@ -108,14 +113,16 @@ public struct HistorySample: Equatable, Sendable {
 public final class HistoryStore: @unchecked Sendable {
     private struct AccountState {
         var loaded = false
-        var lastLoadedAt: Date?
         var last: HistorySample?
+    }
+
+    private enum Owner {
+        case none, known(ProviderIdentity), unreadable
     }
 
     private let paths: AppPaths
     private let retention: TimeInterval
     private let heartbeat: TimeInterval
-    private let maintenanceInterval: TimeInterval = 86400
     private let lock = NSLock()
     private var states: [UUID: AccountState] = [:]
 
@@ -130,24 +137,7 @@ public final class HistoryStore: @unchecked Sendable {
         do {
             try ensureDirectory()
             let id = usage.accountId
-            var changed = false
-            let incoming = usage.providerIdentity.hashed
-            let stored = readOwner(id)
-            if let stored, stored.compare(to: incoming) == .different {
-                try removeFiles(id)
-                states[id] = AccountState()
-                changed = true
-                if incoming != ProviderIdentity() {
-                    try paths.write(incoming, to: ownerName(id))
-                }
-            } else if let stored {
-                if stored.compare(to: incoming) == .same {
-                    let merged = stored.merging(incoming)
-                    if merged != stored { try paths.write(merged, to: ownerName(id)) }
-                }
-            } else if incoming != ProviderIdentity() {
-                try paths.write(incoming, to: ownerName(id))
-            }
+            let changed = try reconcileOwner(id, incoming: usage.providerIdentity.hashed)
 
             try loadIfNeeded(id, now: now)
 
@@ -167,9 +157,62 @@ public final class HistoryStore: @unchecked Sendable {
         }
     }
 
-    public func samples(for account: UUID, since: Date) -> [HistorySample] {
+    /// Purges the history when the persisted owner differs from an identity that is already hashed,
+    /// even if the refresh that revealed it returned no quota. Returns `true` when something was removed.
+    @discardableResult public func checkOwner(_ account: UUID, hashedIdentity: ProviderIdentity) -> Bool {
         lock.lock(); defer { lock.unlock() }
-        guard let data = try? Data(contentsOf: sampleURL(account)) else { return [] }
+        do {
+            try ensureDirectory()
+            return try reconcileOwner(account, incoming: hashedIdentity)
+        } catch {
+            Log.history("history owner check failed")
+            return false
+        }
+    }
+
+    /// Sets the history aside while a credential is being replaced: it is neither read nor extended.
+    public func stage(_ account: UUID) throws {
+        lock.lock(); defer { lock.unlock() }
+        let fileManager = FileManager.default
+        for url in [sampleURL(account), ownerURL(account)] {
+            let staged = url.appendingPathExtension(Self.stagedExtension)
+            if fileManager.fileExists(atPath: staged.path) { try fileManager.removeItem(at: staged) }
+            if fileManager.fileExists(atPath: url.path) { try fileManager.moveItem(at: url, to: staged) }
+        }
+        states[account] = nil
+    }
+
+    /// Puts a staged history back after the credential change was rolled back.
+    public func restoreStaged(_ account: UUID) {
+        lock.lock(); defer { lock.unlock() }
+        let fileManager = FileManager.default
+        do {
+            for url in [sampleURL(account), ownerURL(account)] {
+                let staged = url.appendingPathExtension(Self.stagedExtension)
+                guard fileManager.fileExists(atPath: staged.path) else { continue }
+                if fileManager.fileExists(atPath: url.path) { try fileManager.removeItem(at: url) }
+                try fileManager.moveItem(at: staged, to: url)
+            }
+            states[account] = nil
+        } catch {
+            Log.history("history restore failed")
+        }
+    }
+
+    /// Deletes a staged history once the credential change is committed.
+    public func discardStaged(_ account: UUID) {
+        lock.lock(); defer { lock.unlock() }
+        for url in [sampleURL(account), ownerURL(account)] {
+            try? FileManager.default.removeItem(at: url.appendingPathExtension(Self.stagedExtension))
+        }
+    }
+
+    public func samples(for account: UUID, since: Date) -> [HistorySample] {
+        // Only the read holds the lock: decoding a month of samples must not block a record.
+        lock.lock()
+        let read = try? Data(contentsOf: sampleURL(account))
+        lock.unlock()
+        guard let data = read else { return [] }
         var result: [HistorySample] = []
         for line in String(decoding: data, as: UTF8.self).split(separator: "\n") {
             guard let sample = HistorySample(line: String(line)), sample.t >= since else { continue }
@@ -196,14 +239,31 @@ public final class HistoryStore: @unchecked Sendable {
     }
 
     public func maintain(keeping accounts: Set<UUID>, now: Date = Date()) {
-        lock.lock(); defer { lock.unlock() }
+        let fileManager = FileManager.default
+        let urls: [URL]
+        lock.lock()
         do {
             try ensureDirectory()
-            let fileManager = FileManager.default
-            for url in try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) {
+            urls = try fileManager.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+        } catch {
+            lock.unlock()
+            Log.history("history maintenance failed")
+            return
+        }
+        lock.unlock()
+        // One file per lock hold: a record on the main thread waits for one file at most.
+        for url in urls {
+            lock.lock(); defer { lock.unlock() }
+            do {
                 let name = url.lastPathComponent
                 guard name.count > 36, let id = UUID(uuidString: String(name.prefix(36))) else { continue }
                 let suffix = String(name.dropFirst(36))
+                if suffix.hasSuffix("." + Self.stagedExtension) {
+                    // Left behind by a crash during a credential change; a running change is recent.
+                    let modified = (try? fileManager.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date
+                    if now.timeIntervalSince(modified ?? .distantPast) > 3600 { try? fileManager.removeItem(at: url) }
+                    continue
+                }
                 guard suffix == ".jsonl" || suffix == ".owner.json" else { continue }
                 if !accounts.contains(id) {
                     do { try fileManager.removeItem(at: url) }
@@ -211,19 +271,17 @@ public final class HistoryStore: @unchecked Sendable {
                     states[id] = nil
                     continue
                 }
-                guard suffix == ".jsonl" else { continue }
-                do {
-                    var state = states[id] ?? AccountState()
-                    try load(id, state: &state, now: now)
-                    states[id] = state
-                } catch {
-                    Log.history("history maintenance failed")
-                }
+                guard suffix == ".jsonl", fileManager.fileExists(atPath: url.path) else { continue }
+                var state = states[id] ?? AccountState()
+                try load(id, state: &state, now: now)
+                states[id] = state
+            } catch {
+                Log.history("history maintenance failed")
             }
-        } catch {
-            Log.history("history maintenance failed")
         }
     }
+
+    private static let stagedExtension = "staged"
 
     private var directory: URL {
         paths.root.appendingPathComponent("history", isDirectory: true)
@@ -254,16 +312,38 @@ public final class HistoryStore: @unchecked Sendable {
         try fileManager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path)
     }
 
-    private func readOwner(_ id: UUID) -> ProviderIdentity? {
-        try? paths.read(ProviderIdentity.self, from: ownerName(id))
+    private func readOwner(_ id: UUID) -> Owner {
+        guard FileManager.default.fileExists(atPath: ownerURL(id).path) else { return .none }
+        guard let owner = try? paths.read(ProviderIdentity.self, from: ownerName(id)) else { return .unreadable }
+        return .known(owner)
     }
 
+    /// Returns `true` when the history was purged: it belonged to someone else, or its owner
+    /// file can no longer be read and the samples cannot be attributed to anyone.
+    private func reconcileOwner(_ id: UUID, incoming: ProviderIdentity) throws -> Bool {
+        var purged = false
+        var stored: ProviderIdentity?
+        switch readOwner(id) {
+        case .none: break
+        case .unreadable: purged = true
+        case .known(let owner):
+            if owner.compare(to: incoming) == .different { purged = true } else { stored = owner }
+        }
+        if purged {
+            try removeFiles(id)
+            states[id] = AccountState()
+        }
+        guard incoming != ProviderIdentity() else { return purged }
+        // After a purge only the incoming identity is kept: never an identifier of the previous owner.
+        let next = stored.map { $0.compare(to: incoming) == .same ? $0.merging(incoming) : $0 } ?? incoming
+        if next != stored { try paths.write(next, to: ownerName(id)) }
+        return purged
+    }
+
+    /// Retention is re-applied daily by `maintain`; here the file is only read on first access.
     private func loadIfNeeded(_ id: UUID, now: Date) throws {
         var state = states[id] ?? AccountState()
-        if state.loaded, let at = state.lastLoadedAt, now.timeIntervalSince(at) < maintenanceInterval {
-            states[id] = state
-            return
-        }
+        guard !state.loaded else { return }
         try load(id, state: &state, now: now)
         states[id] = state
     }
@@ -271,7 +351,6 @@ public final class HistoryStore: @unchecked Sendable {
     /// Reads the file, drops unreadable and expired lines and rewrites it atomically when needed.
     private func load(_ id: UUID, state: inout AccountState, now: Date) throws {
         state.loaded = true
-        state.lastLoadedAt = now
         let url = sampleURL(id)
         guard FileManager.default.fileExists(atPath: url.path) else {
             state.last = nil

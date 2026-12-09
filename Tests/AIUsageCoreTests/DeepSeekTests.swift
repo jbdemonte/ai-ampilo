@@ -342,11 +342,15 @@ private actor SuspendedBalance: HTTPClient {
         let keys = FakeAPIKeyStore(), store = UsageStore(paths: paths, apiKeys: keys)
         let account = deepSeekAccount()
         try await store.saveAPIKeyAccount(account, apiKey: "test-original")
+        let history = HistoryStore(paths: paths)
+        #expect(history.record(AccountUsage(accountId: account.id, windows: [], source: "test", balances: [.init(currency: "USD", amount: 5)])))
         let config = paths.file("accounts.json")
         try FileManager.default.moveItem(at: config, to: paths.file("backup.json"))
         try FileManager.default.createDirectory(at: config, withIntermediateDirectories: false)
         await #expect(throws: ErrorKind.storage) { try await store.saveAPIKeyAccount(account, apiKey: "test-replacement") }
         #expect(try await keys.read(account: account) == "test-original")
+        // The rollback also brings back the balance history set aside for the replacement.
+        #expect(history.samples(for: account.id, since: .distantPast).count == 1)
         #expect(store.accounts == [account])
     }
 
