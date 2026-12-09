@@ -49,10 +49,12 @@ public struct APIKeyAccountCoordinator {
                     if let previousKey { try await keys.save(previousKey, for: account) }
                     else { try await keys.delete(for: account) }
                 } catch {
-                    // The stored key is now uncertain, even if its save threw: it may have been written
-                    // before failing. Tell the caller before rethrowing, unless the account was reading
-                    // an external item, which nothing here touched and which is still its credential.
-                    if previous?.apiKeySource != .keychainItem { rollbackFailed() }
+                    // The active key is uncertain unless the previous one can be read back: a save may
+                    // write before it throws, and the account file may have changed before commit threw.
+                    // Tell the caller before rethrowing.
+                    var confirmed = false
+                    if let previousKey, (try? await keys.read(account: account)) == previousKey { confirmed = true }
+                    if !confirmed { rollbackFailed() }
                     throw error
                 }
             }
