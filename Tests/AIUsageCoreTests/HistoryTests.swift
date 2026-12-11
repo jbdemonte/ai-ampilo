@@ -233,6 +233,25 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         #expect(samples.map { $0.windows["q"]?.percent } == [20])
     }
 
+    @Test func ownerThatCannotBeOpenedKeepsTheHistory() throws {
+        // A locked Mac refuses to open a protected file: that is not a change of owner.
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let account = UUID()
+        let identity = ProviderIdentity(accountId: "owner")
+        let store = HistoryStore(paths: paths)
+        #expect(store.record(makeUsage(account, at: testTime, percent: 10, identity: identity), now: testTime))
+        let owner = ownerURL(paths, account: account)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: owner.path)
+        let locked = testTime.addingTimeInterval(300)
+        #expect(!store.record(makeUsage(account, at: locked, percent: 20, identity: identity), now: locked))
+        #expect(!store.checkOwner(account, hashedIdentity: identity.hashed))
+        #expect(!HistoryStore(paths: paths).record(makeUsage(account, at: locked, percent: 20, identity: identity), now: locked))
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: owner.path)
+        let unlocked = testTime.addingTimeInterval(600)
+        #expect(store.record(makeUsage(account, at: unlocked, percent: 30, identity: identity), now: unlocked))
+        #expect(store.samples(for: account, since: .distantPast).map { $0.windows["q"]?.percent } == [10, 30])
+    }
+
     @Test func stagedHistoryIsHiddenThenRestoredOrDiscarded() throws {
         let paths = try temporaryPaths(); defer { cleanup(paths) }
         let account = UUID()

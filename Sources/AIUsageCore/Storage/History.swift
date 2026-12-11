@@ -326,10 +326,6 @@ public final class HistoryStore: @unchecked Sendable {
         directory.appendingPathComponent("\(id.uuidString).owner.json")
     }
 
-    private func ownerName(_ id: UUID) -> String {
-        "history/\(id.uuidString).owner.json"
-    }
-
     private func ensureDirectory() throws {
         let fileManager = FileManager.default
         var isDirectory: ObjCBool = false
@@ -343,10 +339,25 @@ public final class HistoryStore: @unchecked Sendable {
         try fileManager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path)
     }
 
-    private func readOwner(_ id: UUID) -> Owner {
-        guard FileManager.default.fileExists(atPath: ownerURL(id).path) else { return .none }
-        guard let owner = try? paths.read(ProviderIdentity.self, from: ownerName(id)) else { return .unreadable }
+    private func readOwner(_ id: UUID) throws -> Owner {
+        let url = ownerURL(id)
+        guard FileManager.default.fileExists(atPath: url.path) else { return .none }
+        // A file that cannot be opened is not a corrupt one: on a locked Mac a protected file
+        // refuses to open, and its history must survive until it opens again.
+        let data = try Data(contentsOf: url)
+        guard let owner = try? JSONDecoder().decode(ProviderIdentity.self, from: data) else { return .unreadable }
+        let protection = (try? FileManager.default.attributesOfItem(atPath: url.path)[.protectionKey]) as? FileProtectionType
+        // Written by an earlier version with a class that locks with the screen: rewrite it.
+        if protection == .completeUnlessOpen || protection == .complete { try? writeOwner(owner, for: id) }
         return .known(owner)
+    }
+
+    /// Readable while the Mac is locked, like the samples: refreshes go on behind a locked screen.
+    private func writeOwner(_ owner: ProviderIdentity, for id: UUID) throws {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        let url = ownerURL(id)
+        try encoder.encode(owner).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
 
     /// Returns `true` when the history was purged: it belonged to someone else, or its owner
@@ -354,7 +365,7 @@ public final class HistoryStore: @unchecked Sendable {
     private func reconcileOwner(_ id: UUID, incoming: ProviderIdentity) throws -> Bool {
         var purged = false
         var stored: ProviderIdentity?
-        switch readOwner(id) {
+        switch try readOwner(id) {
         case .none: break
         case .unreadable: purged = true
         case .known(let owner):
@@ -367,7 +378,7 @@ public final class HistoryStore: @unchecked Sendable {
         guard incoming != ProviderIdentity() else { return purged }
         // After a purge only the incoming identity is kept: never an identifier of the previous owner.
         let next = stored.map { $0.compare(to: incoming) == .same ? $0.merging(incoming) : $0 } ?? incoming
-        if next != stored { try paths.write(next, to: ownerName(id)) }
+        if next != stored { try writeOwner(next, for: id) }
         return purged
     }
 
