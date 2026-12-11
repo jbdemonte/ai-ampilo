@@ -2,6 +2,7 @@
 "%d h" = "%d t";
 "%d j" = "%d pv";
 "%d pour cent restants" = "%d prosenttia jäljellä";
+"1 an" = "1 v";
 "Abonnement" = "Tilaus";
 "Accès refusé par le fournisseur" = "Palveluntarjoaja esti pääsyn";
 "Accès refusé par le fournisseur — pause de 6 h" = "Palveluntarjoaja esti pääsyn — tauko 6 h";

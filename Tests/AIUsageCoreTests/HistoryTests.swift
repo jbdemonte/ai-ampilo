@@ -39,12 +39,30 @@ private func historyDirectory(_ paths: AppPaths) -> URL {
     paths.root.appendingPathComponent("history", isDirectory: true)
 }
 
+private func archiveDirectory(_ paths: AppPaths) -> URL {
+    historyDirectory(paths).appendingPathComponent("archive", isDirectory: true)
+}
+
 private func sampleURL(_ paths: AppPaths, account: UUID) -> URL {
     historyDirectory(paths).appendingPathComponent("\(account.uuidString).jsonl")
 }
 
 private func ownerURL(_ paths: AppPaths, account: UUID) -> URL {
     historyDirectory(paths).appendingPathComponent("\(account.uuidString).owner.json")
+}
+
+/// Archive files are named `<UUID>-<seconds>.jsonl` (and `.owner.json`).
+private func archiveFiles(_ paths: AppPaths, account: UUID) -> [URL] {
+    let directory = archiveDirectory(paths)
+    guard let urls = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return [] }
+    let prefix = account.uuidString + "-"
+    return urls.filter { $0.lastPathComponent.hasPrefix(prefix) }
+        .sorted { $0.lastPathComponent < $1.lastPathComponent }
+}
+
+private func createHistoryDirectory(_ paths: AppPaths) throws {
+    try FileManager.default.createDirectory(at: historyDirectory(paths), withIntermediateDirectories: true,
+                                            attributes: [.posixPermissions: 0o700])
 }
 
 private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
@@ -122,74 +140,171 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         #expect(storedLines(paths, account: account).count == 1)
     }
 
-    @Test func unreadableAndTruncatedLinesAreRecovered() throws {
+    @Test func unreadableAndTruncatedLinesAreKeptAndSkipped() throws {
         let paths = try temporaryPaths(); defer { cleanup(paths) }
         let account = UUID()
-        try FileManager.default.createDirectory(at: historyDirectory(paths), withIntermediateDirectories: true,
-                                                attributes: [.posixPermissions: 0o700])
+        try createHistoryDirectory(paths)
         let first = HistorySample(t: testTime, windows: ["q": .init(percent: 10)])
         let second = HistorySample(t: testTime.addingTimeInterval(300), windows: ["q": .init(percent: 20)])
         let url = sampleURL(paths, account: account)
         try writeText(first.line + "\nnot json\n" + second.line + "\n", to: url)
         let store = HistoryStore(paths: paths)
+        // Recording appends: the unreadable line is ignored on read, not removed from the file.
         #expect(store.record(makeUsage(account, at: testTime.addingTimeInterval(600), percent: 30),
                              now: testTime.addingTimeInterval(600)))
         let lines = storedLines(paths, account: account)
-        #expect(lines.count == 3)
-        #expect(lines.allSatisfy { HistorySample(line: $0) != nil })
+        #expect(lines.count == 4)
+        #expect(lines[1] == "not json")
+        #expect(lines.compactMap { HistorySample(line: $0) }.count == 3)
+        #expect(store.samples(for: account, since: .distantPast).count == 3)
 
         let truncatedPaths = try temporaryPaths(); defer { cleanup(truncatedPaths) }
         let truncatedAccount = UUID()
-        try FileManager.default.createDirectory(at: historyDirectory(truncatedPaths), withIntermediateDirectories: true,
-                                                attributes: [.posixPermissions: 0o700])
+        try createHistoryDirectory(truncatedPaths)
         try writeText(first.line + "\n" + #"{"t":123,"w":"#, to: sampleURL(truncatedPaths, account: truncatedAccount))
         let truncatedStore = HistoryStore(paths: truncatedPaths)
         #expect(truncatedStore.record(makeUsage(truncatedAccount, at: testTime.addingTimeInterval(600), percent: 30),
                                       now: testTime.addingTimeInterval(600)))
         let truncatedLines = storedLines(truncatedPaths, account: truncatedAccount)
-        #expect(truncatedLines.count == 2)
-        #expect(truncatedLines.allSatisfy { HistorySample(line: $0) != nil })
+        #expect(truncatedLines.count == 3)
+        #expect(truncatedLines[1] == #"{"t":123,"w":"#)
+        #expect(truncatedLines.compactMap { HistorySample(line: $0) }.count == 2)
+        #expect(truncatedStore.samples(for: truncatedAccount, since: .distantPast).map { $0.windows["q"]?.percent } == [10, 30])
     }
 
-    @Test func retentionAndMaintenance() throws {
+    @Test func samplesSinceMatchesFilteringTheWholeFile() throws {
         let paths = try temporaryPaths(); defer { cleanup(paths) }
         let account = UUID()
-        let other = UUID()
-        try FileManager.default.createDirectory(at: historyDirectory(paths), withIntermediateDirectories: true,
-                                                attributes: [.posixPermissions: 0o700])
-        let expired = HistorySample(t: testTime.addingTimeInterval(-31 * 86400), windows: ["q": .init(percent: 5)])
-        let recent = HistorySample(t: testTime.addingTimeInterval(-60), windows: ["q": .init(percent: 6)])
-        try writeText(expired.line + "\n" + recent.line + "\n", to: sampleURL(paths, account: account))
-        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: sampleURL(paths, account: account).path)
+        try createHistoryDirectory(paths)
+        let samples = (0..<5).map {
+            HistorySample(t: testTime.addingTimeInterval(Double($0) * 300),
+                          windows: ["q": .init(percent: Double($0) * 10)])
+        }
+        var lines = samples.map(\.line)
+        lines.insert("not json", at: 2)
+        try writeText(lines.joined(separator: "\n") + "\n", to: sampleURL(paths, account: account))
         let store = HistoryStore(paths: paths)
-        #expect(store.record(makeUsage(account, at: testTime, percent: 10), now: testTime))
-        #expect(storedLines(paths, account: account).count == 2)
-        #expect(try permissions(sampleURL(paths, account: account)) == 0o600)
+        let all = store.samples(for: account, since: .distantPast)
+        #expect(all == samples)
 
-        let maintained = try temporaryPaths(); defer { cleanup(maintained) }
-        let kept = UUID()
-        try FileManager.default.createDirectory(at: historyDirectory(maintained), withIntermediateDirectories: true,
-                                                attributes: [.posixPermissions: 0o700])
-        try writeText(expired.line + "\n", to: sampleURL(maintained, account: kept))
-        try writeText(expired.line + "\n", to: sampleURL(maintained, account: other))
-        try Data("{}".utf8).write(to: ownerURL(maintained, account: other))
-        let maintenanceStore = HistoryStore(paths: maintained)
-        // An orphan written a moment ago may belong to an account that was just added.
-        // Its older owner file stays with it: samples are never left without their owner.
-        try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-7200)],
-                                              ofItemAtPath: ownerURL(maintained, account: other).path)
-        maintenanceStore.maintain(keeping: [kept], now: Date())
-        #expect(FileManager.default.fileExists(atPath: sampleURL(maintained, account: other).path))
-        #expect(FileManager.default.fileExists(atPath: ownerURL(maintained, account: other).path))
-        maintenanceStore.maintain(keeping: [kept], now: Date().addingTimeInterval(7200))
-        #expect(FileManager.default.fileExists(atPath: sampleURL(maintained, account: kept).path))
-        #expect((try? Data(contentsOf: sampleURL(maintained, account: kept)))?.isEmpty == true)
-        #expect(try permissions(sampleURL(maintained, account: kept)) == 0o600)
-        #expect(!FileManager.default.fileExists(atPath: sampleURL(maintained, account: other).path))
-        #expect(!FileManager.default.fileExists(atPath: ownerURL(maintained, account: other).path))
+        let dates: [Date] = [
+            .distantPast,                              // no search, everything
+            testTime.addingTimeInterval(-3600),        // before the first sample
+            testTime.addingTimeInterval(450),          // between two samples
+            testTime.addingTimeInterval(600),          // equal to a sample
+            testTime.addingTimeInterval(3600)          // after the last sample
+        ]
+        for since in dates {
+            let expected = all.filter { $0.t >= since }
+            #expect(store.samples(for: account, since: since) == expected)
+        }
+
+        // A single-line file, with and without its trailing newline.
+        let single = UUID(), unterminated = UUID()
+        try writeText(samples[0].line + "\n", to: sampleURL(paths, account: single))
+        try writeText(samples[0].line, to: sampleURL(paths, account: unterminated))
+        for id in [single, unterminated] {
+            #expect(store.samples(for: id, since: .distantPast) == [samples[0]])
+            #expect(store.samples(for: id, since: samples[0].t) == [samples[0]])
+            #expect(store.samples(for: id, since: samples[0].t.addingTimeInterval(-1)) == [samples[0]])
+            #expect(store.samples(for: id, since: samples[0].t.addingTimeInterval(1)).isEmpty)
+        }
     }
 
-    @Test func ownerChangesDiscardThePreviousHistory() throws {
+    @Test func restartFindsTheLastSampleWithoutRewritingTheFile() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let account = UUID()
+        let identity = ProviderIdentity(accountId: "owner")
+        try createHistoryDirectory(paths)
+        let expired = HistorySample(t: testTime.addingTimeInterval(-731 * 86400), windows: ["q": .init(percent: 1)])
+        let last = HistorySample(t: testTime, windows: ["q": .init(percent: 10)])
+        let url = sampleURL(paths, account: account)
+        let content = [expired.line, "not json", last.line, ""].joined(separator: "\n")
+        try writeText(content, to: url)
+        try paths.write(identity.hashed, to: "history/\(account.uuidString).owner.json")
+
+        // The last decodable line is the deduplication reference; the file is not rewritten.
+        let before = try Data(contentsOf: url)
+        let restarted = HistoryStore(paths: paths)
+        #expect(!restarted.record(makeUsage(account, at: testTime.addingTimeInterval(300), percent: 10,
+                                            identity: identity),
+                                  now: testTime.addingTimeInterval(300)))
+        #expect(try Data(contentsOf: url) == before)
+
+        // A truncated last line: the last valid sample is the reference.
+        let truncatedPaths = try temporaryPaths(); defer { cleanup(truncatedPaths) }
+        let truncatedAccount = UUID()
+        try createHistoryDirectory(truncatedPaths)
+        let truncatedURL = sampleURL(truncatedPaths, account: truncatedAccount)
+        try writeText(last.line + "\n" + #"{"t":1765272100,"w":"#, to: truncatedURL)
+        let truncatedBefore = try Data(contentsOf: truncatedURL)
+        let truncatedStore = HistoryStore(paths: truncatedPaths)
+        #expect(!truncatedStore.record(makeUsage(truncatedAccount, at: testTime.addingTimeInterval(300), percent: 10),
+                                       now: testTime.addingTimeInterval(300)))
+        #expect(try Data(contentsOf: truncatedURL) == truncatedBefore)
+    }
+
+    @Test func retentionIsAppliedByMaintenanceOnly() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let account = UUID()
+        try createHistoryDirectory(paths)
+        let expired = HistorySample(t: testTime.addingTimeInterval(-731 * 86400), windows: ["q": .init(percent: 5)])
+        let recent = HistorySample(t: testTime.addingTimeInterval(-60), windows: ["q": .init(percent: 6)])
+        let url = sampleURL(paths, account: account)
+        try writeText(expired.line + "\n" + recent.line + "\n", to: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: url.path)
+        let store = HistoryStore(paths: paths)
+        // Recording appends and never rewrites: the expired line is still there.
+        #expect(store.record(makeUsage(account, at: testTime, percent: 10), now: testTime))
+        #expect(storedLines(paths, account: account).count == 3)
+        #expect(try permissions(url) == 0o600)
+
+        // Maintenance alone removes what is older than two years and keeps the rest byte for byte.
+        let maintained = try temporaryPaths(); defer { cleanup(maintained) }
+        let kept = UUID()
+        try createHistoryDirectory(maintained)
+        let old = HistorySample(t: testTime.addingTimeInterval(-731 * 86400), windows: ["q": .init(percent: 1)])
+        // Exactly two years old: that is not "more than two years".
+        let middle = HistorySample(t: testTime.addingTimeInterval(-730 * 86400), windows: ["q": .init(percent: 2)])
+        let fresh = HistorySample(t: testTime.addingTimeInterval(-60), windows: ["q": .init(percent: 3)])
+        let keptURL = sampleURL(maintained, account: kept)
+        try writeText([old.line, middle.line, "not json", fresh.line, ""].joined(separator: "\n"), to: keptURL)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: keptURL.path)
+        let maintenanceStore = HistoryStore(paths: maintained)
+        maintenanceStore.maintain(keeping: [kept], now: testTime)
+        let expected = Data(([middle.line, "not json", fresh.line, ""].joined(separator: "\n")).utf8)
+        #expect(try Data(contentsOf: keptURL) == expected)
+        #expect(try permissions(keptURL) == 0o600)
+        #expect(maintenanceStore.samples(for: kept, since: .distantPast) == [middle, fresh])
+    }
+
+    @Test func maintenanceRemovesOrphanFilesAfterAnHour() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let kept = UUID()
+        let other = UUID()
+        try createHistoryDirectory(paths)
+        let expired = HistorySample(t: testTime.addingTimeInterval(-731 * 86400), windows: ["q": .init(percent: 5)])
+        try writeText(expired.line + "\n", to: sampleURL(paths, account: kept))
+        try writeText(expired.line + "\n", to: sampleURL(paths, account: other))
+        try Data("{}".utf8).write(to: ownerURL(paths, account: other))
+        // An orphan written a moment ago may belong to an account that was just added.
+        // Its older owner file stays with it: samples are never left without their owner.
+        for url in [sampleURL(paths, account: other), ownerURL(paths, account: other)] {
+            try FileManager.default.setAttributes([.modificationDate: testTime], ofItemAtPath: url.path)
+        }
+        let store = HistoryStore(paths: paths)
+        store.maintain(keeping: [kept], now: testTime)
+        #expect(FileManager.default.fileExists(atPath: sampleURL(paths, account: other).path))
+        #expect(FileManager.default.fileExists(atPath: ownerURL(paths, account: other).path))
+        store.maintain(keeping: [kept], now: testTime.addingTimeInterval(7200))
+        #expect(FileManager.default.fileExists(atPath: sampleURL(paths, account: kept).path))
+        #expect((try? Data(contentsOf: sampleURL(paths, account: kept)))?.isEmpty == true)
+        #expect(try permissions(sampleURL(paths, account: kept)) == 0o600)
+        #expect(!FileManager.default.fileExists(atPath: sampleURL(paths, account: other).path))
+        #expect(!FileManager.default.fileExists(atPath: ownerURL(paths, account: other).path))
+    }
+
+    @Test func ownerChangesArchiveThePreviousHistory() throws {
         let paths = try temporaryPaths(); defer { cleanup(paths) }
         let account = UUID()
         let firstIdentity = ProviderIdentity(accountId: "first")
@@ -200,9 +315,44 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         #expect(restarted.record(makeUsage(account, at: testTime.addingTimeInterval(300), percent: 20,
                                            identity: secondIdentity),
                                   now: testTime.addingTimeInterval(300)))
+        // The current history only holds the new owner's samples.
         let samples = restarted.samples(for: account, since: .distantPast)
         #expect(samples.count == 1)
         #expect(samples.first?.windows["q"]?.percent == 20)
+        #expect(storedLines(paths, account: account).count == 1)
+
+        // The previous samples and owner file are archived together.
+        let archived = archiveFiles(paths, account: account)
+        #expect(archived.count == 2)
+        let archivedSample = try #require(archived.first { $0.pathExtension == "jsonl" })
+        let archivedOwner = try #require(archived.first { $0.lastPathComponent.hasSuffix(".owner.json") })
+        let archivedLines = String(decoding: try Data(contentsOf: archivedSample), as: UTF8.self)
+            .split(separator: "\n").map(String.init)
+        #expect(archivedLines.count == 1)
+        #expect(HistorySample(line: archivedLines[0])?.windows["q"]?.percent == 10)
+        #expect(try JSONDecoder().decode(ProviderIdentity.self, from: Data(contentsOf: archivedOwner)) == firstIdentity.hashed)
+    }
+
+    @Test func archivesInTheSameSecondDoNotOverwriteEachOther() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let account = UUID()
+        try createHistoryDirectory(paths)
+        let store = HistoryStore(paths: paths)
+        let first = HistorySample(t: testTime, windows: ["q": .init(percent: 10)])
+        let second = HistorySample(t: testTime.addingTimeInterval(300), windows: ["q": .init(percent: 20)])
+        try writeText(first.line + "\n", to: sampleURL(paths, account: account))
+        try store.archive(account)
+        try writeText(second.line + "\n", to: sampleURL(paths, account: account))
+        try store.archive(account)
+        let archived = archiveFiles(paths, account: account)
+        #expect(archived.count == 2)
+        let percents = Set(archived.compactMap { url -> Double? in
+            guard let data = try? Data(contentsOf: url),
+                  let line = String(decoding: data, as: UTF8.self).split(separator: "\n").first else { return nil }
+            return HistorySample(line: String(line))?.windows["q"]?.percent
+        })
+        #expect(percents == Set([10.0, 20.0]))
+        #expect(try permissions(archiveDirectory(paths)) == 0o700)
     }
 
     @Test func ownerIsCheckedWithoutASample() throws {
@@ -213,15 +363,16 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         #expect(store.record(makeUsage(account, at: testTime, percent: 10, identity: first), now: testTime))
         #expect(!store.checkOwner(account, hashedIdentity: first.hashed))
         #expect(store.samples(for: account, since: .distantPast).count == 1)
-        // A refresh that fails can still reveal another user.
+        // A refresh that fails can still reveal another user: the history is archived.
         #expect(HistoryStore(paths: paths).checkOwner(account, hashedIdentity: second.hashed))
         #expect(store.samples(for: account, since: .distantPast).isEmpty)
+        #expect(archiveFiles(paths, account: account).count == 2)
         // The former owner is not recognised again through a leftover identifier.
         let owner = try JSONDecoder().decode(ProviderIdentity.self, from: Data(contentsOf: ownerURL(paths, account: account)))
         #expect(owner == second.hashed)
     }
 
-    @Test func unreadableOwnerDiscardsTheHistory() throws {
+    @Test func unreadableOwnerArchivesTheHistory() throws {
         let paths = try temporaryPaths(); defer { cleanup(paths) }
         let account = UUID()
         let store = HistoryStore(paths: paths)
@@ -231,6 +382,16 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         #expect(HistoryStore(paths: paths).record(makeUsage(account, at: later, percent: 20, identity: .init(accountId: "second")), now: later))
         let samples = store.samples(for: account, since: .distantPast)
         #expect(samples.map { $0.windows["q"]?.percent } == [20])
+
+        // The unattributable history is archived, owner file included.
+        let archived = archiveFiles(paths, account: account)
+        #expect(archived.count == 2)
+        let archivedOwner = try #require(archived.first { $0.lastPathComponent.hasSuffix(".owner.json") })
+        #expect(try String(decoding: Data(contentsOf: archivedOwner), as: UTF8.self) == "not json")
+        let archivedSample = try #require(archived.first { $0.pathExtension == "jsonl" })
+        let archivedLine = String(decoding: try Data(contentsOf: archivedSample), as: UTF8.self)
+            .split(separator: "\n").first.map { String($0) }
+        #expect(archivedLine.flatMap { HistorySample(line: $0) }?.windows["q"]?.percent == 10)
     }
 
     @Test func ownerThatCannotBeOpenedKeepsTheHistory() throws {
@@ -306,21 +467,23 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         #expect(store.samples(for: account, since: .distantPast).count == 3)
         let owner = try paths.read(ProviderIdentity.self, from: "history/\(account.uuidString).owner.json")
         #expect(owner == identity.hashed)
+        #expect(archiveFiles(paths, account: account).isEmpty)
     }
 
     @Test func samplesFilterAndSortAndRemove() throws {
         let paths = try temporaryPaths(); defer { cleanup(paths) }
         let account = UUID()
         let other = UUID()
-        try FileManager.default.createDirectory(at: historyDirectory(paths), withIntermediateDirectories: true,
-                                                attributes: [.posixPermissions: 0o700])
+        try createHistoryDirectory(paths)
         let late = HistorySample(t: testTime.addingTimeInterval(600), windows: ["q": .init(percent: 30)])
         let early = HistorySample(t: testTime, windows: ["q": .init(percent: 10)])
         let middle = HistorySample(t: testTime.addingTimeInterval(300), windows: ["q": .init(percent: 20)])
-        try writeText([late.line, early.line, middle.line, ""].joined(separator: "\n"), to: sampleURL(paths, account: account))
+        // The file is chronological, as every recorded history is.
+        try writeText([early.line, middle.line, late.line, ""].joined(separator: "\n"), to: sampleURL(paths, account: account))
         let store = HistoryStore(paths: paths)
         let filtered = store.samples(for: account, since: testTime.addingTimeInterval(300))
         #expect(filtered.map(\.t) == [testTime.addingTimeInterval(300), testTime.addingTimeInterval(600)])
+        #expect(filtered.map(\.t) == filtered.map(\.t).sorted())
         #expect(store.samples(for: other, since: .distantPast).isEmpty)
 
         #expect(store.record(makeUsage(other, at: testTime, percent: 40), now: testTime))
@@ -333,6 +496,59 @@ private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
         try store.removeAll()
         let remaining = (try? FileManager.default.contentsOfDirectory(atPath: historyDirectory(paths).path)) ?? []
         #expect(remaining.isEmpty)
+    }
+
+    @Test func removeDeletesOnlyTheArchivesOfTheAccount() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let account = UUID()
+        let other = UUID()
+        try createHistoryDirectory(paths)
+        let sample = HistorySample(t: testTime, windows: ["q": .init(percent: 10)])
+        for id in [account, other] {
+            try writeText(sample.line + "\n", to: sampleURL(paths, account: id))
+        }
+        let store = HistoryStore(paths: paths)
+        try store.archive(account)
+        try store.archive(other)
+        #expect(archiveFiles(paths, account: account).count == 1)
+        #expect(archiveFiles(paths, account: other).count == 1)
+
+        try store.remove(account)
+        #expect(archiveFiles(paths, account: account).isEmpty)
+        #expect(archiveFiles(paths, account: other).count == 1)
+
+        // Everything goes, archives included.
+        try store.removeAll()
+        let remaining = (try? FileManager.default.contentsOfDirectory(atPath: historyDirectory(paths).path)) ?? []
+        #expect(remaining.isEmpty)
+    }
+
+    @Test func maintenancePrunesArchives() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let kept = UUID()
+        let absentRecent = UUID()
+        let absentOld = UUID()
+        try createHistoryDirectory(paths)
+        try FileManager.default.createDirectory(at: archiveDirectory(paths), withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
+        func writeArchive(_ id: UUID, _ seconds: Int64, _ percent: Double, modified: Date) throws -> URL {
+            let url = archiveDirectory(paths).appendingPathComponent("\(id.uuidString)-\(seconds).jsonl")
+            let sample = HistorySample(t: testTime, windows: ["q": .init(percent: percent)])
+            try writeText(sample.line + "\n", to: url)
+            try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: url.path)
+            return url
+        }
+        let now = testTime
+        let keptFresh = try writeArchive(kept, 1, 1, modified: now.addingTimeInterval(-60))
+        let keptExpired = try writeArchive(kept, 2, 2, modified: now.addingTimeInterval(-731 * 86400))
+        let recentOrphan = try writeArchive(absentRecent, 3, 3, modified: now.addingTimeInterval(-60))
+        let oldOrphan = try writeArchive(absentOld, 4, 4, modified: now.addingTimeInterval(-7200))
+        HistoryStore(paths: paths).maintain(keeping: [kept], now: now)
+        #expect(FileManager.default.fileExists(atPath: keptFresh.path))
+        #expect(!FileManager.default.fileExists(atPath: keptExpired.path))
+        #expect(FileManager.default.fileExists(atPath: recentOrphan.path))
+        #expect(!FileManager.default.fileExists(atPath: oldOrphan.path))
+        #expect(try permissions(archiveDirectory(paths)) == 0o700)
     }
 }
 
@@ -442,6 +658,27 @@ private func consumed(_ samples: [HistorySample], key: String = "q", range: Hist
         #expect(monthly.count == 30)
         #expect(monthly.first?.start == now.addingTimeInterval(-30 * 86400))
         #expect(monthly.last?.end == now)
+    }
+
+    @Test func paceHasThirtyAndSeventyThreeBuckets() {
+        let now = testTime
+        let quarterly = HistoryMath.pace([], key: "q", range: .d90, now: now)
+        #expect(quarterly.count == 30)
+        #expect(quarterly.first?.start == now.addingTimeInterval(-90 * 86400))
+        #expect(quarterly.last?.end == now)
+        #expect(abs((quarterly.first?.end.timeIntervalSince(quarterly[0].start) ?? 0) - 3 * 86400) < 0.001)
+        for index in 0..<(quarterly.count - 1) {
+            #expect(quarterly[index].end == quarterly[index + 1].start)
+        }
+
+        let yearly = HistoryMath.pace([], key: "q", range: .d365, now: now)
+        #expect(yearly.count == 73)
+        #expect(yearly.first?.start == now.addingTimeInterval(-365 * 86400))
+        #expect(yearly.last?.end == now)
+        #expect(abs((yearly.first?.end.timeIntervalSince(yearly[0].start) ?? 0) - 5 * 86400) < 0.001)
+        for index in 0..<(yearly.count - 1) {
+            #expect(yearly[index].end == yearly[index + 1].start)
+        }
     }
 
     @Test func cumulativeStartsAtZeroAndMatchesConsumed() {

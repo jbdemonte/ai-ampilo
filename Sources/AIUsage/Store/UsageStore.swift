@@ -82,7 +82,7 @@ import AIUsageCore
         }
         lastHistoryMaintenance = Date()
         let history = history, ids = Set(accounts.map(\.id)).union(persisted.map(\.id))
-        // A month of samples takes up to a second to parse: not on the main thread.
+        // Two years of samples take a moment to parse: not on the main thread.
         Task.detached(priority: .utility) { history.maintain(keeping: ids) }
     }
     var enabledAccounts: [Account] { accounts.filter(\.enabled) }
@@ -244,7 +244,8 @@ import AIUsageCore
                     try? FileManager.default.removeItem(at: StatuslineInstallation(paths: paths).outputURL(account: account))
                 }
                 if !isDemo {
-                    do { try history.remove(id) } catch { Log.history("history removal failed") }
+                    // The samples of the previous owner are kept on disk, under `history/archive/`.
+                    do { try history.archive(id) } catch { Log.history("history archive failed") }
                     historyRevision += 1
                 }
             case .same: knownIdentities[id] = old.merging(incoming)
@@ -253,7 +254,7 @@ import AIUsageCore
         } else { knownIdentities[id] = incoming }
         // The history has its own persisted owner: a logout or a cache reset forgets the identity
         // here, and a refresh can reveal a new user without returning any quota. Checked after the
-        // purge above so that the new owner stays recorded.
+        // archive above so that the new owner stays recorded.
         if !isDemo, history.checkOwner(id, hashedIdentity: incoming) { historyRevision += 1 }
     }
     func add(_ account: Account) throws {
@@ -387,11 +388,11 @@ import AIUsageCore
         states.removeAll(); knownIdentities.removeAll(); memory = .init(); saveCache()
         Task { await refresh(.manual) }
     }
-    func history(for account: UUID) async -> [HistorySample] {
-        if isDemo { return demoHistory(account) }
+    func history(for account: UUID, since: Date) async -> [HistorySample] {
+        if isDemo { return demoHistory(account).filter { $0.t >= since } }
         let history = self.history
         return await Task.detached(priority: .userInitiated) {
-            history.samples(for: account, since: .distantPast)
+            history.samples(for: account, since: since)
         }.value
     }
     func clearHistory() {

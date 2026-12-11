@@ -2,6 +2,7 @@
 "%d h" = "%d ชม.";
 "%d j" = "%d วัน";
 "%d pour cent restants" = "เหลือ %d เปอร์เซ็นต์";
+"1 an" = "1 ปี";
 "Abonnement" = "การสมัครสมาชิก";
 "Accès refusé par le fournisseur" = "ผู้ให้บริการปฏิเสธการเข้าถึง";
 "Accès refusé par le fournisseur — pause de 6 h" = "ผู้ให้บริการปฏิเสธการเข้าถึง — หยุดพัก 6 ชม.";

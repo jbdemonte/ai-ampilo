@@ -87,6 +87,7 @@ struct HistoryPreset {
     private struct LoadKey: Equatable {
         var scope: HistoryScope?
         var accounts: [UUID]
+        var range: HistoryRange
         var revision: Int
     }
 
@@ -155,9 +156,13 @@ struct HistoryPreset {
     @State private var samplesByAccount: [UUID: [HistorySample]] = [:]
     // Compared instead of the samples themselves: the key is rebuilt on every hover.
     @State private var samplesVersion = 0
+    // The range the loaded samples belong to: calculate only once it matches the displayed one.
+    @State private var loadedRange: HistoryRange?
     @State private var active: Set<HistorySeries> = []
     @State private var derived = Derived()
     @State private var selectedDate: Date?
+    @State private var busyCount = 0
+    @State private var slowBusy = false
 
     init(store: UsageStore, account: UUID?, preset: HistoryPreset? = nil) {
         self.store = store
@@ -172,6 +177,7 @@ struct HistoryPreset {
         }
         _scope = State(initialValue: initialScope)
         _samplesByAccount = State(initialValue: preset?.samples ?? [:])
+        _loadedRange = State(initialValue: preset?.range)
     }
 
     private var range: HistoryRange {
@@ -245,6 +251,7 @@ struct HistoryPreset {
     private var loadKey: LoadKey {
         LoadKey(scope: scope,
                 accounts: store.enabledAccounts.map(\.id),
+                range: range,
                 revision: preset == nil ? store.historyRevision : 0)
     }
 
@@ -265,6 +272,7 @@ struct HistoryPreset {
             HStack {
                 modeControl
                 Spacer(minLength: 0)
+                if slowBusy && busyCount > 0 { ProgressView().controlSize(.small) }
                 if showsLayoutControl { layoutControl }
             }
             if !derived.series.isEmpty { seriesChips }
@@ -275,6 +283,7 @@ struct HistoryPreset {
         .frame(minWidth: 620, minHeight: 440)
         .task(id: loadKey) { await load() }
         .task(id: computeKey) { await compute() }
+        .task(id: busyCount > 0) { await trackBusy() }
         .onAppear { reconcileScope() }
         .onChange(of: store.enabledAccounts.map(\.id)) { _, _ in reconcileScope() }
         .onChange(of: scope) { _, _ in clearDisplayedData() }
@@ -284,13 +293,19 @@ struct HistoryPreset {
 
     private func load() async {
         guard preset == nil else { return }
+        busyCount += 1
+        defer { busyCount -= 1 }
         guard let scope else {
             samplesByAccount = [:]
             samplesVersion += 1
+            loadedRange = nil
             derived = Derived()
             active = []
             return
         }
+        let requestedRange = range
+        // The extra 35 days give the consumptions at the start of the range their reference sample.
+        let since = store.now.addingTimeInterval(-requestedRange.duration - 35 * 86400)
         let accounts: [UUID]
         switch scope {
         case .account(let id): accounts = [id]
@@ -298,22 +313,37 @@ struct HistoryPreset {
         }
         var loaded: [UUID: [HistorySample]] = [:]
         for id in accounts {
-            let samples = await store.history(for: id)
+            let samples = await store.history(for: id, since: since)
             guard !Task.isCancelled else { return }
             loaded[id] = samples
         }
         samplesByAccount = loaded
+        loadedRange = requestedRange
         samplesVersion += 1
     }
 
     private func compute() async {
+        // Changing the range reloads before calculating: the previous display stays in place
+        // meanwhile, and a calculation never runs on samples loaded for another range.
+        guard loadedRange == range else { return }
+        busyCount += 1
+        defer { busyCount -= 1 }
         let key = computeKey, snapshot = samplesByAccount
-        // A month of samples takes a few tenths of a second: not on the main thread.
+        // Two years of samples take a moment: not on the main thread.
         // Not a detached task: this one is cancelled with the request it serves.
         let result = await Self.derive(snapshot, accounts: key.accounts, range: key.range, mode: key.mode, now: key.now)
         guard !Task.isCancelled else { return }
         updateActiveSeries(with: result.series)
         derived = result
+    }
+
+    /// Shows the small spinner once a load or a calculation has lasted more than 300 ms.
+    private func trackBusy() async {
+        guard busyCount > 0 else { slowBusy = false; return }
+        slowBusy = false
+        do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+        guard busyCount > 0 else { return }
+        slowBusy = true
     }
 
     private nonisolated static func derive(_ samples: [UUID: [HistorySample]], accounts: [UUID],
@@ -342,6 +372,7 @@ struct HistoryPreset {
         guard preset == nil else { return }
         samplesByAccount = [:]
         samplesVersion += 1
+        loadedRange = nil
         derived = Derived()
         active = []
         selectedDate = nil
@@ -539,6 +570,10 @@ struct HistoryPreset {
             return String(format: L("%d h"), range.rawValue)
         case .d3, .d7, .d30:
             return String(format: L("%d j"), range.rawValue / 24)
+        case .d90:
+            return String(format: L("%d j"), 90)
+        case .d365:
+            return L("1 an")
         }
     }
 
@@ -912,9 +947,13 @@ extension HistoryView {
     }
 
     private var axisDateFormat: Date.FormatStyle {
-        range.duration <= 86400
-            ? .dateTime.hour().minute().locale(appLocale())
-            : .dateTime.month(.abbreviated).day().hour().locale(appLocale())
+        if range.duration <= 86400 {
+            return .dateTime.hour().minute().locale(appLocale())
+        }
+        if range.duration <= 7 * 86400 {
+            return .dateTime.month(.abbreviated).day().hour().locale(appLocale())
+        }
+        return .dateTime.month(.abbreviated).day().locale(appLocale())
     }
 
     private func annotationAlignment(_ date: Date) -> Alignment {

@@ -1,7 +1,7 @@
 import Foundation
 
 public enum HistoryRange: Int, CaseIterable, Sendable {
-    case h1 = 1, h4 = 4, h8 = 8, h12 = 12, h24 = 24, d3 = 72, d7 = 168, d30 = 720
+    case h1 = 1, h4 = 4, h8 = 8, h12 = 12, h24 = 24, d3 = 72, d7 = 168, d30 = 720, d90 = 2160, d365 = 8760
 
     public var duration: TimeInterval { TimeInterval(rawValue) * 3600 }
 
@@ -14,6 +14,8 @@ public enum HistoryRange: Int, CaseIterable, Sendable {
         case .d3: 3 * 3600
         case .d7: 6 * 3600
         case .d30: 24 * 3600
+        case .d90: 3 * 24 * 3600
+        case .d365: 5 * 24 * 3600
         }
     }
 }

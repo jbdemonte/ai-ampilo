@@ -129,7 +129,7 @@ import AIUsageCore
         store.settings.language = AppLanguage.english.rawValue
         await render(AccountEditor(store: store, account: Account(provider: .cursor)), name: "cursor-permission", size: NSSize(width: 578, height: 400), directory: directory, fitContent: true)
         if let claude = store.accounts.first(where: { $0.provider == .claude }) {
-            let samples = await store.history(for: claude.id)
+            let samples = await store.history(for: claude.id, since: .distantPast)
             let preset = HistoryPreset(samples: [claude.id: samples], range: .h24, mode: .remaining,
                                        now: samples.last?.t ?? Date())
             await render(HistoryView(store: store, account: claude.id, preset: preset), name: "history-light", size: NSSize(width: 760, height: 540), directory: directory)
@@ -138,7 +138,7 @@ import AIUsageCore
         let enabledAccounts = store.enabledAccounts
         var allSamples: [UUID: [HistorySample]] = [:]
         for account in enabledAccounts {
-            allSamples[account.id] = await store.history(for: account.id)
+            allSamples[account.id] = await store.history(for: account.id, since: .distantPast)
         }
         let allNow = enabledAccounts.compactMap { allSamples[$0.id]?.last?.t }.max() ?? Date()
         let allPreset = HistoryPreset(samples: allSamples, range: .h24, mode: .remaining,

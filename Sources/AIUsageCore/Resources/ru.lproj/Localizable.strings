@@ -2,6 +2,7 @@
 "%d h" = "%d ч";
 "%d j" = "%d дн.";
 "%d pour cent restants" = "осталось %d процентов";
+"1 an" = "1 г.";
 "Abonnement" = "Подписка";
 "Accès refusé par le fournisseur" = "Провайдер отказал в доступе";
 "Accès refusé par le fournisseur — pause de 6 h" = "Провайдер отказал в доступе — пауза 6 ч";

@@ -27,7 +27,7 @@ Current builds still use the filename `AIUsage.app` and appear as “AI Usage”
 
 - **One value per account** in the menu bar, separated by `|`: the lowest remaining percentage across that account’s quota windows.
 - Every quota window in the panel: session, weekly, model-specific, or subscription allowance, depending on the provider.
-- Usage history charts for one account or all of them at once, stacked or overlaid: remaining quota, pace, and cumulative consumption over 1 hour to 30 days.
+- Usage history charts for one account or all of them at once, stacked or overlaid: remaining quota, pace, and cumulative consumption over 1 hour to 1 year.
 - Multiple Claude and Codex accounts with custom names, such as “Claude - Work” and “Claude - Personal”.
 - Configurable refresh interval, last-known values during network outages, and refresh after waking from sleep.
 - Optional alerts at 20% remaining and when a quota is exhausted, disabled by default.
@@ -38,7 +38,7 @@ The widget tracks **subscription allowance**, which may be shared with other too
 
 ## Usage history
 
-Every refresh is recorded locally, so the **History…** button in the panel can chart how each quota was spent: what remains, the pace per time slice, or the cumulative consumption, from the last hour to the last 30 days. Each series gets a summary with its hourly rate and an estimate of when it runs out.
+Every refresh is recorded locally, so the **History…** button in the panel can chart how each quota was spent: what remains, the pace per time slice, or the cumulative consumption, from the last hour to the last year. Measurements are kept for two years, a few megabytes per account. Each series gets a summary with its hourly rate and an estimate of when it runs out.
 
 Choose **All accounts** to follow every account together. Charts are either stacked, one per account on its own scale, or overlaid in a single chart where prepaid balances are rescaled to fit the percentage axis.
 
@@ -180,11 +180,11 @@ Widget data is stored in:
 ├── accounts.json       # Accounts and custom names
 ├── settings.json       # Preferences
 ├── cache.json          # Last quotas and hashed identities
-├── history/            # Usage history, 30 days per account
+├── history/            # Usage history, two years per account
 └── accounts/           # Dedicated CLI configurations, when used
 ```
 
-The cache contains no tokens, provider email addresses, or raw provider identifiers. The history contains only quota percentages, reset dates, balances, and a hashed identity; clear it from **Settings → Advanced**. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. To suggest existing items, the widget lists Keychain item names only; it reads no secret other than the item you select. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
+The cache contains no tokens, provider email addresses, or raw provider identifiers. The history contains only quota percentages, reset dates, balances, and a hashed identity. Nothing is deleted when the user of an account changes: the previous history moves to `history/archive/`. Clear everything from **Settings → Advanced**. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. To suggest existing items, the widget lists Keychain item names only; it reads no secret other than the item you select. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
 
 The widget does not implement OAuth itself or send generation prompts. Its operation depends on each provider’s interfaces and rules.
 

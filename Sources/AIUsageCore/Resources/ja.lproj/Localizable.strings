@@ -2,6 +2,7 @@
 "%d h" = "%d時間";
 "%d j" = "%d日";
 "%d pour cent restants" = "残り %d パーセント";
+"1 an" = "1年";
 "Abonnement" = "サブスクリプション";
 "Accès refusé par le fournisseur" = "プロバイダがアクセスを拒否しました";
 "Accès refusé par le fournisseur — pause de 6 h" = "プロバイダがアクセスを拒否 — 6時間停止中";
