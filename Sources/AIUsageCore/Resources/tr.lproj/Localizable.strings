@@ -59,6 +59,7 @@
 "Expiration" = "Sona erme";
 "Exporter un diagnostic…" = "Tanılamayı dışa aktar…";
 "Fenêtre" = "Pencere";
+"Fenêtres Claude dans la barre" = "Menü çubuğundaki Claude pencereleri";
 "Fermer" = "Kapat";
 "Fournisseur temporairement indisponible" = "Sağlayıcı geçici olarak kullanılamıyor";
 "Général" = "Genel";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Bir API anahtarı girin";
 "Se connecter…" = "Giriş yap…";
 "Semaine" = "Hafta";
+"Semaine par modèle ou service" = "Model veya hizmet başına hafta";
 "Service" = "Servis";
 "Service trousseau (repli manuel)" = "Anahtar Zinciri servisi (elle giriş)";
 "Session 5 h" = "5 sa oturum";
 "Session CLI par défaut" = "Varsayılan CLI oturumu";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Seçilen pencerelerin hiçbiri kullanılamıyorsa menü çubuğu en düşük değeri gösterir.";
 "Solde" = "Bakiye";
 "Solde insuffisant pour appeler l’API" = "API’yi çağırmak için bakiye yetersiz";
 "Soldes à leur propre échelle" = "Bakiyeler kendi ölçeklerinde";

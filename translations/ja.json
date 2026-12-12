@@ -157,5 +157,8 @@
   "Empilés": "積み上げ",
   "Superposés": "重ね合わせ",
   "Soldes à leur propre échelle": "残高は独自のスケール",
-  "1 an": "1年"
+  "1 an": "1年",
+  "Fenêtres Claude dans la barre": "メニューバーに表示する Claude の期間",
+  "Semaine par modèle ou service": "モデル別・サービス別の週",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "選択した期間がどれも利用できない場合、メニューバーには最も低い値が表示されます。"
 }

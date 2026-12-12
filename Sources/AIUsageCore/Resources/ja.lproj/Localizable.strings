@@ -59,6 +59,7 @@
 "Expiration" = "有効期限";
 "Exporter un diagnostic…" = "診断を書き出す…";
 "Fenêtre" = "期間";
+"Fenêtres Claude dans la barre" = "メニューバーに表示する Claude の期間";
 "Fermer" = "閉じる";
 "Fournisseur temporairement indisponible" = "プロバイダが一時的に利用できません";
 "Général" = "一般";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "APIキーを入力してください";
 "Se connecter…" = "サインイン…";
 "Semaine" = "週";
+"Semaine par modèle ou service" = "モデル別・サービス別の週";
 "Service" = "サービス";
 "Service trousseau (repli manuel)" = "キーチェーンのサービス(手動指定)";
 "Session 5 h" = "5時間セッション";
 "Session CLI par défaut" = "デフォルトのCLIセッション";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "選択した期間がどれも利用できない場合、メニューバーには最も低い値が表示されます。";
 "Solde" = "残高";
 "Solde insuffisant pour appeler l’API" = "残高不足のためAPIを呼び出せません";
 "Soldes à leur propre échelle" = "残高は独自のスケール";

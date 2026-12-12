@@ -25,7 +25,8 @@ Current builds still use the filename `AIUsage.app` and appear as “AI Usage”
 
 ## Features
 
-- **One value per account** in the menu bar, separated by `|`: the lowest remaining percentage across that account’s quota windows.
+- **Your quotas at a glance** in the menu bar, accounts separated by `|`: for Claude, one value per chosen quota window, by default the weekly windows, including those per model or service, for example `31% - 7%` for the weekly and weekly Fable windows; the lowest remaining percentage for other providers; the prepaid balance for DeepSeek.
+- **Choose the Claude windows** shown in the menu bar in Settings › General: 5-hour session, weekly, weekly per model or service, extra credits. If none of them is available, the lowest value is shown.
 - Every quota window in the panel: session, weekly, model-specific, or subscription allowance, depending on the provider.
 - Usage history charts for one account or all of them at once, stacked or overlaid: remaining quota, pace, and cumulative consumption over 1 hour to 1 year.
 - Multiple Claude and Codex accounts with custom names, such as “Claude - Work” and “Claude - Personal”.
@@ -38,7 +39,7 @@ The widget tracks **subscription allowance**, which may be shared with other too
 
 ## Usage history
 
-Every refresh is recorded locally, so the **History…** button in the panel can chart how each quota was spent: what remains, the pace per time slice, or the cumulative consumption, from the last hour to the last year. Measurements are kept for two years, a few megabytes per account. Each series gets a summary with its hourly rate and an estimate of when it runs out.
+Every refresh is recorded locally, so the **History…** button in the panel can chart how each quota was spent: what remains, the pace per time slice, or the cumulative consumption, from the last hour to the last year. With two or more enabled accounts, History opens on **All accounts** from the main panel; from an individual account’s menu bar item, it opens on that account. Measurements are kept for two years, a few megabytes per account. Each series gets a summary with its hourly rate and an estimate of when it runs out.
 
 Choose **All accounts** to follow every account together. Charts are either stacked, one per account on its own scale, or overlaid in a single chart where prepaid balances are rescaled to fit the percentage axis.
 
@@ -167,7 +168,7 @@ The default refresh interval is **5 minutes**. Every trigger respects a minimum 
 
 During Claude token renewal, the last gauges remain visible with a renewal-in-progress message. Reconnection is requested only after renewal fails. Successful renewal allows one immediate retry, whether triggered by expiration or a 401 response.
 
-During network failures, the last values remain visible with a stale-data status. After a reported reset time passes, the gauge retains the last value returned by the provider and shows **“Reset unconfirmed”**. It does not automatically return to 100%. In both menu bar modes, **≈** marks this uncertainty, for example `≈5%`. Reset times parsed from Gemini’s terminal output are approximate.
+During network failures, the last values remain visible with a stale-data status. After a reported reset time passes, the gauge retains the last value returned by the provider and shows **“Reset unconfirmed”**. It does not automatically return to 100%. In both menu bar modes, **≈** marks this uncertainty, for example `≈5%`; when Claude windows are shown one by one, it marks only the window concerned, for example `31% - ≈7%`. Reset times parsed from Gemini’s terminal output are approximate.
 
 Quota windows come from provider responses. Claude’s legacy quota blocks are also discovered without a fixed list of models; provider-supplied display names are preserved.
 

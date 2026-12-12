@@ -157,5 +157,8 @@
   "Empilés": "스택형",
   "Superposés": "오버레이형",
   "Soldes à leur propre échelle": "잔액은 자체 스케일",
-  "1 an": "1년"
+  "1 an": "1년",
+  "Fenêtres Claude dans la barre": "메뉴 막대에 표시할 Claude 기간",
+  "Semaine par modèle ou service": "모델별 또는 서비스별 주",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "선택한 기간을 사용할 수 없으면 메뉴 막대에 가장 낮은 값이 표시됩니다."
 }

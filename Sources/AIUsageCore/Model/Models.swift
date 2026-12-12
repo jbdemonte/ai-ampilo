@@ -132,6 +132,19 @@ public struct UsageWindow: Identifiable, Codable, Hashable, Sendable {
     public func unconfirmedReset(at now: Date) -> Bool { resetsAt.map { $0 <= now } ?? false }
     public func remainingPercent(at now: Date) -> Double { 100 - min(100, max(0, percent)) }
 }
+/// The Claude quota windows the menu bar can show, as chosen in the settings.
+public enum ClaudeMenuBarWindow: String, CaseIterable, Sendable {
+    case session, weekly, weeklyScoped, extraUsage
+    public static let defaultSelection: Set<Self> = [.weekly, .weeklyScoped]
+    /// nil for a window that matches no choice: unknown kinds, legacy non-weekly quotas, other providers.
+    public init?(windowID: String) {
+        if windowID.hasPrefix("claude:session:") { self = .session }
+        else if windowID.hasPrefix("claude:weekly_all:") { self = .weekly }
+        else if windowID.hasPrefix("claude:weekly_scoped:") { self = .weeklyScoped }
+        else if windowID.hasPrefix("claude:extra_usage:") { self = .extraUsage }
+        else { return nil }
+    }
+}
 public struct AccountIdentity: Codable, Hashable, Sendable {
     public var email: String?
     public var plan: String?
@@ -182,6 +195,48 @@ public struct AccountUsage: Codable, Hashable, Sendable {
         guard let percent = remainingPercent(at: now) else { return nil }
         return (hasUnconfirmedReset(at: now) ? "≈" : "") + "\(Int(percent.rounded()))%"
     }
+    /// Claude: one value per chosen window, in the panel's order. Other providers, or no chosen window available: the lowest remaining value.
+    public func menuBarValues(provider: Provider, claudeWindows: Set<ClaudeMenuBarWindow>, at now: Date) -> [MenuBarValue] {
+        guard !windows.isEmpty else { return [] }
+        if provider == .claude {
+            let chosen = windows.filter { window in
+                guard let kind = ClaudeMenuBarWindow(windowID: window.id) else { return false }
+                return claudeWindows.contains(kind)
+            }
+            if !chosen.isEmpty {
+                return chosen.map { window in
+                    let remaining = window.remainingPercent(at: now)
+                    let unconfirmed = window.unconfirmedReset(at: now)
+                    let blocked = window.severity == .blocked
+                    return MenuBarValue(text: (unconfirmed ? "≈" : "") + "\(Int(remaining.rounded()))%",
+                                        remaining: remaining, label: window.displayLabel(),
+                                        unconfirmed: unconfirmed, blocked: blocked,
+                                        tone: Self.menuBarTone(remaining: remaining, blocked: blocked))
+                }
+            }
+        }
+        // The lowest remaining value, with the account-wide flags: the current display for every
+        // other provider, and the Claude fallback when no chosen window is available.
+        let remaining = remainingPercent(at: now)!
+        let unconfirmed = hasUnconfirmedReset(at: now)
+        let blocked = windows.contains { $0.severity == .blocked }
+        return [MenuBarValue(text: remainingPercentText(at: now) ?? "—", remaining: remaining, label: nil,
+                             unconfirmed: unconfirmed, blocked: blocked,
+                             tone: Self.menuBarTone(remaining: remaining, blocked: blocked))]
+    }
+    private static func menuBarTone(remaining: Double, blocked: Bool) -> MenuBarTone {
+        blocked || remaining <= 5 ? .critical : remaining <= 20 ? .warning : .normal
+    }
+}
+public enum MenuBarTone: Sendable { case normal, warning, critical }
+/// One value shown in the menu bar for an account.
+public struct MenuBarValue: Hashable, Sendable {
+    public var text: String        // "31%", "≈31%"
+    public var remaining: Double   // 0...100, not rounded
+    public var label: String?      // window label when the account shows one value per window; nil for the account minimum
+    public var unconfirmed: Bool   // a reset time passed without a new value
+    public var blocked: Bool
+    public var tone: MenuBarTone   // critical if blocked or remaining <= 5, warning if remaining <= 20, else normal
 }
 public enum AccountState: Hashable, Sendable {
     case renewing(AccountUsage?), renewalPending(AccountUsage?), permissionRequired
@@ -252,6 +307,16 @@ public struct Settings: Codable, Equatable, Sendable {
     public var claudeBinary = ""
     public var codexBinary = ""
     public var additionalBinaries: [String: String]?
+    // Stored as strings so an unknown value from a future version does not break decoding; nil means the default selection.
+    public var claudeMenuBarWindows: [String]?
+    public var claudeMenuBarSelection: Set<ClaudeMenuBarWindow> {
+        get { claudeMenuBarWindows.map { Set($0.compactMap(ClaudeMenuBarWindow.init(rawValue:))) } ?? ClaudeMenuBarWindow.defaultSelection }
+        set { claudeMenuBarWindows = ClaudeMenuBarWindow.allCases.filter(newValue.contains).map(\.rawValue) }
+    }
+    /// The chosen windows, without extra credits while they are not fetched.
+    public var claudeMenuBarWindowsShown: Set<ClaudeMenuBarWindow> {
+        extraUsage ? claudeMenuBarSelection : claudeMenuBarSelection.subtracting([.extraUsage])
+    }
     public init() {}
     public func binaryOverride(_ provider: Provider) -> String? {
         let value = provider == .claude ? claudeBinary : provider == .codex ? codexBinary : additionalBinaries?[provider.rawValue] ?? ""

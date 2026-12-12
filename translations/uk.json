@@ -157,5 +157,8 @@
   "Empilés": "Складені",
   "Superposés": "Накладені",
   "Soldes à leur propre échelle": "Баланси у власному масштабі",
-  "1 an": "1 р."
+  "1 an": "1 р.",
+  "Fenêtres Claude dans la barre": "Вікна Claude у смузі меню",
+  "Semaine par modèle ou service": "Тиждень за моделями або сервісами",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Якщо жодне з вибраних вікон недоступне, смуга меню показує найменше значення."
 }

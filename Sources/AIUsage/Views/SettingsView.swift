@@ -49,6 +49,21 @@ struct GeneralTab: View {
                 Toggle(L("Afficher le pourcentage dans la barre"), isOn: $store.settings.showPercent)
                 Toggle(L("Un élément de barre par compte"), isOn: $store.settings.perAccountMenu)
             }
+            if store.accounts.contains(where: { $0.provider == .claude }) {
+                Section(L("Fenêtres Claude dans la barre")) {
+                    ForEach(ClaudeMenuBarWindow.allCases, id: \.self) { window in
+                        Toggle(claudeWindowLabel(window), isOn: Binding(
+                            get: { store.settings.claudeMenuBarSelection.contains(window) },
+                            set: { on in
+                                var selection = store.settings.claudeMenuBarSelection
+                                if on { selection.insert(window) } else { selection.remove(window) }
+                                store.settings.claudeMenuBarSelection = selection
+                            }))
+                            .disabled(window == .extraUsage && !store.settings.extraUsage)
+                    }
+                    Text(L("Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.")).font(.caption).foregroundStyle(.secondary)
+                }
+            }
             Section(L("Notifications")) {
                 Toggle(L("Alerte à 20 % restants"), isOn: $store.settings.notify80)
                 Toggle(L("Alerte quand le quota est épuisé"), isOn: $store.settings.notify100)
@@ -77,6 +92,14 @@ struct GeneralTab: View {
                 if let error { Text(error).foregroundStyle(.red).font(.caption) }
             }
         }.formStyle(.grouped).onAppear { loginStatus = SMAppService.mainApp.status }
+    }
+}
+func claudeWindowLabel(_ window: ClaudeMenuBarWindow) -> String {
+    switch window {
+    case .session: L("Session 5 h")
+    case .weekly: L("Semaine")
+    case .weeklyScoped: L("Semaine par modèle ou service")
+    case .extraUsage: L("Crédits supplémentaires")
     }
 }
 struct AccountsTab: View {

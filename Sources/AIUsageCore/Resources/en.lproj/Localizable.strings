@@ -59,6 +59,7 @@
 "Expiration" = "Expiration";
 "Exporter un diagnostic…" = "Export diagnostics…";
 "Fenêtre" = "Window";
+"Fenêtres Claude dans la barre" = "Claude windows in the menu bar";
 "Fermer" = "Close";
 "Fournisseur temporairement indisponible" = "Provider temporarily unavailable";
 "Général" = "General";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Enter an API key";
 "Se connecter…" = "Sign in…";
 "Semaine" = "Week";
+"Semaine par modèle ou service" = "Week per model or service";
 "Service" = "Service";
 "Service trousseau (repli manuel)" = "Keychain service (manual fallback)";
 "Session 5 h" = "5 h session";
 "Session CLI par défaut" = "Default CLI session";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "If none of the chosen windows is available, the menu bar shows the lowest value.";
 "Solde" = "Balance";
 "Solde insuffisant pour appeler l’API" = "Insufficient balance to call the API";
 "Soldes à leur propre échelle" = "Balances on their own scale";

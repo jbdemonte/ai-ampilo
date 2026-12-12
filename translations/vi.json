@@ -157,5 +157,8 @@
   "Empilés": "Xếp chồng",
   "Superposés": "Chồng lớp",
   "Soldes à leur propre échelle": "Số dư theo thang đo riêng",
-  "1 an": "1 năm"
+  "1 an": "1 năm",
+  "Fenêtres Claude dans la barre": "Khung thời gian của Claude trên thanh menu",
+  "Semaine par modèle ou service": "Tuần theo mô hình hoặc dịch vụ",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Nếu không có khung thời gian nào đã chọn khả dụng, thanh menu sẽ hiển thị giá trị thấp nhất."
 }

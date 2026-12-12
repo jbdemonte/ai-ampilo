@@ -157,5 +157,8 @@
   "Empilés": "Staplade",
   "Superposés": "Överlagrade",
   "Soldes à leur propre échelle": "Saldon på egen skala",
-  "1 an": "1 år"
+  "1 an": "1 år",
+  "Fenêtres Claude dans la barre": "Claude-fönster i menyraden",
+  "Semaine par modèle ou service": "Vecka per modell eller tjänst",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Om inget av de valda fönstren är tillgängligt visar menyraden det lägsta värdet."
 }

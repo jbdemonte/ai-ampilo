@@ -52,7 +52,6 @@ struct HistoryPreset {
     private static let defaultSize = NSSize(width: 760, height: 540)
 
     static func show(store: UsageStore, account: UUID?) {
-        let target = account ?? store.enabledAccounts.first?.id
         let window: NSWindow
         let isNew = self.window == nil
         if let existing = self.window {
@@ -67,7 +66,7 @@ struct HistoryPreset {
         }
         window.title = L("Historique")
         // Replacing the content picks up the current language and account.
-        let controller = NSHostingController(rootView: HistoryView(store: store, account: target))
+        let controller = NSHostingController(rootView: HistoryView(store: store, account: account))
         // Otherwise the window shrinks to the smallest size the view accepts.
         controller.sizingOptions = []
         let frame = window.frame
@@ -173,7 +172,7 @@ struct HistoryPreset {
         } else if let account {
             initialScope = HistoryScope.account(account)
         } else {
-            initialScope = store.enabledAccounts.first.map { HistoryScope.account($0.id) }
+            initialScope = Self.defaultScope(for: store.enabledAccounts.map(\.id))
         }
         _scope = State(initialValue: initialScope)
         _samplesByAccount = State(initialValue: preset?.samples ?? [:])
@@ -351,11 +350,17 @@ struct HistoryPreset {
         Derived(samples: samples, accounts: accounts, range: range, mode: mode, now: now)
     }
 
+    /// All accounts from two enabled accounts, the single account otherwise, nil from none.
+    private static func defaultScope(for ids: [UUID]) -> HistoryScope? {
+        guard let first = ids.first else { return nil }
+        return ids.count > 1 ? .all : .account(first)
+    }
+
     private func reconcileScope() {
         guard preset == nil else { return }
         let ids = store.enabledAccounts.map(\.id)
         guard let scope else {
-            self.scope = ids.first.map { HistoryScope.account($0) }
+            self.scope = Self.defaultScope(for: ids)
             return
         }
         switch scope {
@@ -364,7 +369,7 @@ struct HistoryPreset {
         case .account(let id) where ids.contains(id):
             return
         default:
-            self.scope = ids.first.map { HistoryScope.account($0) }
+            self.scope = Self.defaultScope(for: ids)
         }
     }
 

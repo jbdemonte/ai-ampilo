@@ -59,6 +59,7 @@
 "Expiration" = "到期時間";
 "Exporter un diagnostic…" = "輸出診斷資料…";
 "Fenêtre" = "時段";
+"Fenêtres Claude dans la barre" = "選單列中的 Claude 時段";
 "Fermer" = "關閉";
 "Fournisseur temporairement indisponible" = "供應商暫時無法使用";
 "Général" = "一般";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "請輸入 API 金鑰";
 "Se connecter…" = "登入…";
 "Semaine" = "週";
+"Semaine par modèle ou service" = "依模型或服務區分的每週配額";
 "Service" = "服務";
 "Service trousseau (repli manuel)" = "鑰匙圈服務（手動備援）";
 "Session 5 h" = "5 小時工作階段";
 "Session CLI par défaut" = "預設 CLI 工作階段";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "如果所選時段都無法使用，選單列會顯示最低值。";
 "Solde" = "餘額";
 "Solde insuffisant pour appeler l’API" = "餘額不足，無法呼叫 API";
 "Soldes à leur propre échelle" = "餘額依自身刻度";

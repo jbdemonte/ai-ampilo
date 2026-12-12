@@ -59,6 +59,7 @@
 "Expiration" = "Expirare";
 "Exporter un diagnostic…" = "Exportă diagnosticarea…";
 "Fenêtre" = "Fereastră";
+"Fenêtres Claude dans la barre" = "Ferestrele Claude în bara de meniu";
 "Fermer" = "Închide";
 "Fournisseur temporairement indisponible" = "Furnizor temporar indisponibil";
 "Général" = "General";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Introduceți o cheie API";
 "Se connecter…" = "Autentificare…";
 "Semaine" = "Săptămână";
+"Semaine par modèle ou service" = "Săptămână per model sau serviciu";
 "Service" = "Serviciu";
 "Service trousseau (repli manuel)" = "Serviciu portchei (rezervă manuală)";
 "Session 5 h" = "Sesiune 5 h";
 "Session CLI par défaut" = "Sesiune CLI implicită";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Dacă niciuna dintre ferestrele alese nu este disponibilă, bara de meniu afișează cea mai mică valoare.";
 "Solde" = "Sold";
 "Solde insuffisant pour appeler l’API" = "Sold insuficient pentru apelarea API-ului";
 "Soldes à leur propre échelle" = "Solduri la propria scară";

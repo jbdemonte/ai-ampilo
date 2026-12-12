@@ -59,6 +59,7 @@
 "Expiration" = "Vypršení platnosti";
 "Exporter un diagnostic…" = "Exportovat diagnostiku…";
 "Fenêtre" = "Okno";
+"Fenêtres Claude dans la barre" = "Okna Claude v řádku nabídek";
 "Fermer" = "Zavřít";
 "Fournisseur temporairement indisponible" = "Poskytovatel je dočasně nedostupný";
 "Général" = "Obecné";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Zadejte klíč API";
 "Se connecter…" = "Přihlásit se…";
 "Semaine" = "Týden";
+"Semaine par modèle ou service" = "Týden podle modelu nebo služby";
 "Service" = "Služba";
 "Service trousseau (repli manuel)" = "Služba Klíčenky (ruční zadání)";
 "Session 5 h" = "Relace 5 h";
 "Session CLI par défaut" = "Výchozí relace CLI";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Pokud není k dispozici žádné z vybraných oken, řádek nabídek zobrazí nejnižší hodnotu.";
 "Solde" = "Zůstatek";
 "Solde insuffisant pour appeler l’API" = "Nedostatečný zůstatek pro volání API";
 "Soldes à leur propre échelle" = "Zůstatky ve vlastním měřítku";

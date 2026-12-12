@@ -157,5 +157,8 @@
   "Empilés": "堆疊",
   "Superposés": "疊加",
   "Soldes à leur propre échelle": "餘額依自身刻度",
-  "1 an": "1 年"
+  "1 an": "1 年",
+  "Fenêtres Claude dans la barre": "選單列中的 Claude 時段",
+  "Semaine par modèle ou service": "依模型或服務區分的每週配額",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "如果所選時段都無法使用，選單列會顯示最低值。"
 }

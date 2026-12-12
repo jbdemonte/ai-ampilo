@@ -8,6 +8,11 @@ func balanceSummary(_ usage: AccountUsage?) -> String {
     return L("Solde") + " " + (usage?.balances?.first.map { formatBalance($0) } ?? "—")
 }
 
+func spokenMenuBarValue(_ v: MenuBarValue) -> String {
+    (v.label.map { $0 + " " } ?? "") + String(format: L("%d pour cent restants"), Int(v.remaining.rounded()))
+        + (v.unconfirmed ? " — " + L("Réinitialisation non confirmée") : "")
+}
+
 struct DeferredRefreshLabel: View {
     let until: Date
     var body: some View {
@@ -47,11 +52,16 @@ struct MenuBarLabel: View {
                 } else {
                     result = result + Text("—").foregroundColor(.red)
                 }
-            } else if let value = usage?.remainingPercent(at: store.now) {
-                let blocked = usage?.windows.contains { $0.severity == .blocked } == true
-                result = result + Text(usage?.remainingPercentText(at: store.now) ?? "—")
-                    .foregroundColor(blocked || value <= 5 ? .red : value <= 20 ? .orange : .primary)
-            } else { result = result + Text("—") }
+            } else {
+                let values = usage?.menuBarValues(provider: account.provider, claudeWindows: store.settings.claudeMenuBarWindowsShown, at: store.now) ?? []
+                if values.isEmpty { result = result + Text("—") }
+                else {
+                    for (index, value) in values.enumerated() {
+                        if index > 0 { result = result + Text(" - ").foregroundColor(.secondary) }
+                        result = result + Text(value.text).foregroundColor(value.tone == .critical ? .red : value.tone == .warning ? .orange : .primary)
+                    }
+                }
+            }
         }
         return result
     }
@@ -67,11 +77,8 @@ struct MenuBarLabel: View {
             if account.provider.usesAPIKey {
                 return account.displayName + ": " + balanceSummary(usage)
             }
-            let value = usage?.remainingPercent(at: store.now)
-            return account.displayName + ": " + (value.map {
-                String(format: L("%d pour cent restants"), Int($0.rounded()))
-                    + (usage?.hasUnconfirmedReset(at: store.now) == true ? " — " + L("Réinitialisation non confirmée") : "")
-            } ?? "—")
+            let values = usage?.menuBarValues(provider: account.provider, claudeWindows: store.settings.claudeMenuBarWindowsShown, at: store.now) ?? []
+            return account.displayName + ": " + (values.isEmpty ? "—" : values.map(spokenMenuBarValue).joined(separator: ", "))
         }.joined(separator: "; ")
     }
 }

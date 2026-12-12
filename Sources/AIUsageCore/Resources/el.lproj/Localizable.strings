@@ -59,6 +59,7 @@
 "Expiration" = "Λήξη";
 "Exporter un diagnostic…" = "Εξαγωγή διαγνωστικών…";
 "Fenêtre" = "Παράθυρο";
+"Fenêtres Claude dans la barre" = "Παράθυρα Claude στη γραμμή μενού";
 "Fermer" = "Κλείσιμο";
 "Fournisseur temporairement indisponible" = "Ο πάροχος δεν είναι προσωρινά διαθέσιμος";
 "Général" = "Γενικά";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Εισαγάγετε ένα κλειδί API";
 "Se connecter…" = "Σύνδεση…";
 "Semaine" = "Εβδομάδα";
+"Semaine par modèle ou service" = "Εβδομάδα ανά μοντέλο ή υπηρεσία";
 "Service" = "Υπηρεσία";
 "Service trousseau (repli manuel)" = "Υπηρεσία Κλειδοθήκης (μη αυτόματη εναλλακτική)";
 "Session 5 h" = "Συνεδρία 5 ώ.";
 "Session CLI par défaut" = "Προεπιλεγμένη συνεδρία CLI";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Αν κανένα από τα επιλεγμένα παράθυρα δεν είναι διαθέσιμο, η γραμμή μενού εμφανίζει τη χαμηλότερη τιμή.";
 "Solde" = "Υπόλοιπο";
 "Solde insuffisant pour appeler l’API" = "Ανεπαρκές υπόλοιπο για κλήση του API";
 "Soldes à leur propre échelle" = "Υπόλοιπα στη δική τους κλίμακα";

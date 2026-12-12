@@ -157,5 +157,8 @@
   "Empilés": "Stablede",
   "Superposés": "Overlejrede",
   "Soldes à leur propre échelle": "Saldoer på egen skala",
-  "1 an": "1 år"
+  "1 an": "1 år",
+  "Fenêtres Claude dans la barre": "Claude-vinduer på menulinjen",
+  "Semaine par modèle ou service": "Uge pr. model eller tjeneste",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Hvis ingen af de valgte vinduer er tilgængelige, viser menulinjen den laveste værdi."
 }

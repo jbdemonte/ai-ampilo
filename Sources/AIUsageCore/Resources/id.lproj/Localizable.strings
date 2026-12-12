@@ -59,6 +59,7 @@
 "Expiration" = "Kedaluwarsa";
 "Exporter un diagnostic…" = "Ekspor diagnostik…";
 "Fenêtre" = "Jendela";
+"Fenêtres Claude dans la barre" = "Jendela Claude di bar menu";
 "Fermer" = "Tutup";
 "Fournisseur temporairement indisponible" = "Penyedia sementara tidak tersedia";
 "Général" = "Umum";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Masukkan kunci API";
 "Se connecter…" = "Masuk…";
 "Semaine" = "Minggu";
+"Semaine par modèle ou service" = "Minggu per model atau layanan";
 "Service" = "Layanan";
 "Service trousseau (repli manuel)" = "Layanan Rantai Kunci (alternatif manual)";
 "Session 5 h" = "Sesi 5 jam";
 "Session CLI par défaut" = "Sesi CLI default";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Jika tidak ada jendela pilihan yang tersedia, bar menu menampilkan nilai terendah.";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Saldo tidak cukup untuk memanggil API";
 "Soldes à leur propre échelle" = "Saldo dalam skala masing-masing";

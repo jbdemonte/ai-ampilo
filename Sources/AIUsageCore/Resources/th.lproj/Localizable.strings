@@ -59,6 +59,7 @@
 "Expiration" = "วันหมดอายุ";
 "Exporter un diagnostic…" = "ส่งออกการวินิจฉัย…";
 "Fenêtre" = "ช่วงโควตา";
+"Fenêtres Claude dans la barre" = "ช่วงโควตาของ Claude ในแถบเมนู";
 "Fermer" = "ปิด";
 "Fournisseur temporairement indisponible" = "ผู้ให้บริการไม่พร้อมใช้งานชั่วคราว";
 "Général" = "ทั่วไป";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "ป้อนคีย์ API";
 "Se connecter…" = "ลงชื่อเข้า…";
 "Semaine" = "สัปดาห์";
+"Semaine par modèle ou service" = "สัปดาห์ตามโมเดลหรือบริการ";
 "Service" = "บริการ";
 "Service trousseau (repli manuel)" = "บริการพวงกุญแจ (สำรองแบบป้อนเอง)";
 "Session 5 h" = "เซสชัน 5 ชม.";
 "Session CLI par défaut" = "เซสชัน CLI เริ่มต้น";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "หากไม่มีช่วงโควตาที่เลือกให้ใช้งาน แถบเมนูจะแสดงค่าต่ำสุด";
 "Solde" = "ยอดคงเหลือ";
 "Solde insuffisant pour appeler l’API" = "ยอดคงเหลือไม่พอสำหรับเรียกใช้ API";
 "Soldes à leur propre échelle" = "ยอดคงเหลือตามมาตราส่วนของตัวเอง";

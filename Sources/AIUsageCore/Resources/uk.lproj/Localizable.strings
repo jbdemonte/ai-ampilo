@@ -59,6 +59,7 @@
 "Expiration" = "Термін дії";
 "Exporter un diagnostic…" = "Експортувати діагностику…";
 "Fenêtre" = "Вікно";
+"Fenêtres Claude dans la barre" = "Вікна Claude у смузі меню";
 "Fermer" = "Закрити";
 "Fournisseur temporairement indisponible" = "Провайдер тимчасово недоступний";
 "Général" = "Загальні";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Введіть ключ API";
 "Se connecter…" = "Увійти…";
 "Semaine" = "Тиждень";
+"Semaine par modèle ou service" = "Тиждень за моделями або сервісами";
 "Service" = "Служба";
 "Service trousseau (repli manuel)" = "Служба В’язки (ручний запасний варіант)";
 "Session 5 h" = "Сеанс 5 год";
 "Session CLI par défaut" = "Типовий сеанс CLI";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Якщо жодне з вибраних вікон недоступне, смуга меню показує найменше значення.";
 "Solde" = "Баланс";
 "Solde insuffisant pour appeler l’API" = "Недостатньо коштів для виклику API";
 "Soldes à leur propre échelle" = "Баланси у власному масштабі";

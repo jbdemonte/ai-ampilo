@@ -59,6 +59,7 @@
 "Expiration" = "Vervaldatum";
 "Exporter un diagnostic…" = "Exporteer diagnose…";
 "Fenêtre" = "Venster";
+"Fenêtres Claude dans la barre" = "Claude-vensters in de menubalk";
 "Fermer" = "Sluit";
 "Fournisseur temporairement indisponible" = "Aanbieder tijdelijk niet beschikbaar";
 "Général" = "Algemeen";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Voer een API-sleutel in";
 "Se connecter…" = "Log in…";
 "Semaine" = "Week";
+"Semaine par modèle ou service" = "Week per model of dienst";
 "Service" = "Service";
 "Service trousseau (repli manuel)" = "Sleutelhangerservice (handmatige terugval)";
 "Session 5 h" = "Sessie van 5 uur";
 "Session CLI par défaut" = "Standaard-CLI-sessie";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Als geen van de gekozen vensters beschikbaar is, toont de menubalk de laagste waarde.";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Onvoldoende saldo om de API aan te roepen";
 "Soldes à leur propre échelle" = "Saldi op eigen schaal";

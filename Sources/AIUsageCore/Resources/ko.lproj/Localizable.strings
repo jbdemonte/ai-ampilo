@@ -59,6 +59,7 @@
 "Expiration" = "만료";
 "Exporter un diagnostic…" = "진단 내보내기…";
 "Fenêtre" = "기간";
+"Fenêtres Claude dans la barre" = "메뉴 막대에 표시할 Claude 기간";
 "Fermer" = "닫기";
 "Fournisseur temporairement indisponible" = "제공업체를 일시적으로 사용할 수 없음";
 "Général" = "일반";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "API 키를 입력하십시오";
 "Se connecter…" = "로그인…";
 "Semaine" = "주";
+"Semaine par modèle ou service" = "모델별 또는 서비스별 주";
 "Service" = "서비스";
 "Service trousseau (repli manuel)" = "키체인 서비스(수동 대체)";
 "Session 5 h" = "5시간 세션";
 "Session CLI par défaut" = "기본 CLI 세션";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "선택한 기간을 사용할 수 없으면 메뉴 막대에 가장 낮은 값이 표시됩니다.";
 "Solde" = "잔액";
 "Solde insuffisant pour appeler l’API" = "잔액이 부족하여 API를 호출할 수 없음";
 "Soldes à leur propre échelle" = "잔액은 자체 스케일";

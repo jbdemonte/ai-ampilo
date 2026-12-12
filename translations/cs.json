@@ -157,5 +157,8 @@
   "Empilés": "Skládané",
   "Superposés": "Překryté",
   "Soldes à leur propre échelle": "Zůstatky ve vlastním měřítku",
-  "1 an": "1 r"
+  "1 an": "1 r",
+  "Fenêtres Claude dans la barre": "Okna Claude v řádku nabídek",
+  "Semaine par modèle ou service": "Týden podle modelu nebo služby",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Pokud není k dispozici žádné z vybraných oken, řádek nabídek zobrazí nejnižší hodnotu."
 }

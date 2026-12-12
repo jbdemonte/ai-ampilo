@@ -59,6 +59,7 @@
 "Expiration" = "Hết hạn";
 "Exporter un diagnostic…" = "Xuất chẩn đoán…";
 "Fenêtre" = "Khung thời gian";
+"Fenêtres Claude dans la barre" = "Khung thời gian của Claude trên thanh menu";
 "Fermer" = "Đóng";
 "Fournisseur temporairement indisponible" = "Nhà cung cấp tạm thời không khả dụng";
 "Général" = "Chung";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Nhập khóa API";
 "Se connecter…" = "Đăng nhập…";
 "Semaine" = "Tuần";
+"Semaine par modèle ou service" = "Tuần theo mô hình hoặc dịch vụ";
 "Service" = "Dịch vụ";
 "Service trousseau (repli manuel)" = "Dịch vụ Chuỗi khóa (dự phòng thủ công)";
 "Session 5 h" = "Phiên 5 giờ";
 "Session CLI par défaut" = "Phiên CLI mặc định";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Nếu không có khung thời gian nào đã chọn khả dụng, thanh menu sẽ hiển thị giá trị thấp nhất.";
 "Solde" = "Số dư";
 "Solde insuffisant pour appeler l’API" = "Số dư không đủ để gọi API";
 "Soldes à leur propre échelle" = "Số dư theo thang đo riêng";

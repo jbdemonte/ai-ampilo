@@ -157,5 +157,8 @@
   "Empilés": "Yığılmış",
   "Superposés": "Üst üste",
   "Soldes à leur propre échelle": "Bakiyeler kendi ölçeklerinde",
-  "1 an": "1 y"
+  "1 an": "1 y",
+  "Fenêtres Claude dans la barre": "Menü çubuğundaki Claude pencereleri",
+  "Semaine par modèle ou service": "Model veya hizmet başına hafta",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Seçilen pencerelerin hiçbiri kullanılamıyorsa menü çubuğu en düşük değeri gösterir."
 }

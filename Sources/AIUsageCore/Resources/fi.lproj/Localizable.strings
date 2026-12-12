@@ -59,6 +59,7 @@
 "Expiration" = "Vanheneminen";
 "Exporter un diagnostic…" = "Vie diagnostiikka…";
 "Fenêtre" = "Ikkuna";
+"Fenêtres Claude dans la barre" = "Clauden ikkunat valikkorivillä";
 "Fermer" = "Sulje";
 "Fournisseur temporairement indisponible" = "Palveluntarjoaja on tilapäisesti poissa käytöstä";
 "Général" = "Yleiset";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Syötä API-avain";
 "Se connecter…" = "Kirjaudu sisään…";
 "Semaine" = "Viikko";
+"Semaine par modèle ou service" = "Viikko malleittain tai palveluittain";
 "Service" = "Palvelu";
 "Service trousseau (repli manuel)" = "Avainnipun palvelu (manuaalinen varavaihtoehto)";
 "Session 5 h" = "5 h:n istunto";
 "Session CLI par défaut" = "CLI:n oletusistunto";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Jos mikään valituista ikkunoista ei ole saatavilla, valikkorivi näyttää pienimmän arvon.";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Saldo ei riitä API-kutsuun";
 "Soldes à leur propre échelle" = "Saldot omassa asteikossaan";

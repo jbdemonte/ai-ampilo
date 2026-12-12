@@ -59,6 +59,7 @@
 "Expiration" = "Ablauf";
 "Exporter un diagnostic…" = "Diagnose exportieren…";
 "Fenêtre" = "Zeitraum";
+"Fenêtres Claude dans la barre" = "Claude-Zeiträume in der Menüleiste";
 "Fermer" = "Schließen";
 "Fournisseur temporairement indisponible" = "Anbieter vorübergehend nicht verfügbar";
 "Général" = "Allgemein";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Geben Sie einen API-Schlüssel ein";
 "Se connecter…" = "Anmelden…";
 "Semaine" = "Woche";
+"Semaine par modèle ou service" = "Woche pro Modell oder Dienst";
 "Service" = "Dienst";
 "Service trousseau (repli manuel)" = "Schlüsselbunddienst (manuelle Alternative)";
 "Session 5 h" = "5-h-Sitzung";
 "Session CLI par défaut" = "Standard-CLI-Sitzung";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Ist keiner der gewählten Zeiträume verfügbar, zeigt die Menüleiste den niedrigsten Wert.";
 "Solde" = "Guthaben";
 "Solde insuffisant pour appeler l’API" = "Guthaben reicht nicht für den API-Aufruf";
 "Soldes à leur propre échelle" = "Guthaben mit eigener Skala";

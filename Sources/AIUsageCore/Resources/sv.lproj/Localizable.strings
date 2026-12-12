@@ -59,6 +59,7 @@
 "Expiration" = "Utgång";
 "Exporter un diagnostic…" = "Exportera diagnostik…";
 "Fenêtre" = "Fönster";
+"Fenêtres Claude dans la barre" = "Claude-fönster i menyraden";
 "Fermer" = "Stäng";
 "Fournisseur temporairement indisponible" = "Leverantören är tillfälligt otillgänglig";
 "Général" = "Allmänt";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Ange en API-nyckel";
 "Se connecter…" = "Logga in…";
 "Semaine" = "Vecka";
+"Semaine par modèle ou service" = "Vecka per modell eller tjänst";
 "Service" = "Tjänst";
 "Service trousseau (repli manuel)" = "Nyckelringstjänst (manuell reserv)";
 "Session 5 h" = "Session 5 h";
 "Session CLI par défaut" = "Förvald CLI-session";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Om inget av de valda fönstren är tillgängligt visar menyraden det lägsta värdet.";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Otillräckligt saldo för att anropa API:et";
 "Soldes à leur propre échelle" = "Saldon på egen skala";

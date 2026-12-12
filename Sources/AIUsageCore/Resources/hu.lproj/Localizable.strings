@@ -59,6 +59,7 @@
 "Expiration" = "Lejárat";
 "Exporter un diagnostic…" = "Diagnosztika exportálása…";
 "Fenêtre" = "Ablak";
+"Fenêtres Claude dans la barre" = "Claude-ablakok a menüsoron";
 "Fermer" = "Bezárás";
 "Fournisseur temporairement indisponible" = "A szolgáltató átmenetileg nem érhető el";
 "Général" = "Általános";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Adjon meg egy API-kulcsot";
 "Se connecter…" = "Bejelentkezés…";
 "Semaine" = "Hét";
+"Semaine par modèle ou service" = "Hét modellenként vagy szolgáltatásonként";
 "Service" = "Szolgáltatás";
 "Service trousseau (repli manuel)" = "Kulcskarika-szolgáltatás (kézi tartalék)";
 "Session 5 h" = "5 órás munkamenet";
 "Session CLI par défaut" = "Alapértelmezett CLI-munkamenet";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Ha egyik kiválasztott ablak sem érhető el, a menüsor a legalacsonyabb értéket mutatja.";
 "Solde" = "Egyenleg";
 "Solde insuffisant pour appeler l’API" = "Nincs elég egyenleg az API hívásához";
 "Soldes à leur propre échelle" = "Egyenlegek saját skálájukon";

@@ -59,6 +59,7 @@
 "Expiration" = "Expiration";
 "Exporter un diagnostic…" = "Exporter un diagnostic…";
 "Fenêtre" = "Fenêtre";
+"Fenêtres Claude dans la barre" = "Fenêtres Claude dans la barre";
 "Fermer" = "Fermer";
 "Fournisseur temporairement indisponible" = "Fournisseur temporairement indisponible";
 "Général" = "Général";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Saisissez une clé API";
 "Se connecter…" = "Se connecter…";
 "Semaine" = "Semaine";
+"Semaine par modèle ou service" = "Semaine par modèle ou service";
 "Service" = "Service";
 "Service trousseau (repli manuel)" = "Service trousseau (repli manuel)";
 "Session 5 h" = "Session 5 h";
 "Session CLI par défaut" = "Session CLI par défaut";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.";
 "Solde" = "Solde";
 "Solde insuffisant pour appeler l’API" = "Solde insuffisant pour appeler l’API";
 "Soldes à leur propre échelle" = "Soldes à leur propre échelle";

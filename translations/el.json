@@ -157,5 +157,8 @@
   "Empilés": "Στοιβαγμένα",
   "Superposés": "Επικαλυμμένα",
   "Soldes à leur propre échelle": "Υπόλοιπα στη δική τους κλίμακα",
-  "1 an": "1 έτ."
+  "1 an": "1 έτ.",
+  "Fenêtres Claude dans la barre": "Παράθυρα Claude στη γραμμή μενού",
+  "Semaine par modèle ou service": "Εβδομάδα ανά μοντέλο ή υπηρεσία",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Αν κανένα από τα επιλεγμένα παράθυρα δεν είναι διαθέσιμο, η γραμμή μενού εμφανίζει τη χαμηλότερη τιμή."
 }

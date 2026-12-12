@@ -157,5 +157,8 @@
   "Empilés": "Pinotut",
   "Superposés": "Päällekkäiset",
   "Soldes à leur propre échelle": "Saldot omassa asteikossaan",
-  "1 an": "1 v"
+  "1 an": "1 v",
+  "Fenêtres Claude dans la barre": "Clauden ikkunat valikkorivillä",
+  "Semaine par modèle ou service": "Viikko malleittain tai palveluittain",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Jos mikään valituista ikkunoista ei ole saatavilla, valikkorivi näyttää pienimmän arvon."
 }

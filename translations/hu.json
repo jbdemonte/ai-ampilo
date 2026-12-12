@@ -157,5 +157,8 @@
   "Empilés": "Halmozott",
   "Superposés": "Egymásra helyezett",
   "Soldes à leur propre échelle": "Egyenlegek saját skálájukon",
-  "1 an": "1 év"
+  "1 an": "1 év",
+  "Fenêtres Claude dans la barre": "Claude-ablakok a menüsoron",
+  "Semaine par modèle ou service": "Hét modellenként vagy szolgáltatásonként",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Ha egyik kiválasztott ablak sem érhető el, a menüsor a legalacsonyabb értéket mutatja."
 }

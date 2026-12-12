@@ -59,6 +59,7 @@
 "Expiration" = "Wygaśnięcie";
 "Exporter un diagnostic…" = "Eksportuj diagnostykę…";
 "Fenêtre" = "Okno";
+"Fenêtres Claude dans la barre" = "Okna Claude na pasku menu";
 "Fermer" = "Zamknij";
 "Fournisseur temporairement indisponible" = "Dostawca tymczasowo niedostępny";
 "Général" = "Ogólne";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Podaj klucz API";
 "Se connecter…" = "Zaloguj się…";
 "Semaine" = "Tydzień";
+"Semaine par modèle ou service" = "Tydzień według modelu lub usługi";
 "Service" = "Usługa";
 "Service trousseau (repli manuel)" = "Usługa pęku kluczy (ręczna alternatywa)";
 "Session 5 h" = "Sesja 5 godz.";
 "Session CLI par défaut" = "Domyślna sesja CLI";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Jeśli żadne z wybranych okien nie jest dostępne, pasek menu pokazuje najniższą wartość.";
 "Solde" = "Saldo";
 "Solde insuffisant pour appeler l’API" = "Niewystarczające saldo do wywołania API";
 "Soldes à leur propre échelle" = "Salda we własnej skali";

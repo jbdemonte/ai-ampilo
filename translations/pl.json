@@ -157,5 +157,8 @@
   "Empilés": "Warstwowe",
   "Superposés": "Nakładane",
   "Soldes à leur propre échelle": "Salda we własnej skali",
-  "1 an": "1 rok"
+  "1 an": "1 rok",
+  "Fenêtres Claude dans la barre": "Okna Claude na pasku menu",
+  "Semaine par modèle ou service": "Tydzień według modelu lub usługi",
+  "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.": "Jeśli żadne z wybranych okien nie jest dostępne, pasek menu pokazuje najniższą wartość."
 }

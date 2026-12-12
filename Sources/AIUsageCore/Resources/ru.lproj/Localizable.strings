@@ -59,6 +59,7 @@
 "Expiration" = "Срок действия";
 "Exporter un diagnostic…" = "Экспортировать диагностику…";
 "Fenêtre" = "Окно";
+"Fenêtres Claude dans la barre" = "Окна Claude в строке меню";
 "Fermer" = "Закрыть";
 "Fournisseur temporairement indisponible" = "Провайдер временно недоступен";
 "Général" = "Основные";
@@ -127,10 +128,12 @@
 "Saisissez une clé API" = "Введите ключ API";
 "Se connecter…" = "Войти…";
 "Semaine" = "Неделя";
+"Semaine par modèle ou service" = "Неделя по моделям или сервисам";
 "Service" = "Служба";
 "Service trousseau (repli manuel)" = "Служба Связки ключей (ручной ввод)";
 "Session 5 h" = "Сеанс 5 ч";
 "Session CLI par défaut" = "Сеанс CLI по умолчанию";
+"Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Если ни одно из выбранных окон недоступно, в строке меню отображается наименьшее значение.";
 "Solde" = "Баланс";
 "Solde insuffisant pour appeler l’API" = "Недостаточно средств для вызова API";
 "Soldes à leur propre échelle" = "Балансы в собственном масштабе";
