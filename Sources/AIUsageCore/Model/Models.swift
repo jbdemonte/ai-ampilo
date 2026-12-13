@@ -21,22 +21,28 @@ public func digest(_ value: String, length: Int = 64) -> String {
 }
 
 public enum Provider: String, Codable, CaseIterable, Sendable {
-    case claude, codex, gemini, grok, copilot, cursor, deepseek
+    case claude, codex, gemini, grok, copilot, cursor, deepseek, server
     public var title: String {
-        switch self { case .claude: "Claude"; case .codex: "Codex"; case .gemini: "Gemini"; case .grok: "Grok"; case .copilot: "Copilot"; case .cursor: "Cursor"; case .deepseek: "DeepSeek" }
+        switch self { case .claude: "Claude"; case .codex: "Codex"; case .gemini: "Gemini"; case .grok: "Grok"; case .copilot: "Copilot"; case .cursor: "Cursor"; case .deepseek: "DeepSeek"; case .server: L("Serveur IA") }
     }
     public var symbol: String {
-        switch self { case .claude: "sun.max"; case .codex: "terminal"; case .gemini: "sparkles"; case .grok: "bolt"; case .copilot: "airplane"; case .cursor: "cursorarrow"; case .deepseek: "water.waves" }
+        switch self { case .claude: "sun.max"; case .codex: "terminal"; case .gemini: "sparkles"; case .grok: "bolt"; case .copilot: "airplane"; case .cursor: "cursorarrow"; case .deepseek: "water.waves"; case .server: "server.rack" }
     }
     public var binaryName: String { self == .cursor ? "cursor-agent" : rawValue }
     public var automaticallyAdded: Bool { self == .claude || self == .codex }
     public var experimental: Bool { self != .claude && self != .codex && self != .deepseek }
     public var usesAPIKey: Bool { self == .deepseek }
+    /// The provider reads its data over HTTP from a user-owned server: no CLI, no interception.
+    public var isServer: Bool { self == .server }
+    /// True when the data comes from a local CLI binary that must be located first.
+    public var requiresBinary: Bool { self != .deepseek && self != .server }
+    /// True when the provider reports a monetary balance.
+    public var hasBalance: Bool { self == .deepseek }
     public var supportsConfigDirectory: Bool { self == .claude || self == .codex }
-    public var supportsMultipleAccounts: Bool { supportsConfigDirectory || usesAPIKey }
+    public var supportsMultipleAccounts: Bool { supportsConfigDirectory || usesAPIKey || isServer }
     public var minimumInterval: TimeInterval { self == .codex ? 60 : 120 }
-    public var installURL: URL {
-        let url: String = switch self {
+    public var installURL: URL? {
+        let url: String? = switch self {
         case .claude: "https://code.claude.com/docs/en/setup"
         case .codex: "https://developers.openai.com/codex/cli"
         case .gemini: "https://geminicli.com/docs/get-started/installation/"
@@ -44,8 +50,9 @@ public enum Provider: String, Codable, CaseIterable, Sendable {
         case .copilot: "https://docs.github.com/en/copilot/how-tos/copilot-cli/set-up-copilot-cli/install-copilot-cli"
         case .cursor: "https://cursor.com/docs/cli/overview"
         case .deepseek: "https://platform.deepseek.com/api_keys"
+        case .server: nil
         }
-        return URL(string: url)!
+        return url.flatMap(URL.init(string:))
     }
 }
 public enum ConfigDirMode: String, Codable, CaseIterable, Sendable { case cliDefault, dedicated, custom }
@@ -76,12 +83,15 @@ public struct Account: Identifiable, Codable, Hashable, Sendable {
     public var apiKeySource: APIKeySource?
     public var apiKeychainService: String?
     public var apiKeychainAccount: String?
+    /// Connection settings of a server account; nil for every other provider. Never holds a secret.
+    public var server: ServerConfig?
     public init(id: UUID = UUID(), provider: Provider, label: String = "", configDirMode: ConfigDirMode = .cliDefault,
                 configDir: URL? = nil, enabled: Bool = true, apiKeySource: APIKeySource? = nil,
-                apiKeychainService: String? = nil, apiKeychainAccount: String? = nil) {
+                apiKeychainService: String? = nil, apiKeychainAccount: String? = nil, server: ServerConfig? = nil) {
         self.id = id; self.provider = provider; self.label = label.isEmpty ? provider.title : label
         self.configDirMode = configDirMode; self.configDir = configDir; self.enabled = enabled; createdAt = Date()
         self.apiKeySource = apiKeySource; self.apiKeychainService = apiKeychainService; self.apiKeychainAccount = apiKeychainAccount
+        self.server = server
     }
     public var displayName: String {
         let name = label.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -177,9 +187,11 @@ public struct AccountUsage: Codable, Hashable, Sendable {
     public var providerIdentity: ProviderIdentity
     public var balances: [Balance]?
     public var balanceAvailable: Bool?
-    public init(accountId: UUID, identity: AccountIdentity? = nil, windows: [UsageWindow], fetchedAt: Date = Date(), source: String, providerIdentity: ProviderIdentity = .init(), balances: [Balance]? = nil, balanceAvailable: Bool? = nil) {
+    /// Per-source reading of a server account; nil for every other provider.
+    public var server: ServerSnapshot?
+    public init(accountId: UUID, identity: AccountIdentity? = nil, windows: [UsageWindow], fetchedAt: Date = Date(), source: String, providerIdentity: ProviderIdentity = .init(), balances: [Balance]? = nil, balanceAvailable: Bool? = nil, server: ServerSnapshot? = nil) {
         self.accountId = accountId; self.identity = identity; self.windows = windows; self.fetchedAt = fetchedAt; self.source = source; self.providerIdentity = providerIdentity
-        self.balances = balances; self.balanceAvailable = balanceAvailable
+        self.balances = balances; self.balanceAvailable = balanceAvailable; self.server = server
     }
     public var representative: UsageWindow? {
         windows.first(where: \.isActive) ?? windows.enumerated().sorted {
@@ -266,9 +278,13 @@ public enum AccountState: Hashable, Sendable {
     }
 }
 public enum ErrorKind: String, Error, Codable, Sendable {
+    case serverLimit, serverPath, serverOffline
     case timeout, process, malformed, network, needsLogin, tokenInvalid, missingScope, policy, rateLimited, server, cancelled, storage, invalidConfig, quotaUnavailable, accessDenied, permissionRequired, keyMissing, keyInvalid
     public var message: String {
         switch self {
+        case .serverLimit: L("Limite de mesures dépassée")
+        case .serverPath: L("Chemin introuvable")
+        case .serverOffline: L("Serveur hors ligne")
         case .timeout: L("Délai dépassé")
         case .process: L("Le CLI a échoué")
         case .malformed: L("Réponse du fournisseur non reconnue")

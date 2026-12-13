@@ -63,7 +63,16 @@ import AIUsageCore
             let title = NSMutableAttributedString(string: " " + account.label, attributes: [.foregroundColor: NSColor.labelColor])
             // Computed before the showPercent block: the tooltip and the accessibility value use it even when percentages are hidden.
             let values = usage?.balances == nil ? (usage?.menuBarValues(provider: account.provider, claudeWindows: store.settings.claudeMenuBarWindowsShown, at: store.now) ?? []) : []
-            if store.settings.showPercent {
+            if account.provider.isServer {
+                // No fictitious percentage for a server: the name plus a stale or error marker.
+                if let snapshot = usage?.server {
+                    if store.states[account.id]?.isOK != true || !snapshot.hasSuccess {
+                        title.append(NSAttributedString(string: " !", attributes: [.foregroundColor: NSColor.systemRed]))
+                    } else if snapshot.sources.contains(where: { $0.state == .stale || $0.state == .error }) {
+                        title.append(NSAttributedString(string: " …", attributes: [.foregroundColor: NSColor.systemOrange]))
+                    }
+                } else { title.append(NSAttributedString(string: " —")) }
+            } else if store.settings.showPercent {
                 if let balances = usage?.balances {
                     if let first = balances.first {
                         let color: NSColor = usage?.balanceAvailable == false ? .systemRed : .labelColor
@@ -83,7 +92,11 @@ import AIUsageCore
                 }
             }
             item.button?.attributedTitle = title
-            if account.provider.usesAPIKey {
+            if account.provider.isServer {
+                let serverSummary = serverSpokenSummary(usage, stale: store.states[account.id]?.isOK != true)
+                item.button?.toolTip = account.displayName + " — " + serverSummary
+                item.button?.setAccessibilityValue(serverSummary)
+            } else if account.provider.usesAPIKey {
                 let summary = balanceSummary(usage)
                 item.button?.toolTip = account.displayName + " — " + summary
                 item.button?.setAccessibilityValue(summary)
@@ -156,6 +169,23 @@ import AIUsageCore
                                       now: allNow, scope: HistoryScope.all, layout: .stacked)
         await render(HistoryView(store: store, account: nil, preset: allPreset), name: "history-all-light", size: NSSize(width: 760, height: 640), directory: directory)
         await render(HistoryView(store: store, account: nil, preset: allPreset), name: "history-all-dark", size: NSSize(width: 760, height: 640), directory: directory)
+        // Tokens: the demo server ramps its counters over the 30 demo days, so one baseline
+        // reading before the range plus the samples inside it give a coherent curve offline.
+        if let server = store.accounts.first(where: { $0.provider.isServer }) {
+            let all = await store.history(for: server.id, since: .distantPast)
+            let tokenNow = all.last?.t ?? Date()
+            let start = tokenNow.addingTimeInterval(-86400)
+            var refs: [UUID: HistorySample] = [:]
+            if let baseline = all.last(where: { $0.t < start }) { refs[server.id] = baseline }
+            let tokenPreset = HistoryPreset(samples: [server.id: all.filter { $0.t >= start }], range: .h24,
+                                            mode: .remaining, now: tokenNow, scope: .account(server.id),
+                                            layout: .stacked, measure: .tokens, baselines: refs,
+                                            tokenMode: .interval)
+            await render(HistoryView(store: store, account: server.id, preset: tokenPreset),
+                         name: "history-tokens-light", size: NSSize(width: 760, height: 540), directory: directory)
+            await render(HistoryView(store: store, account: server.id, preset: tokenPreset),
+                         name: "history-tokens-dark", size: NSSize(width: 760, height: 540), directory: directory)
+        }
         store.settings.language = language
     }
     private func render<V: View>(_ view: V, name: String, size: NSSize, directory: URL, fitContent: Bool = false) async {

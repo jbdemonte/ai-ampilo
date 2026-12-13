@@ -122,6 +122,9 @@ struct AccountsTab: View {
                                 } else {
                                     Text(L("Clé enregistrée dans le trousseau")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 }
+                            } else if account.provider.isServer {
+                                Text(serverModeLabel(account.server?.mode ?? .automatic))
+                                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             } else {
                                 Text(store.states[account.id]?.usage?.identity?.email ?? account.configPath).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             }
@@ -171,6 +174,8 @@ struct AccountEditor: View {
     @State private var showDeferred = false
     @State private var keychainItems: [KeychainItemReference]?
     @State private var keychainSearchFailed = false
+    @State private var serverDraft = ServerConfig(baseURL: "")
+    @State private var serverKey = ""
     private var saved: Bool { store.accounts.contains { $0.id == account.id } }
     private var selectedKeychainItem: KeychainItemReference? {
         keychainItems?.first { $0.service == account.apiKeychainService && $0.account == account.apiKeychainAccount }
@@ -181,7 +186,7 @@ struct AccountEditor: View {
             Form {
                 TextField(L("Nom du compte"), text: $account.label, prompt: Text("Playlounge, IC…"))
                 Text(account.displayName).font(.caption).foregroundStyle(.secondary)
-                if !account.provider.usesAPIKey {
+                if !account.provider.usesAPIKey && !account.provider.isServer {
                     Picker(L("Dossier de configuration"), selection: $account.configDirMode) {
                         if !store.accounts.contains(where: { $0.id != account.id && $0.provider == account.provider && $0.configDirMode == .cliDefault }) {
                             Text(L("Session CLI par défaut")).tag(ConfigDirMode.cliDefault)
@@ -231,15 +236,21 @@ struct AccountEditor: View {
                         }
                         Text(L("Le widget lit cet élément sans le modifier.")).font(.caption).foregroundStyle(.secondary)
                     }
-                    Link(L("Obtenir une clé…"), destination: account.provider.installURL)
+                    if let installURL = account.provider.installURL {
+                        Link(L("Obtenir une clé…"), destination: installURL)
+                    }
                 }
-            }.disabled(working && account.provider.usesAPIKey)
+                if account.provider.isServer {
+                    ScrollView { ServerConnectionSection(store: store, account: account, config: $serverDraft, key: $serverKey) }.frame(height: 350)
+                }
+            }.disabled(working && (account.provider.usesAPIKey || account.provider.isServer))
             if account.provider == .cursor {
                 Toggle(L("Autoriser les quotas Cursor via la session web"), isOn: Binding(get: { account.cursorWebUsageEnabled == true }, set: { account.cursorWebUsageEnabled = $0 }))
                 Text(L("Utilise le jeton du CLI pour lire les quotas sur cursor.com. Désactivé par défaut.")).font(.caption).foregroundStyle(.secondary)
             }
-            if account.provider.experimental { Text(L("Support expérimental — session CLI par défaut uniquement.")).font(.caption).foregroundStyle(.secondary) }
-            if saved { AccountSection(store: store, account: store.accounts.first { $0.id == account.id } ?? account, showsActions: !account.provider.usesAPIKey) }
+            if account.provider.experimental && !account.provider.isServer { Text(L("Support expérimental — session CLI par défaut uniquement.")).font(.caption).foregroundStyle(.secondary) }
+            if account.provider.isServer { Text(L("À distance, utilisez HTTPS ou un tunnel SSH vers 127.0.0.1.")).font(.caption).foregroundStyle(.secondary) }
+            if saved && !account.provider.isServer { AccountSection(store: store, account: store.accounts.first { $0.id == account.id } ?? account, showsActions: account.provider.requiresBinary) }
             if account.provider == .claude {
                 DisclosureGroup(L("Service trousseau (repli manuel)")) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -265,11 +276,11 @@ struct AccountEditor: View {
                 DeferredRefreshLabel(until: until).font(.caption)
             }
             HStack {
-                if !account.provider.usesAPIKey {
+                if account.provider.requiresBinary {
                     Button(L("Se connecter…")) { Task { if await save() { working = true; await store.login(account); working = false } } }
                 }
-                Button(L("Vérifier")) { Task { await finishEditing(close: false) } }
-                if !account.provider.usesAPIKey {
+                if !account.provider.isServer { Button(L("Vérifier")) { Task { await finishEditing(close: false) } } }
+                if account.provider.requiresBinary {
                     Button(L("Copier la commande")) { Task {
                         guard let binary = await BinaryLocator().locate(account.provider, override: store.settings.binaryOverride(account.provider)) else { error = L("CLI introuvable"); return }
                         if account.configDirMode != .cliDefault && account.configDir == nil { error = L("Choisissez un dossier"); return }
@@ -281,9 +292,10 @@ struct AccountEditor: View {
                 Button(L("Fermer")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 Button(L("Enregistrer")) { Task { await finishEditing(close: true) } }.keyboardShortcut(.defaultAction)
-                    .disabled(working && account.provider.usesAPIKey)
+                    .disabled(working && (account.provider.usesAPIKey || account.provider.isServer))
             }
         }.padding(24).frame(width: 530).focusEffectDisabled()
+        .onAppear { if account.provider.isServer, let draft = account.server { serverDraft = draft } }
         .onChange(of: account.configDirMode) { _, mode in
             account.configDir = mode == .dedicated ? store.paths.file("accounts/\(account.id)/\(account.provider.rawValue)") : nil
         }
@@ -304,11 +316,28 @@ struct AccountEditor: View {
             let exists = await store.hasStoredAPIKey(account)
             if !Task.isCancelled { storedKeyExists = exists }
         }
+
     }
     private func save() async -> Bool {
         account.label = account.label.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !account.label.isEmpty else { error = L("Saisissez un nom de compte"); return false }
         showDeferred = false
+        if account.provider.isServer {
+            do {
+                var draft = account
+                draft.server = serverDraft
+                try await store.saveServerAccount(draft, apiKey: serverKey.isEmpty ? nil : serverKey)
+                serverKey = ""; error = nil
+                if let savedAccount = store.accounts.first(where: { $0.id == account.id }) {
+                    account = savedAccount
+                    if let stored = savedAccount.server { serverDraft = stored }
+                }
+                return true
+            } catch {
+                self.error = serverSaveMessage(error)
+                return false
+            }
+        }
         if account.provider.usesAPIKey {
             do {
                 try await store.saveAPIKeyAccount(account, apiKey: apiKey)
@@ -342,7 +371,7 @@ struct AccountEditor: View {
         } catch { self.error = ErrorKind.invalidConfig.message; return false }
     }
     private func finishEditing(close: Bool) async {
-        if close && !account.provider.usesAPIKey {
+        if close && !account.provider.usesAPIKey && !account.provider.isServer {
             if await save() { dismiss() }
             return
         }
@@ -362,6 +391,15 @@ struct AccountEditor: View {
             showDeferred = true
         }
     }
+    private func serverSaveMessage(_ error: Error) -> String {
+        guard let kind = error as? ErrorKind else { return ErrorKind.storage.message }
+        switch kind {
+        case .invalidConfig: return L("Configuration invalide")
+        case .keyMissing: return L("Saisissez une clé API")
+        case .keyInvalid: return L("Clé API au format invalide")
+        default: return kind.message
+        }
+    }
     private func chooseDirectory() {
         let panel = NSOpenPanel(); panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.allowsMultipleSelection = false
         if panel.runModal() == .OK { account.configDir = panel.url?.standardizedFileURL }
@@ -379,7 +417,7 @@ struct AdvancedTab: View {
     var body: some View {
         Form {
             Section(L("CLIs")) {
-                ForEach(Provider.allCases.filter { !$0.usesAPIKey }, id: \.self) { provider in
+                ForEach(Provider.allCases.filter { $0.requiresBinary }, id: \.self) { provider in
                     HStack {
                         TextField(provider.title, text: Binding(get: { store.settings.binaryOverride(provider) ?? "" }, set: { value in
                             if provider == .claude { store.settings.claudeBinary = value }
@@ -410,6 +448,156 @@ struct AdvancedTab: View {
         }.formStyle(.grouped)
         .confirmationDialog(L("Effacer l’historique"), isPresented: $confirmingClearHistory) {
             Button(L("Effacer l’historique"), role: .destructive) { store.clearHistory() }
+        }
+    }
+}
+
+func serverModeLabel(_ mode: ServerMode) -> String {
+    switch mode {
+    case .automatic: L("Automatique")
+    case .openAIModels: "OpenAI · /v1/models"
+    case .prometheus: "Prometheus"
+    case .customJSON: "JSON"
+    }
+}
+func serverSourceLabel(_ kind: ServerSourceKind) -> String {
+    switch kind {
+    case .models: L("Modèles")
+    case .metrics: "Prometheus"
+    case .json: "JSON"
+    }
+}
+
+/// Connection settings of a server account: address, reading mode, optional Bearer key, the exact
+/// URLs that will be read, and a throttled connection test. Once the account exists, the source
+/// settings are locked: the Keychain reference names those exact URLs, so changing them would
+/// orphan the stored key.
+struct ServerConnectionSection: View {
+    var store: UsageStore
+    var account: Account
+    @Binding var config: ServerConfig
+    @Binding var key: String
+    @State private var testing = false
+    @State private var testResult: ServerTestResult?
+    @State private var testError: String?
+    @State private var testTask: Task<Void, Never>?
+    private var saved: Bool { store.accounts.contains { $0.id == account.id } }
+    private var previewURLs: [(kind: ServerSourceKind, url: URL)] { (try? config.effectiveURLs()) ?? [] }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TextField("URL", text: $config.baseURL, prompt: Text("https://example.org:8443"))
+                .disabled(saved)
+            Picker("API", selection: $config.mode) {
+                ForEach(ServerMode.allCases, id: \.self) { mode in
+                    Text(serverModeLabel(mode)).tag(mode)
+                }
+            }.disabled(saved)
+            Toggle(L("Clé API") + " (Bearer)", isOn: $config.bearer).disabled(saved)
+            if config.bearer {
+                if saved { Text(L("Clé enregistrée dans le trousseau")).font(.caption).foregroundStyle(.secondary) }
+                else { SecureField(L("Clé API"), text: $key, prompt: Text(L("Saisir une clé"))) }
+            }
+            if config.usesMetrics {
+                TextField("GET /", text: $config.metricsPath, prompt: Text(ServerConfig.defaultMetricsPath))
+                    .disabled(saved)
+                if config.mode == .prometheus {
+                Picker("Prometheus", selection: $config.profile) {
+                    Text("vLLM").tag(MetricsProfile.vllm)
+                    Text(L("Autre")).tag(MetricsProfile.custom)
+                }.disabled(saved)
+                if config.profile == .custom {
+                    TextField(L("entrée"), text: $config.inputCounter).disabled(saved)
+                    TextField(L("sortie"), text: $config.outputCounter).disabled(saved)
+                    TextField(L("Étiquette du modèle"), text: $config.modelLabel).disabled(saved)
+
+                }
+            }
+            }
+            if config.mode == .customJSON {
+                TextField("GET /", text: $config.jsonPath, prompt: Text(ServerConfig.defaultJSONPath)).disabled(saved)
+            }
+            if config.usesModels && config.prefixAlreadyEndsWithV1 {
+                Text(verbatim: "⚠ /v1/v1/models").font(.caption).foregroundStyle(.orange)
+            }
+            if !previewURLs.isEmpty {
+                Text("GET").font(.caption).foregroundStyle(.secondary)
+                ForEach(previewURLs.indices, id: \.self) { index in
+                    Text(serverSourceLabel(previewURLs[index].kind) + " : " + previewURLs[index].url.absoluteString)
+                        .font(.caption.monospaced()).textSelection(.enabled)
+                }
+            }
+            if saved {
+                Text(L("Pour changer la connexion, ajoutez un autre compte.")).font(.caption).foregroundStyle(.secondary)
+            }
+            HStack {
+                Button(L("Vérifier")) { runTest() }
+                    .disabled(testing || config.baseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                if testing { ProgressView().controlSize(.small) }
+            }
+            if let testError { Text(testError).font(.caption).foregroundStyle(.red) }
+            if let testResult {
+                ForEach(testResult.snapshots.indices, id: \.self) { index in
+                    let snapshot = testResult.snapshots[index]
+                    HStack {
+                        Text(serverSourceLabel(snapshot.kind)).font(.caption)
+                        Text(serverTestStateLabel(snapshot)).font(.caption)
+                            .foregroundStyle(snapshot.state == .success ? Color.green : Color.secondary)
+                    }
+                    let names = Set(snapshot.models + (snapshot.counters?.readings.compactMap(\.model) ?? []))
+                    if !names.isEmpty { Text(names.sorted().joined(separator: ", ")).font(.caption) }
+                    if let readings = snapshot.counters?.readings {
+                        Text([readings.contains { $0.direction == .input } ? L("entrée") : nil,
+                              readings.contains { $0.direction == .output } ? L("sortie") : nil].compactMap { $0 }.joined(separator: " · "))
+                    }
+                }
+                if !testResult.ok { Text(L("Indisponible")).font(.caption).foregroundStyle(.secondary) }
+            }
+        }
+        .onChange(of: config) { _, _ in resetTest() }
+        .onChange(of: key) { _, _ in resetTest() }
+        .onDisappear { resetTest() }
+    }
+
+    private func resetTest() {
+        testTask?.cancel()
+        store.cancelServerTest(account.id)
+        testResult = nil
+        testError = nil
+        testing = false
+    }
+
+    /// Runs a test of the draft form values. Nothing is saved; a late response is ignored when the
+    /// configuration changed while the test ran, and the store applies the 10 s per-origin throttle.
+    private func runTest() {
+        testTask?.cancel()
+        testResult = nil; testError = nil; testing = true
+        let tested = config
+        let testKey = key
+        let task = Task { @MainActor in
+            defer { if !Task.isCancelled { testing = false } }
+            do {
+                let result = try await store.testServerConnection(id: account.id, config: tested, apiKey: testKey.isEmpty ? nil : testKey)
+                guard !Task.isCancelled, tested == config, testKey == key else { return }
+                testResult = result
+            } catch {
+                guard !Task.isCancelled, tested == config, testKey == key else { return }
+                testError = Self.testFailureMessage(error)
+            }
+        }
+        testTask = task
+    }
+    private static func testFailureMessage(_ error: Error) -> String {
+        if case ServerTestFailure.throttled = error { return L("Trop de requêtes — nouvelle tentative différée") }
+        if case ServerTestFailure.invalid = error { return L("Configuration invalide") }
+        return (error as? ProviderFailure)?.kind.serverMessage ?? (error as? ErrorKind)?.serverMessage ?? ErrorKind.network.message
+    }
+    private func serverTestStateLabel(_ snapshot: ServerSourceSnapshot) -> String {
+        switch snapshot.state {
+        case .success: snapshot.kind == .metrics && snapshot.counters == nil ? L("Indisponible") : L("Connecté")
+        case .stale: snapshot.errorMessage ?? L("Obsolète")
+        case .notExposed: L("Indisponible")
+        case .error: snapshot.errorMessage ?? ErrorKind.network.message
         }
     }
 }

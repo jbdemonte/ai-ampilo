@@ -37,9 +37,11 @@ Current builds still use the filename `AIUsage.app` and appear as “AI Usage”
 
 The widget tracks **subscription allowance**, which may be shared with other tools from the same provider. For DeepSeek, it displays the prepaid API balance. It does not track individual requests or token costs.
 
+[Connect an AI server](docs/ai-servers.md) to discover models and chart observed input and output tokens. This experimental integration works with OpenAI-compatible discovery, Prometheus counters and an open JSON format.
+
 ## Usage history
 
-Every refresh is recorded locally, so the **History…** button in the panel can chart how each quota was spent: what remains, the pace per time slice, or the cumulative consumption, from the last hour to the last year. With two or more enabled accounts, History opens on **All accounts** from the main panel; from an individual account’s menu bar item, it opens on that account. Measurements are kept for two years, a few megabytes per account. Each series gets a summary with its hourly rate and an estimate of when it runs out.
+Changes and periodic readings are recorded locally, so the **History…** button in the panel can chart how each quota was spent: what remains, the pace per time slice, or the cumulative consumption, from the last hour to the last year. With two or more enabled accounts, History opens on **All accounts** from the main panel; from an individual account’s menu bar item, it opens on that account. Quota measurements are kept for up to two years. Server histories also have a 128 MiB retention limit per account at maintenance time. Each series gets a summary with its hourly rate and an estimate of when it runs out.
 
 Choose **All accounts** to follow every account together. Charts are either stacked, one per account on its own scale, or overlaid in a single chart where prepaid balances are rescaled to fit the percentage axis.
 
@@ -65,8 +67,9 @@ Choose **All accounts** to follow every account together. Charts are either stac
 | Copilot CLI | Limited allowances exposed by `account.getQuota`                            | Default CLI session                                    | Experimental               |
 | Cursor CLI  | Included allowances and available caps through the CLI session              | Default CLI session                                    | Experimental               |
 | DeepSeek    | Prepaid API balance                                                         | Multiple, each with its own API key                    | API key required           |
+| AI server | Model list and optional cumulative token counters | Multiple servers, with or without a Bearer key | Experimental |
 
-The four experimental adapters have offline tests, but their connections still need validation with real accounts. Provider formats may change. Missing, unlimited, or unrecognized quotas appear as unavailable; the widget does not invent a full gauge.
+The four experimental CLI adapters have offline tests, but their connections still need validation with real accounts. Provider formats may change. Missing, unlimited, or unrecognized quotas appear as unavailable; the widget does not invent a full gauge.
 
 Install and sign in to only the CLIs you want to monitor. The widget does not install CLIs or provide subscriptions. DeepSeek needs no CLI, only an API key.
 
@@ -97,7 +100,7 @@ Build requirements:
 
 - A Mac with Xcode or Apple Command Line Tools providing **Swift 6+** and the macOS SDK.
 - `make` and **Python 3**. Python is used for localization and tests, not by the installed app.
-- For DeepSeek, an API key. For other providers, the official CLI installed and signed in.
+- For DeepSeek, an API key. For AI servers, the server URL and an optional Bearer key. For other providers, the official CLI installed and signed in.
 
 Check your tools:
 
@@ -152,7 +155,7 @@ Account and model names stay unchanged when you switch languages. Widget labels 
 
 ## How it works
 
-AI Ampilo reuses your official CLI sessions, or a DeepSeek API key. It has no central server and does not require an additional account.
+AI Ampilo reuses your official CLI sessions, a DeepSeek API key or a server you configure. It has no central server and does not require an additional account.
 
 | Provider | Data source                                                                                                     |
 |----------|-----------------------------------------------------------------------------------------------------------------|
@@ -163,6 +166,7 @@ AI Ampilo reuses your official CLI sessions, or a DeepSeek API key. It has no ce
 | Copilot  | Runs the CLI in headless mode to read identity and quotas through RPC.                                          |
 | Cursor   | Reads the CLI’s `auth.json`, then requests `cursor.com/api/usage-summary`.                                      |
 | DeepSeek | Reads an API key from the Keychain (entered in settings or an existing item), then requests `api.deepseek.com/user/balance`. |
+| AI server | Reads the configured model list, Prometheus endpoint or JSON endpoint over HTTP on loopback or HTTPS. |
 
 The default refresh interval is **5 minutes**. Every trigger respects a minimum interval per account: 60 seconds for Codex and 120 seconds for other providers. Rate limits pause further attempts. For Claude, only the explicit 403 response restricting credentials to Claude Code triggers a six-hour pause. Other 403 responses use temporary backoff that a manual refresh can bypass while respecting the minimum interval.
 
@@ -181,11 +185,11 @@ Widget data is stored in:
 ├── accounts.json       # Accounts and custom names
 ├── settings.json       # Preferences
 ├── cache.json          # Last quotas and hashed identities
-├── history/            # Usage history, two years per account
+├── history/            # Usage history, up to two years per account
 └── accounts/           # Dedicated CLI configurations, when used
 ```
 
-The cache contains no tokens, provider email addresses, or raw provider identifiers. The history contains only quota percentages, reset dates, balances, and a hashed identity. Nothing is deleted when the user of an account changes: the previous history moves to `history/archive/`. Clear everything from **Settings → Advanced**. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. To suggest existing items, the widget lists Keychain item names only; it reads no secret other than the item you select. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
+The cache contains no authentication tokens, provider email addresses, or raw provider identifiers. Quota histories contain percentages, reset dates, balances and hashed identities. Server addresses live in account settings. Server history and cache can include model names and counters. Server Bearer keys live in the login Keychain. Nothing is deleted when the user of an account changes: the previous history moves to `history/archive/`. Clear everything from **Settings → Advanced**. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. To suggest existing items, the widget lists Keychain item names only; it reads no secret other than the item you select. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
 
 The widget does not implement OAuth itself or send generation prompts. Its operation depends on each provider’s interfaces and rules.
 

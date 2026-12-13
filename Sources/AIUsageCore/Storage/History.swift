@@ -14,8 +14,11 @@ public struct HistorySample: Equatable, Sendable {
     public var t: Date
     public var windows: [String: Window]
     public var balances: [String: Double]
+    /// Cumulative server counters, only for server accounts: one optional section per sample.
+    public var counters: ServerCounters?
 
-    public init(t: Date, windows: [String: Window] = [:], balances: [String: Double] = [:]) {
+    public init(t: Date, windows: [String: Window] = [:], balances: [String: Double] = [:],
+                counters: ServerCounters? = nil) {
         // An unrepresentable instant becomes 1970: retention then discards the sample.
         self.t = Self.wholeSecond(t) ?? Date(timeIntervalSince1970: 0)
         self.windows = windows.compactMapValues { window in
@@ -23,6 +26,12 @@ public struct HistorySample: Equatable, Sendable {
             return Window(percent: window.percent, resetsAt: window.resetsAt.flatMap(Self.wholeSecond))
         }
         self.balances = balances.filter { $0.value.isFinite }
+        // Values above 2^53-1 are never written: a counter sample that cannot be stored is dropped.
+        if let counters, counters.readings.allSatisfy({ $0.value <= ServerCounterValue.max }) {
+            self.counters = counters
+        } else {
+            self.counters = nil
+        }
     }
 
     public init(_ usage: AccountUsage) {
@@ -37,7 +46,9 @@ public struct HistorySample: Equatable, Sendable {
             guard amount.isFinite else { continue }
             balances[balance.currency] = amount
         }
-        self.init(t: usage.fetchedAt, windows: windows, balances: balances)
+        // Only a successful server reading carries counters: an offline or stale snapshot records nothing.
+        self.init(t: usage.fetchedAt, windows: windows, balances: balances,
+                  counters: usage.server?.counters)
     }
 
     // JSONSerialization also bridges booleans to NSNumber. Keep genuine numeric 0 and 1.
@@ -70,7 +81,60 @@ public struct HistorySample: Equatable, Sendable {
                 balances[key] = Self.jsonNumber(value)
             }
         }
-        self.init(t: Date(timeIntervalSince1970: rawT), windows: windows, balances: balances)
+        // An invalid counters section is dropped, never read as zero: a zero would invent a drop.
+        let counters = (object["s"] as? [String: Any]).flatMap(Self.decodeCounters)
+        self.init(t: Date(timeIntervalSince1970: rawT), windows: windows, balances: balances, counters: counters)
+    }
+
+    /// Decodes the versioned `s` section. Returns nil for any invalid shape: a section that cannot
+    /// be read exactly as written must never become a point of data.
+    private static func decodeCounters(_ raw: [String: Any]) -> ServerCounters? {
+        guard ServerJSONParser.integerValue(raw["v"]) == 1 else { return nil }
+        guard let scopeRaw = raw["scope"] as? String, let scope = ServerScope(rawValue: scopeRaw) else { return nil }
+        let generation = raw["generation"] as? String
+        if let generation {
+            guard let marker = Double(generation), marker.isFinite, marker > 0 else { return nil }
+        } else if raw["generation"] != nil, !(raw["generation"] is NSNull) { return nil }
+        guard let rawNames = raw["names"] as? [Any], rawNames.count <= 128 else { return nil }
+        var names: [String] = []
+        for entry in rawNames {
+            guard let name = entry as? String, ServerModelNames.valid(name) == name else { return nil }
+            names.append(name)
+        }
+        guard let rawSeries = raw["series"] as? [Any], (1...256).contains(rawSeries.count) else { return nil }
+        var readings: [ServerCounterReading] = []
+        var identities = Set<String>()
+        for entry in rawSeries {
+            guard let array = entry as? [Any], array.count == 4 else { return nil }
+            let model: String?
+            if array[0] is NSNull {
+                model = nil
+            } else if let index = ServerJSONParser.integerValue(array[0]), names.indices.contains(index) {
+                model = names[index]
+            } else {
+                return nil
+            }
+            guard let directionRaw = array[1] as? String, let direction = TokenDirection(rawValue: directionRaw) else { return nil }
+            let fingerprint: String?
+            if array[2] is NSNull {
+                fingerprint = nil
+            } else if let value = array[2] as? String, Data(base64Encoded: value)?.count == 16 {
+                fingerprint = value
+            } else {
+                return nil
+            }
+            guard let number = jsonNumber(array[3]), number >= 0, number <= Double(ServerCounterValue.max),
+                  number.rounded() == number, let value = Self.uint(number) else { return nil }
+            let reading = ServerCounterReading(model: model, direction: direction, fingerprint: fingerprint, value: value)
+            guard identities.insert(reading.identity).inserted else { return nil }
+            readings.append(reading)
+        }
+        return ServerCounters(scope: scope, generation: generation, readings: readings)
+    }
+
+    private static func uint(_ value: Double) -> UInt64? {
+        guard value >= 0, value <= Double(UInt64.max) else { return nil }
+        return UInt64(value)
     }
 
     /// Compact JSON with only the keys `t`, `w` and `b`, without the trailing newline.
@@ -90,7 +154,34 @@ public struct HistorySample: Equatable, Sendable {
             }
             parts.append("\"b\":{\(entries.joined(separator: ","))}")
         }
+        if let counters, let section = Self.countersSection(counters) {
+            parts.append(section)
+        }
         return "{" + parts.joined(separator: ",") + "}"
+    }
+
+    /// The versioned `s` section: scope, optional generation, a model-name table sorted by UTF-8
+    /// bytes, and one compact entry per series `[index or null, direction, fingerprint or null, value]`,
+    /// the series sorted by identity so two readings of the same server always compare in order.
+    private static func countersSection(_ counters: ServerCounters) -> String? {
+        let sorted = ServerCounterReading.sorted(counters.readings)
+        var table: [String] = []
+        var lookup: [String: Int] = [:]
+        for reading in sorted {
+            guard let model = reading.model, lookup[model] == nil else { continue }
+            lookup[model] = table.count
+            table.append(model)
+        }
+        table.sort { Array($0.utf8).lexicographicallyPrecedes(Array($1.utf8)) }
+        for (index, name) in table.enumerated() { lookup[name] = index }
+        let entries = sorted.map { reading -> String in
+            let model = reading.model.flatMap { lookup[$0].map(String.init) } ?? "null"
+            let fingerprint = reading.fingerprint.map { Self.jsonString($0) } ?? "null"
+            return "[\(model),\"\(reading.direction.rawValue)\",\(fingerprint),\(reading.value)]"
+        }
+        let generation = counters.generation.map { Self.jsonString($0) } ?? "null"
+        let names = table.map(Self.jsonString).joined(separator: ",")
+        return "\"s\":{\"v\":1,\"scope\":\"\(counters.scope.rawValue)\",\"generation\":\(generation),\"names\":[\(names)],\"series\":[\(entries.joined(separator: ","))]}"
     }
 
     /// `nil` when the date cannot be written as whole seconds (the integer conversion would trap).
@@ -125,18 +216,26 @@ public final class HistoryStore: @unchecked Sendable {
 
     /// The tail read at first use only needs to contain the last sample: this holds many refreshes.
     private static let tailByteCount = 64 * 1024
+    /// A written line stays below the tail window so the last sample is always readable.
+    private static let maxLineBytes = 64 * 1024
+    /// Per-server-account file cap: the most recent whole lines are kept, never a partial line.
+    public static let maxServerFileBytes = 128 * 1024 * 1024
     private static let stagedExtension = "staged"
 
     private let paths: AppPaths
     private let retention: TimeInterval
     private let heartbeat: TimeInterval
+    /// The server file size cap; tests reduce it to exercise the cap without writing 128 MiB.
+    private let serverFileCap: Int
     private let lock = NSLock()
     private var states: [UUID: AccountState] = [:]
 
-    public init(paths: AppPaths, retention: TimeInterval = 730 * 86400, heartbeat: TimeInterval = 900) {
+    public init(paths: AppPaths, retention: TimeInterval = 730 * 86400, heartbeat: TimeInterval = 900,
+                serverFileCap: Int = HistoryStore.maxServerFileBytes) {
         self.paths = paths
         self.retention = retention
         self.heartbeat = heartbeat
+        self.serverFileCap = max(1, serverFileCap)
     }
 
     @discardableResult public func record(_ usage: AccountUsage, now: Date = Date()) -> Bool {
@@ -151,10 +250,16 @@ public final class HistoryStore: @unchecked Sendable {
             try loadIfNeeded(id)
 
             let sample = HistorySample(usage)
-            guard !sample.windows.isEmpty || !sample.balances.isEmpty else { return changed }
+            guard !sample.windows.isEmpty || !sample.balances.isEmpty || sample.counters != nil else { return changed }
             if let last = states[id]?.last, sample.t <= last.t { return changed }
             if let last = states[id]?.last, sample.windows == last.windows, sample.balances == last.balances,
+               sample.counters == last.counters,
                sample.t.timeIntervalSince(last.t) < heartbeat {
+                return changed
+            }
+            // A line must stay inside the tail read at first use: an oversized sample is never written.
+            guard sample.counters == nil || sample.line.utf8.count < Self.maxLineBytes else {
+                Log.history("history sample too large")
                 return changed
             }
             try append(sample, to: id)
@@ -259,6 +364,35 @@ public final class HistoryStore: @unchecked Sendable {
         return result.sorted { $0.t < $1.t }
     }
 
+    /// Stream one baseline and the requested interval from the same file snapshot.
+    public func visitServerSamples(for account: UUID, since start: Date, until end: Date,
+                                   _ visit: (HistorySample) -> Void) {
+        lock.lock()
+        let read = try? Data(contentsOf: sampleURL(account), options: .mappedIfSafe)
+        lock.unlock()
+        guard let data = read, !data.isEmpty else { return }
+        let begin = Self.offset(ofFirstSampleSince: start, in: data)
+        var cursor = begin
+        while cursor > 0, !Task.isCancelled {
+            let stop = cursor
+            cursor -= 1
+            while cursor > 0, data[cursor - 1] != 10 { cursor -= 1 }
+            if let sample = HistorySample(line: String(decoding: data[cursor..<stop], as: UTF8.self)),
+               sample.counters != nil, sample.t < start {
+                visit(sample)
+                break
+            }
+        }
+        cursor = begin
+        while cursor < data.endIndex, !Task.isCancelled {
+            let stop = Self.lineEnd(at: cursor, in: data)
+            let sample = autoreleasepool { HistorySample(line: String(decoding: data[cursor..<stop], as: UTF8.self)) }
+            if let sample, sample.t > end { break }
+            if let sample, sample.counters != nil, sample.t >= start { visit(sample) }
+            cursor = stop + 1
+        }
+    }
+
     public func remove(_ account: UUID) throws {
         lock.lock(); defer { lock.unlock() }
         try removeFiles(account)
@@ -277,7 +411,9 @@ public final class HistoryStore: @unchecked Sendable {
         }
     }
 
-    public func maintain(keeping accounts: Set<UUID>, now: Date = Date()) {
+    /// `serverKeeping` lists the server accounts whose files get the size cap; other providers
+    /// are never capped here.
+    public func maintain(keeping accounts: Set<UUID>, serverKeeping: Set<UUID> = [], now: Date = Date()) {
         let fileManager = FileManager.default
         let urls: [URL]
         lock.lock()
@@ -333,11 +469,11 @@ public final class HistoryStore: @unchecked Sendable {
                 }
                 guard suffix == ".jsonl", fileManager.fileExists(atPath: url.path) else { continue }
                 let data = try Data(contentsOf: url, options: .mappedIfSafe)
-                let offset = Self.offset(ofFirstSampleSince: cutoff, in: data)
-                if offset > 0 {
-                    // Drop the expired prefix atomically; every remaining byte is kept as is.
-                    try writeAtomically(Data(data[offset...]), to: url)
+                var offset = Self.offset(ofFirstSampleSince: cutoff, in: data)
+                if serverKeeping.contains(id), data.count - offset > serverFileCap {
+                    offset = max(offset, Self.lineStart(atOrAfter: data.count - serverFileCap, in: data))
                 }
+                if offset > 0 { try writeAtomically(Data(data[offset...]), to: url) }
                 // The last sample is unchanged by dropping a prefix, unless nothing is left.
                 if offset >= data.count { states[id] = nil }
             } catch {

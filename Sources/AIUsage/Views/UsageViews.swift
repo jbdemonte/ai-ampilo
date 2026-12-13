@@ -45,6 +45,16 @@ struct MenuBarLabel: View {
             if accountIndex > 0 { result = result + Text("  |  ").foregroundColor(.secondary) }
             result = result + Text(Image(systemName: account.provider.symbol)) + Text(" ")
             let usage = store.states[account.id]?.usage
+            if account.provider.isServer {
+                // No fictitious percentage for a server: the symbol, plus a stale or error marker.
+                if let snapshot = usage?.server {
+                    if store.states[account.id]?.isOK != true || !snapshot.hasSuccess { result = result + Text(" !").foregroundColor(.red) }
+                    else if snapshot.sources.contains(where: { $0.state == .stale || $0.state == .error }) { result = result + Text(" …").foregroundColor(.orange) }
+                } else {
+                    result = result + Text("—").foregroundColor(.secondary)
+                }
+                continue
+            }
             if let balances = usage?.balances {
                 if let first = balances.first {
                     result = result + Text(formatBalance(first))
@@ -69,6 +79,7 @@ struct MenuBarLabel: View {
         let accounts = store.enabledAccounts
         guard !accounts.isEmpty else { return L("Quota restant") }
         if accounts.allSatisfy({ $0.provider.usesAPIKey }) { return L("Solde") }
+        if accounts.contains(where: { $0.provider.isServer }) { return L("Comptes") }
         return accounts.contains(where: { $0.provider.usesAPIKey }) ? L("Comptes") : L("Quota restant")
     }
     private var accessibilitySummary: String {
@@ -76,6 +87,9 @@ struct MenuBarLabel: View {
             let usage = store.states[account.id]?.usage
             if account.provider.usesAPIKey {
                 return account.displayName + ": " + balanceSummary(usage)
+            }
+            if account.provider.isServer {
+                return account.displayName + ": " + serverSpokenSummary(usage, stale: store.states[account.id]?.isOK != true)
             }
             let values = usage?.menuBarValues(provider: account.provider, claudeWindows: store.settings.claudeMenuBarWindowsShown, at: store.now) ?? []
             return account.displayName + ": " + (values.isEmpty ? "—" : values.map(spokenMenuBarValue).joined(separator: ", "))
@@ -125,7 +139,9 @@ struct AccountSection: View {
             if let email = state?.usage?.identity?.email { Text(email).font(.caption2).foregroundStyle(.secondary).textSelection(.enabled) }
             if let date = store.identityChanged[account.id], store.now.timeIntervalSince(date) < 86400 { Text(L("Identité changée")).font(.caption2).foregroundStyle(.orange) }
             if let usage = state?.usage {
-                if let balances = usage.balances {
+                if account.provider.isServer {
+                    ServerPanel(store: store, account: account, usage: usage, opacity: state?.isOK == true ? 1 : 0.6)
+                } else if let balances = usage.balances {
                     ForEach(Array(balances.enumerated()), id: \.offset) { _, balance in
                         HStack(spacing: 4) {
                             Text(L("Solde")).font(.caption)
@@ -158,10 +174,12 @@ struct AccountSection: View {
             if store.connecting.contains(account.id) { Text(L("Terminez la connexion dans le Terminal, puis cliquez sur Vérifier.")).font(.caption).foregroundStyle(.secondary) }
             if showsActions, let state, state.offersReconnect || store.connecting.contains(account.id) {
                 HStack {
-                    if account.provider.usesAPIKey {
+                    if !account.provider.requiresBinary {
                         Button(L("Vérifier")) { Task { await store.refresh(.account, only: account.id) } }
-                    } else if case .cliMissing(let provider) = state {
-                        Link(L("Installer…"), destination: provider.installURL)
+                    } else if case .cliMissing(let provider) = state, let installURL = provider.installURL {
+                        Link(L("Installer…"), destination: installURL)
+                    } else if case .cliMissing = state {
+                        // No known installation page for this provider: nothing to offer.
                     } else {
                         Button(L("Reconnecter…")) { Task { await store.login(account) } }
                         Button(L("Vérifier")) { Task { await store.refresh(.account, only: account.id) } }
@@ -176,6 +194,121 @@ struct AccountSection: View {
         return identity?.plan == "apiKey" ? "API" : identity?.plan?.capitalized ?? ""
     }
 }
+/// Start of the local civil day containing `date`. The current calendar and time zone handle
+/// DST transitions, so a day that is 23 or 25 hours long still resolves to its own start.
+func localDayStart(_ date: Date, calendar: Calendar = .current) -> Date { calendar.startOfDay(for: date) }
+
+/// Tokens observed since a reference time, grouped by model. `model == nil` is the global
+/// "Serveur entier" series: it is never combined with model rows, and no row is ever invented.
+func serverSpokenSummary(_ usage: AccountUsage?, stale: Bool) -> String {
+    guard let snapshot = usage?.server else { return "—" }
+    let count = snapshot.models.count
+    let models = L("Modèles") + " " + String(count)
+    let time = snapshot.updatedAt.formatted(.dateTime.hour().minute().locale(appLocale()))
+    var marker = ""
+    if stale { marker = " — " + L("Obsolète") }
+    else if !snapshot.hasSuccess { marker = " — " + L("Indisponible") }
+    else if snapshot.sources.contains(where: { $0.state == .stale || $0.state == .error }) { marker = " — " + L("Obsolète") }
+    return models + " — " + time + marker
+}
+
+/// The server panel: source states, models, and tokens observed since local midnight,
+/// grouped by model with input and output separated. Recomputed at midnight and at wake
+/// (through `historyRevision`), never on the `store.now` tick alone.
+struct ServerPanel: View {
+    var store: UsageStore
+    let account: Account
+    let usage: AccountUsage
+    var opacity = 1.0
+    @State private var summary = TokenDerived()
+    @State private var loaded = false
+
+    private struct PanelKey: Hashable { var day: Int; var revision: Int }
+
+    var body: some View {
+        let dayStart = localDayStart(store.now)
+        VStack(alignment: .leading, spacing: 6) {
+            if let snapshot = usage.server {
+                ForEach(Array(snapshot.sources.enumerated()), id: \.offset) { _, source in
+                    HStack(spacing: 4) {
+                        Text(serverSourceLabel(source.kind)).font(.caption)
+                        Spacer(minLength: 2)
+                        sourceStateText(source).font(.caption)
+                    }
+                }
+                if !snapshot.models.isEmpty {
+                    let extra = snapshot.sources.map(\.extraModels).max() ?? 0
+                    Text(snapshot.models.prefix(12).joined(separator: ", ") + (extra + snapshot.models.count > 12 ? " +\(extra + snapshot.models.count - 12)" : ""))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                        .accessibilityLabel(L("Modèles") + " — " + snapshot.models.joined(separator: ", "))
+                }
+            }
+            Text(L("Tokens") + " · " + L("Depuis minuit")).font(.caption2.weight(.medium)).foregroundStyle(.secondary).padding(.top, 2)
+            if !loaded {
+                Text(L("Chargement…"))
+            } else if !summary.waitingAccounts.isEmpty {
+                Text(L("En attente d’un deuxième relevé"))
+            } else if summary.series.isEmpty {
+                Text(summary.rupture ? L("Réinitialisation") : L("Indisponible"))
+            } else {
+                let notes = Set(summary.totals.values.flatMap(\.flagNotes)).sorted().joined(separator: " · ")
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach([ServerScope.server, .personal], id: \.self) { scope in
+                            let items = summary.series.filter { $0.scope == scope }
+                            if !items.isEmpty {
+                                Text(scope == .personal ? L("Perso") : L("Portée du serveur"))
+                                    .font(.caption2).foregroundStyle(.secondary)
+                                ForEach(items, id: \.self) { series in
+                                    if let total = summary.totals[series] {
+                                        HStack {
+                                            Text(series.model ?? L("Serveur entier")).lineLimit(1)
+                                            Spacer(minLength: 4)
+                                            Text(series.direction == .input ? L("entrée") : L("sortie"))
+                                            Text(total.tokens.formatted()).monospacedDigit()
+                                        }
+                                        .accessibilityElement(children: .combine)
+                                        .help(total.flagNotes.joined(separator: " · "))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }.frame(height: min(165, CGFloat(summary.series.count) * 20 + 28))
+                if !notes.isEmpty { Text(notes).font(.caption2).foregroundStyle(.orange).help(notes) }
+            }
+        }
+        .font(.caption)
+        .opacity(opacity)
+        .task(id: PanelKey(day: Int(dayStart.timeIntervalSince1970), revision: store.historyRevision)) {
+            let result = await store.tokens(accounts: [account.id], start: dayStart, end: store.now, width: 90000)
+            guard !Task.isCancelled else { return }
+            summary = result
+            loaded = true
+        }
+    }
+
+    private func sourceStateText(_ source: ServerSourceSnapshot) -> Text {
+        switch source.state {
+        case .success:
+            let date = source.date.map { " · " + $0.formatted(date: .omitted, time: .shortened) } ?? ""
+            if opacity < 1 { return Text(L("Obsolète") + date).foregroundStyle(.orange) }
+            if source.kind == .metrics && source.counters == nil { return Text(L("Indisponible") + date).foregroundStyle(.secondary) }
+            return Text(L("Connecté") + date).foregroundStyle(.green)
+        case .notExposed:
+            return Text(L("Indisponible")).foregroundStyle(.secondary)
+        case .stale:
+            if let date = source.date {
+                return Text(L("Obsolète") + " — " + date.formatted(.dateTime.day().month().hour().minute().locale(appLocale()))).foregroundStyle(.orange)
+            }
+            return Text(L("Obsolète")).foregroundStyle(.orange)
+        case .error:
+            return Text(source.errorMessage ?? L("Indisponible")).foregroundStyle(.red)
+        }
+    }
+}
+
 func resetLabel(_ date: Date, now: Date) -> String {
     let seconds = date.timeIntervalSince(now)
     if seconds <= 0 { return L("Réinitialisation à confirmer") }
@@ -190,7 +323,7 @@ struct PopoverView: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
-                if accounts.contains(where: { !$0.provider.usesAPIKey }) {
+                if accounts.contains(where: { $0.provider.requiresBinary }) {
                     Text(L("Quota restant")).font(.caption).foregroundStyle(.secondary)
                 }
                 if store.enabledAccounts.isEmpty {
@@ -203,7 +336,7 @@ struct PopoverView: View {
                     AccountSection(store: store, account: account)
                     if account.id != accounts.last?.id { Divider() }
                 }
-                if !store.online { Label(L("Hors ligne — dernières valeurs connues"), systemImage: "wifi.slash").font(.caption).foregroundStyle(.secondary) }
+                if !store.online, accounts.contains(where: { $0.server?.isLoopbackBase != true }) { Label(L("Hors ligne — dernières valeurs connues"), systemImage: "wifi.slash").font(.caption).foregroundStyle(.secondary) }
                 if let error = store.storageError { Text(error).font(.caption).foregroundStyle(.red) }
             }.padding(16)
             Divider()

@@ -5,6 +5,12 @@ import Network
 import UserNotifications
 import AIUsageCore
 
+/// Why a connection test could not run at all. The editor maps each case to a localized message.
+enum ServerTestFailure: Error {
+    case invalid
+    case throttled(TimeInterval)
+}
+
 @MainActor @Observable final class UsageStore {
     var accounts: [Account] = []
     var states: [UUID: AccountState] = [:]
@@ -31,7 +37,12 @@ import AIUsageCore
     @ObservationIgnored private var demoHistoryCleared = false
     @ObservationIgnored private let engine: UsageEngine
     @ObservationIgnored private let apiKeys: any APIKeyStoring
+    @ObservationIgnored private let serverKeys: any APIKeyStoring
+    @ObservationIgnored private let serverProvider: ServerProvider
     @ObservationIgnored private let apiAccountCoordinator: APIKeyAccountCoordinator
+    @ObservationIgnored private var serverTestTasks: [UUID: Task<ServerTestResult, Error>] = [:]
+    /// Overridden in the demo so no test ever reaches the network.
+    @ObservationIgnored private var serverConnectionTester: ((ServerConfig, String?) async throws -> ServerTestResult)?
     @ObservationIgnored private let scheduler = RefreshScheduler()
     @ObservationIgnored private var knownIdentities: [UUID: ProviderIdentity] = [:] // hashes only
     @ObservationIgnored private var memory = NotificationMemory()
@@ -45,11 +56,15 @@ import AIUsageCore
     @ObservationIgnored private var statuslineSource: DispatchSourceFileSystemObject?
     @ObservationIgnored private var statuslineDates: [UUID: Date] = [:]
 
-    init(paths: AppPaths = .init(), apiKeys: any APIKeyStoring = KeychainAPIKeyStore(), http: any HTTPClient = URLSessionHTTPClient()) {
+    init(paths: AppPaths = .init(), apiKeys: any APIKeyStoring = KeychainAPIKeyStore(), http: any HTTPClient = URLSessionHTTPClient(),
+         serverKeys: any APIKeyStoring = ServerKeychainStore(), server: ServerProvider? = nil) {
         self.paths = paths
         self.apiKeys = apiKeys
+        let server = server ?? ServerProvider(keys: serverKeys)
+        self.serverKeys = serverKeys
+        self.serverProvider = server
         self.history = HistoryStore(paths: paths)
-        self.engine = UsageEngine(deepseek: DeepSeekProvider(keys: apiKeys, http: http))
+        self.engine = UsageEngine(deepseek: DeepSeekProvider(keys: apiKeys, http: http), server: server)
         self.apiAccountCoordinator = APIKeyAccountCoordinator(keys: apiKeys)
         // The language comes first and on its own: an unreadable accounts or cache file
         // must not discard the saved choice, and every text below is already translated.
@@ -58,11 +73,20 @@ import AIUsageCore
         applyLanguage()
         do {
             accounts = try paths.read([Account].self, from: "accounts.json") ?? []
-            for account in accounts { try paths.validate(account, among: accounts) }
+            for account in accounts {
+                do {
+                    try paths.validate(account, among: accounts)
+                    if account.provider.isServer, account.server?.bearer == true {
+                        _ = try ServerKeychainStore().target(for: account)
+                    }
+                } catch where account.provider.isServer {
+                    states[account.id] = .error(L("Configuration invalide"), nil)
+                }
+            }
             let cache = try paths.read(CacheDocument.self, from: "cache.json") ?? .init()
             memory = cache.notifications
-            for item in cache.accounts where accounts.contains(where: { $0.id == item.accountId }) {
-                states[item.accountId] = .stale(item.restored, reason: L("Identité non vérifiée"))
+            for item in cache.accounts where states[item.accountId] == nil && accounts.contains(where: { $0.id == item.accountId }) {
+                states[item.accountId] = .stale(item.restored, reason: item.server == nil ? L("Identité non vérifiée") : L("Obsolète"))
                 knownIdentities[item.accountId] = item.hashedIdentity
             }
         } catch { failed = true }
@@ -82,8 +106,10 @@ import AIUsageCore
         }
         lastHistoryMaintenance = Date()
         let history = history, ids = Set(accounts.map(\.id)).union(persisted.map(\.id))
+        // Only the server files are size-capped; every other provider keeps its full retention.
+        let serverIds = Set(persisted.filter { $0.provider == .server }.map(\.id))
         // Two years of samples take a moment to parse: not on the main thread.
-        Task.detached(priority: .utility) { history.maintain(keeping: ids) }
+        Task.detached(priority: .utility) { history.maintain(keeping: ids, serverKeeping: serverIds) }
     }
     var enabledAccounts: [Account] { accounts.filter(\.enabled) }
     var isRefreshing: Bool { !active.isEmpty }
@@ -127,7 +153,7 @@ import AIUsageCore
         await refresh(.scheduled)
     }
     func detectBinaries() async {
-        for provider in Provider.allCases where !provider.usesAPIKey {
+        for provider in Provider.allCases where provider.requiresBinary {
             let path = await BinaryLocator().locate(provider, override: settings.binaryOverride(provider))
             binaryPaths[provider] = path
             if let path, let result = try? await ProcessRunner().run(path, arguments: ["--version"], timeout: 5) {
@@ -159,8 +185,14 @@ import AIUsageCore
         await scheduler.start(interval: settings.interval) { [weak self] in await self?.refresh(.scheduled) }
     }
     func refresh(_ reason: RefreshReason, only id: UUID? = nil) async {
-        guard !stopping, online || reason == .manual || reason == .account else { return }
-        let targets = enabledAccounts.filter { id == nil || $0.id == id }
+        guard !stopping, !isDemo else { return }
+        var targets = enabledAccounts.filter { id == nil || $0.id == id }
+        if !online, reason != .manual, reason != .account {
+            // A loopback server is readable without a satisfied path; scheduled and wake refreshes
+            // simply skip everything else instead of marking remote accounts stale.
+            targets = targets.filter { $0.provider.isServer && ($0.server?.isLoopbackBase ?? false) }
+            guard !targets.isEmpty else { return }
+        }
         await withTaskGroup(of: Void.self) { group in
             for account in targets { group.addTask { await self.refreshOne(account, reason: reason) } }
         }
@@ -186,7 +218,17 @@ import AIUsageCore
         switch result {
         case .skipped: return
         case .missing: states[account.id] = .cliMissing(account.provider)
-        case .success(let usage):
+        case .success(var usage):
+            if let snapshot = usage.server {
+                let previous = states[account.id]?.usage
+                usage.server = snapshot.retaining(previous?.server)
+                if !snapshot.hasSuccess {
+                    usage.fetchedAt = previous?.fetchedAt ?? usage.fetchedAt
+                    states[account.id] = .stale(usage, reason: snapshot.sources.first?.errorMessage ?? L("Indisponible"))
+                    saveCache()
+                    return
+                }
+            }
             applyIdentity(usage.providerIdentity, for: account.id)
             states[account.id] = .ok(usage); connecting.remove(account.id)
             if !isDemo, history.record(usage) { historyRevision += 1 }
@@ -194,6 +236,12 @@ import AIUsageCore
         case .failure(let error):
             if let identity = error.identity { applyIdentity(identity, for: account.id) }
             let last = states[account.id]?.usage
+            if account.provider.isServer {
+                let reason = error.kind.serverMessage
+                states[account.id] = last.map { .stale($0, reason: reason) } ?? .error(reason, nil)
+                saveCache()
+                return
+            }
             switch error.kind {
             case .needsLogin:
                 states[account.id] = .needsLogin; knownIdentities[account.id] = nil; memory.purge(account.id)
@@ -325,6 +373,74 @@ import AIUsageCore
         deferred[id] = nil
         manualDeferred[id] = nil
     }
+    func saveServerAccount(_ account: Account, apiKey: String?) async throws {
+        let id = account.id
+        guard !isDemo, account.provider == .server, let config = account.server,
+              editingAPIKeys.insert(id).inserted else { throw ErrorKind.invalidConfig }
+        defer { editingAPIKeys.remove(id) }
+        if let index = accounts.firstIndex(where: { $0.id == id }) {
+            guard accounts[index].server == config, apiKey == nil else { throw ErrorKind.invalidConfig }
+            var latest = accounts
+            latest[index].label = account.label
+            latest[index].enabled = account.enabled
+            try paths.write(latest, to: "accounts.json")
+            accounts = latest
+            return
+        }
+        try paths.validate(account, among: accounts)
+        _ = try config.effectiveURLs()
+        if config.usesMetrics { _ = try MetricsSelection.forConfig(config) }
+        var updated = account
+        updated.apiKeychainAccount = nil
+        updated.apiKeychainService = nil
+        if config.bearer {
+            guard let apiKey, !apiKey.isEmpty else { throw ErrorKind.keyMissing }
+            guard APIKeyFormat.isValid(apiKey) else { throw ErrorKind.keyInvalid }
+            updated.apiKeychainService = ServerKeychainStore.service
+            updated.apiKeychainAccount = try ServerConfig.keychainAccount(uuid: id, config: config)
+        }
+        do {
+            if config.bearer, let apiKey { try await serverKeys.save(apiKey, for: updated) }
+            let latest = accounts + [updated]
+            try paths.write(latest, to: "accounts.json")
+            accounts = latest
+        } catch {
+            if config.bearer {
+                do { try await serverKeys.delete(for: updated) }
+                catch { storageError = L("Impossible de supprimer la clé du trousseau") }
+            }
+            throw error
+        }
+    }
+
+    func testServerConnection(id: UUID, config: ServerConfig, apiKey: String?) async throws -> ServerTestResult {
+        if let tester = serverConnectionTester { return try await tester(config, apiKey) }
+        guard !isDemo, !stopping else { throw ServerTestFailure.invalid }
+        guard let origin = config.origin else { throw ServerTestFailure.invalid }
+        guard await ServerTestThrottle.shared.register(origin) else {
+            let remaining = await ServerTestThrottle.shared.remaining(for: origin)
+            throw ServerTestFailure.throttled(remaining)
+        }
+        try Task.checkCancellation()
+        let task = Task<ServerTestResult, Error> {
+            var key = apiKey
+            if config.bearer, let saved = self.accounts.first(where: { $0.id == id }) {
+                guard saved.server == config else { throw ErrorKind.invalidConfig }
+                key = try await self.serverKeys.read(account: saved)
+            }
+            return try await self.serverProvider.test(config: config, key: key)
+        }
+        serverTestTasks[id]?.cancel()
+        serverTestTasks[id] = task
+        defer { if serverTestTasks[id] == task { serverTestTasks[id] = nil } }
+        let result = try await task.value
+        guard !Task.isCancelled, serverTestTasks[id] == task else { throw CancellationError() }
+        return result
+    }
+    func cancelServerTest(_ id: UUID) {
+        serverTestTasks[id]?.cancel()
+        serverTestTasks[id] = nil
+    }
     func hasStoredAPIKey(_ account: Account) async -> Bool {
         guard account.apiKeySource == .stored else { return false }
         return (try? await apiKeys.read(account: account)) != nil
@@ -350,6 +466,24 @@ import AIUsageCore
             defer { removingStoredKeys.remove(id) }
             do { try writeCache() } catch { storageError = ErrorKind.storage.message; return }
             do { try await apiKeys.delete(for: account) } catch {
+                removingStoredKeys.remove(id)
+                saveCache()
+                storageError = L("Impossible de supprimer la clé du trousseau")
+                return
+            }
+        }
+        if let account = accounts.first(where: { $0.id == id }), account.provider.isServer {
+            // Protected deletion: cancel any in-flight read first so nothing re-reads or rewrites
+            // the key while it is removed, then delete only this account's item — the reference
+            // stored on the account names it. A failure aborts the removal entirely.
+            active.removeValue(forKey: id)?.cancel()
+            cancelServerTest(id)
+            removingStoredKeys.insert(id)
+            defer { removingStoredKeys.remove(id) }
+            do { try writeCache(excluding: id) } catch { storageError = ErrorKind.storage.message; return }
+            do {
+                if !isDemo, account.apiKeychainAccount != nil { try await serverKeys.delete(for: account) }
+            } catch {
                 removingStoredKeys.remove(id)
                 saveCache()
                 storageError = L("Impossible de supprimer la clé du trousseau")
@@ -395,6 +529,27 @@ import AIUsageCore
             history.samples(for: account, since: since)
         }.value
     }
+    func tokens(accounts ids: [UUID], start: Date, end: Date, width: TimeInterval,
+                preset: HistoryPreset? = nil) async -> TokenDerived {
+        let history = self.history
+        let demo = preset?.samples ?? (isDemo ? Dictionary(uniqueKeysWithValues: ids.map { ($0, demoHistory($0)) }) : nil)
+        let refs = preset?.baselines
+        let task = Task.detached(priority: .userInitiated) {
+            var result = TokenDerived()
+            for id in ids where !Task.isCancelled {
+                result.collect(account: id, start: start, end: end, width: width) { visit in
+                    if let demo {
+                        if let ref = refs?[id] { visit(ref) }
+                        for sample in demo[id] ?? [] { visit(sample) }
+                    } else {
+                        history.visitServerSamples(for: id, since: start, until: end, visit)
+                    }
+                }
+            }
+            return result
+        }
+        return await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    }
     func clearHistory() {
         if isDemo {
             demoHistoryCleared = true
@@ -407,9 +562,11 @@ import AIUsageCore
     private func demoHistory(_ account: UUID) -> [HistorySample] {
         guard !demoHistoryCleared, let usage = states[account]?.usage else { return [] }
         let end = demoCreatedAt
+        let start = end.addingTimeInterval(-30 * 86400)
         let step: TimeInterval = 300
+        let demoCounters = usage.server?.counters
         var samples: [HistorySample] = []
-        var t = end.addingTimeInterval(-30 * 86400)
+        var t = start
         while t <= end {
             var windows: [String: HistorySample.Window] = [:]
             for window in usage.windows {
@@ -427,13 +584,24 @@ import AIUsageCore
                 windows[window.id] = .init(percent: percent,
                                            resetsAt: Date(timeIntervalSince1970: cycleStart + (cycle + 1) * duration))
             }
-            samples.append(HistorySample(t: t, windows: windows))
+            // The demo counters ramp linearly from zero to the panel values, so the token view
+            // has a coherent curve without any network.
+            var counters: ServerCounters?
+            if let demoCounters {
+                let progress = max(0, min(1, t.timeIntervalSince(start) / end.timeIntervalSince(start)))
+                counters = ServerCounters(scope: demoCounters.scope, generation: demoCounters.generation,
+                                          readings: demoCounters.readings.map { reading in
+                    ServerCounterReading(model: reading.model, direction: reading.direction, fingerprint: reading.fingerprint,
+                                         value: UInt64(Double(reading.value) * progress))
+                })
+            }
+            samples.append(HistorySample(t: t, windows: windows, counters: counters))
             t = t.addingTimeInterval(step)
         }
         return samples
     }
     func login(_ account: Account) async {
-        guard !account.provider.usesAPIKey else { return }
+        guard account.provider.requiresBinary else { return }
         guard let binary = await BinaryLocator().locate(account.provider, override: settings.binaryOverride(account.provider)) else { states[account.id] = .cliMissing(account.provider); return }
         do {
             if account.configDirMode != .cliDefault { try FileManager.default.createDirectory(at: account.resolvedConfigDir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700]) }
@@ -480,6 +648,7 @@ import AIUsageCore
     func stop() async {
         stopping = true; clockTask?.cancel(); wakeTask?.cancel(); monitor?.cancel(); statuslineSource?.cancel()
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        for task in serverTestTasks.values { task.cancel() }
         let reads = Array(active.values), jobs = Array(renewals.values)
         for task in reads { task.cancel() }
         for task in jobs { task.cancel() }
@@ -490,7 +659,9 @@ import AIUsageCore
         await ProcessCleanup.wait()
     }
     private func loadDemo() {
-        accounts = [Account(provider: .claude, label: "Studio"), Account(provider: .codex, label: "Personal")]
+        accounts = [Account(provider: .claude, label: "Studio"), Account(provider: .codex, label: "Personal"),
+                    Account(provider: .server, label: "Demo",
+                            server: ServerConfig(baseURL: "http://127.0.0.1:8384"))]
         let created = Date()
         let reset = created.addingTimeInterval(15000)
         states[accounts[0].id] = .ok(.init(accountId: accounts[0].id, identity: .init(email: "studio@example.com", plan: "max", tier: "default_claude_max_20x"), windows: [
@@ -501,6 +672,23 @@ import AIUsageCore
             .init(id: "codex:codex:primary", label: L("Semaine"), percent: 16, resetsAt: reset, durationMinutes: 10080, isActive: true),
             .init(id: "codex:spark:primary", label: L("Session 5 h"), group: "GPT-5.3-Codex-Spark", percent: 0, resetsAt: reset, durationMinutes: 300),
             .init(id: "codex:spark:secondary", label: L("Semaine"), group: "GPT-5.3-Codex-Spark", percent: 0, resetsAt: reset, durationMinutes: 10080)], source: "demo"))
+        // The demo server account answers from fixed values: the demo never touches the network.
+        let demoCounters = ServerCounters(scope: .server, generation: "demo", readings: [
+            ServerCounterReading(model: nil, direction: .input, value: 4_812_340),
+            ServerCounterReading(model: nil, direction: .output, value: 1_204_870),
+            ServerCounterReading(model: "demo-14b", direction: .input, value: 3_010_002),
+            ServerCounterReading(model: "demo-14b", direction: .output, value: 812_301)])
+        states[accounts[2].id] = .ok(.init(accountId: accounts[2].id, windows: [], fetchedAt: created, source: "demo",
+                                           server: ServerSnapshot(sources: [
+                ServerSourceSnapshot(kind: .models, state: .success, date: created, models: ["demo-14b"]),
+                ServerSourceSnapshot(kind: .metrics, state: .success, date: created, models: ["demo-14b"],
+                                     counters: demoCounters, scope: .server)], updatedAt: created)))
+        serverConnectionTester = { _, _ in
+            ServerTestResult(snapshots: [
+                ServerSourceSnapshot(kind: .models, state: .success, date: Date(), models: ["demo-14b"]),
+                ServerSourceSnapshot(kind: .metrics, state: .success, date: Date(), models: ["demo-14b"],
+                                     counters: demoCounters, scope: .server)], fetchedAt: Date())
+        }
         demoCreatedAt = created
         now = created
         lastRefresh = created

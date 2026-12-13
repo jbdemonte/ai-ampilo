@@ -11,13 +11,16 @@ public actor UsageEngine {
     private let gemini: any UsageProvider = GeminiProvider()
     private let cursor: any UsageProvider = CursorProvider()
     private let deepseek: any UsageProvider
+    private let server: ServerProvider
+    private let serverPauses: ServerOriginPauses
     private let locator: BinaryLocator
     private let renewer: any CredentialRenewing
     private var gates: [UUID: RateGate] = [:]
     private var renewalTasks: [UUID: (id: UUID, task: Task<RenewalResult, Never>)] = [:]
     private var stopping = false
-    public init(codex: any UsageProvider = CodexProvider(), claude: ClaudeProvider = ClaudeProvider(), locator: BinaryLocator = BinaryLocator(), renewer: any CredentialRenewing = ClaudeDelegatedRefresh(), deepseek: any UsageProvider = DeepSeekProvider()) {
+    public init(codex: any UsageProvider = CodexProvider(), claude: ClaudeProvider = ClaudeProvider(), locator: BinaryLocator = BinaryLocator(), renewer: any CredentialRenewing = ClaudeDelegatedRefresh(), deepseek: any UsageProvider = DeepSeekProvider(), server: ServerProvider = ServerProvider(), serverPauses: ServerOriginPauses = .shared) {
         self.codex = codex; self.claude = claude; self.locator = locator; self.renewer = renewer; self.deepseek = deepseek
+        self.server = server; self.serverPauses = serverPauses
     }
     private func gate(_ account: Account) -> RateGate {
         if let gate = gates[account.id] { return gate }
@@ -25,6 +28,7 @@ public actor UsageEngine {
     }
     public func refresh(account: Account, settings: Settings, reason: RefreshReason) async -> FetchOutcome {
         if account.provider == .cursor && account.cursorWebUsageEnabled != true { return .failure(.init(.permissionRequired)) }
+        if account.provider == .server { return await refreshServer(account: account, settings: settings, reason: reason) }
         let gate = gate(account)
         guard await gate.begin(reason) else {
             // The account editor retries with .account; the popover's Refresh button uses .manual.
@@ -41,7 +45,7 @@ public actor UsageEngine {
         }
         do {
             let provider: any UsageProvider = switch account.provider {
-            case .claude: claude; case .codex: codex; case .gemini: gemini; case .grok: grok; case .copilot: copilot; case .cursor: cursor; case .deepseek: deepseek
+            case .claude: claude; case .codex: codex; case .gemini: gemini; case .grok: grok; case .copilot: copilot; case .cursor: cursor; case .deepseek: deepseek; case .server: server
             }
             let usage = try await withThrowingTaskGroup(of: AccountUsage.self) { group in
                 group.addTask { try await provider.fetch(account: account, binary: binary, includeExtras: settings.extraUsage, forceIdentity: reason == .account) }
@@ -51,6 +55,37 @@ public actor UsageEngine {
             }
             await gate.finish(interval: settings.interval); Log.refresh(account: account, windows: usage.windows.count)
             return .success(usage)
+        } catch {
+            let failure = error as? ProviderFailure ?? ProviderFailure(error as? ErrorKind ?? (Task.isCancelled ? .cancelled : .process))
+            await gate.finish(error: failure, interval: settings.interval); Log.refresh(account: account, error: failure.kind)
+            return .failure(failure)
+        }
+    }
+    /// Server accounts: a shared-origin 429 pause is checked before the account's own gate, so a
+    /// paused origin skips without consuming the account's rate window. The 45 s backstop stays.
+    private func refreshServer(account: Account, settings: Settings, reason: RefreshReason) async -> FetchOutcome {
+        guard account.provider == .server, let config = account.server else { return .failure(.init(.invalidConfig)) }
+        if let origin = config.origin {
+            let remaining = await serverPauses.remaining(for: origin)
+            if remaining > 0 { return .skipped(remaining) }
+        }
+        let gate = gate(account)
+        guard await gate.begin(reason) else {
+            let retryReason: RefreshReason = reason == .account ? .account : .manual
+            return .skipped(await gate.remaining(for: retryReason))
+        }
+        do {
+            let result = try await withThrowingTaskGroup(of: ServerFetchResult.self) { group in
+                group.addTask { try await self.server.fetchResult(account: account) }
+                group.addTask { try await Task.sleep(for: .seconds(ServerProvider.budget)); throw ErrorKind.timeout }
+                defer { group.cancelAll() }
+                return try await group.next()!
+            }
+            if let limitation = result.limitation {
+                await gate.applyLimitation(retryAfter: limitation.retryAfter)
+            }
+            await gate.finish(interval: settings.interval); Log.refresh(account: account, windows: result.usage.windows.count)
+            return .success(result.usage)
         } catch {
             let failure = error as? ProviderFailure ?? ProviderFailure(error as? ErrorKind ?? (Task.isCancelled ? .cancelled : .process))
             await gate.finish(error: failure, interval: settings.interval); Log.refresh(account: account, error: failure.kind)

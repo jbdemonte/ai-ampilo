@@ -42,7 +42,8 @@ public struct KeychainAPIKeyStore: APIKeyStoring {
             guard let service = account.apiKeychainService, let name = account.apiKeychainAccount,
                   !service.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                  !service.utf8.contains(0), !name.utf8.contains(0), service != widgetService else {
+                  !service.utf8.contains(0), !name.utf8.contains(0),
+                  service != widgetService, service != ServerConfig.keychainService else {
                 throw ErrorKind.keyMissing
             }
             return (service, name)

@@ -15,6 +15,31 @@ enum HistoryMode: String, CaseIterable {
     }
 }
 
+/// What the history window measures. Tokens only exists for server accounts; the other
+/// measures are untouched.
+enum HistoryMeasure: String, CaseIterable {
+    case quotas, tokens
+
+    var title: String {
+        switch self {
+        case .quotas: L("Quota") + " / " + L("Solde")
+        case .tokens: L("Tokens")
+        }
+    }
+}
+
+/// The two token presentations: per interval (default) or cumulative.
+enum TokenMode: String, CaseIterable {
+    case interval, cumulative
+
+    var title: String {
+        switch self {
+        case .interval: L("Intervalle")
+        case .cumulative: L("Cumul")
+        }
+    }
+}
+
 enum HistoryScope: Hashable {
     case account(UUID)
     case all
@@ -31,7 +56,6 @@ enum HistoryLayout: String, CaseIterable {
     }
 }
 
-/// A series is identified by its account and its key: two accounts can share a key.
 struct HistorySeries: Hashable, Sendable {
     var account: UUID
     var key: String
@@ -45,6 +69,10 @@ struct HistoryPreset {
     var now: Date
     var scope: HistoryScope? = nil
     var layout: HistoryLayout = .stacked
+    /// Token presets carry the baselines and loaded samples instead; `baselines` feeds them.
+    var measure: HistoryMeasure = .quotas
+    var baselines: [UUID: HistorySample] = [:]
+    var tokenMode: TokenMode = .interval
 }
 
 @MainActor enum HistoryWindow {
@@ -84,6 +112,7 @@ struct HistoryPreset {
 
 @MainActor struct HistoryView: View {
     private struct LoadKey: Equatable {
+        var measure: HistoryMeasure
         var scope: HistoryScope?
         var accounts: [UUID]
         var range: HistoryRange
@@ -150,6 +179,7 @@ struct HistoryPreset {
     @AppStorage("AIUsageHistoryRange") private var storedRange = HistoryRange.h24.rawValue
     @AppStorage("AIUsageHistoryMode") private var storedMode = HistoryMode.remaining.rawValue
     @AppStorage("AIUsageHistoryLayout") private var storedLayout = HistoryLayout.stacked.rawValue
+    @AppStorage("AIUsageHistoryTokenMode") private var storedTokenMode = TokenMode.interval.rawValue
 
     @State private var scope: HistoryScope?
     @State private var samplesByAccount: [UUID: [HistorySample]] = [:]
@@ -162,6 +192,12 @@ struct HistoryPreset {
     @State private var selectedDate: Date?
     @State private var busyCount = 0
     @State private var slowBusy = false
+    @State private var measureSelection: HistoryMeasure = .quotas
+    // Tokens: the last valid reading before each range start, and the frozen "now" of the load.
+    @State private var loadedNow: Date?
+    @State private var tokenDerived = TokenDerived()
+    @State private var activeTokens: Set<TokenSeries> = []
+    @State private var tokenSelectionInitialized = false
 
     init(store: UsageStore, account: UUID?, preset: HistoryPreset? = nil) {
         self.store = store
@@ -177,6 +213,13 @@ struct HistoryPreset {
         _scope = State(initialValue: initialScope)
         _samplesByAccount = State(initialValue: preset?.samples ?? [:])
         _loadedRange = State(initialValue: preset?.range)
+        // Tokens by default when the covered scope holds server accounts only.
+        let coveredIDs: [UUID]
+        if case .account(let id)? = initialScope { coveredIDs = [id] } else { coveredIDs = store.enabledAccounts.map(\.id) }
+        let serversOnly = !coveredIDs.isEmpty && coveredIDs.allSatisfy { id in
+            store.enabledAccounts.contains(where: { $0.id == id && $0.provider.isServer })
+        }
+        _measureSelection = State(initialValue: preset?.measure ?? (serversOnly ? .tokens : .quotas))
     }
 
     private var range: HistoryRange {
@@ -191,8 +234,16 @@ struct HistoryPreset {
         preset?.layout ?? HistoryLayout(rawValue: storedLayout) ?? .stacked
     }
 
+    private var measure: HistoryMeasure { preset?.measure ?? measureSelection }
+
+    private var tokenMode: TokenMode {
+        preset?.tokenMode ?? TokenMode(rawValue: storedTokenMode) ?? .interval
+    }
+
     private var effectiveNow: Date { preset?.now ?? store.now }
-    private var chartStart: Date { effectiveNow.addingTimeInterval(-range.duration) }
+    /// Tokens freeze their "now" at load time: the tick of `store.now` never recomputes them.
+    private var displayNow: Date { measure == .tokens ? (loadedNow ?? effectiveNow) : effectiveNow }
+    private var chartStart: Date { displayNow.addingTimeInterval(-range.duration) }
 
     private var isAllScope: Bool {
         guard let scope else { return false }
@@ -248,35 +299,61 @@ struct HistoryPreset {
     }
 
     private var loadKey: LoadKey {
-        LoadKey(scope: scope,
+        LoadKey(measure: measure, scope: scope,
                 accounts: store.enabledAccounts.map(\.id),
                 range: range,
                 revision: preset == nil ? store.historyRevision : 0)
     }
 
     private var computeAccounts: [UUID] {
-        if let id = selectedAccountID { return [id] }
-        if isAllScope { return store.enabledAccounts.map(\.id) }
-        return []
+        let scoped: [UUID]
+        if let id = selectedAccountID { scoped = [id] }
+        else if isAllScope { scoped = store.enabledAccounts.map(\.id) }
+        else { return [] }
+        // Tokens only measure server accounts: the selection is filtered accordingly.
+        if measure == .tokens {
+            return scoped.filter { id in store.enabledAccounts.contains { $0.id == id && $0.provider.isServer } }
+        }
+        return scoped.filter { id in store.enabledAccounts.contains { $0.id == id && !$0.provider.isServer } }
     }
 
     private var computeKey: ComputeKey {
         ComputeKey(samplesVersion: samplesVersion, accounts: computeAccounts,
-                   range: range, mode: mode, now: effectiveNow)
+                   range: range, mode: mode, now: displayNow)
+    }
+
+    private var activeTokenSeries: [TokenSeries] {
+        tokenDerived.series.filter { activeTokens.contains($0) }
+    }
+
+    private var showsMeasureControl: Bool {
+        store.enabledAccounts.contains { $0.provider.isServer }
+    }
+
+    /// Tokens are only meaningful when the covered scope holds at least one server account.
+    private var tokenScopeEmpty: Bool {
+        measure == .tokens && computeAccounts.isEmpty
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             topBar
             HStack {
-                modeControl
+                if measure == .tokens { tokenModeControl } else { modeControl }
+                if showsMeasureControl { measureControl }
                 Spacer(minLength: 0)
                 if slowBusy && busyCount > 0 { ProgressView().controlSize(.small) }
-                if showsLayoutControl { layoutControl }
+                if measure != .tokens, showsLayoutControl { layoutControl }
             }
-            if !derived.series.isEmpty { seriesChips }
-            chartArea.frame(maxWidth: .infinity, maxHeight: .infinity)
-            if !derived.series.isEmpty { summaryCards }
+            if measure == .tokens {
+                if !tokenDerived.series.isEmpty { ScrollView { tokenChips }.frame(maxHeight: 70) }
+                tokenChartArea.frame(maxWidth: .infinity, maxHeight: .infinity)
+                if !activeTokenSeries.isEmpty { tokenSummaryCards }
+            } else {
+                if !derived.series.isEmpty { seriesChips }
+                chartArea.frame(maxWidth: .infinity, maxHeight: .infinity)
+                if !derived.series.isEmpty { summaryCards }
+            }
         }
         .padding(16)
         .frame(minWidth: 620, minHeight: 440)
@@ -284,32 +361,50 @@ struct HistoryPreset {
         .task(id: computeKey) { await compute() }
         .task(id: busyCount > 0) { await trackBusy() }
         .onAppear { reconcileScope() }
-        .onChange(of: store.enabledAccounts.map(\.id)) { _, _ in reconcileScope() }
-        .onChange(of: scope) { _, _ in clearDisplayedData() }
+        .onChange(of: store.enabledAccounts.map(\.id)) { _, _ in
+            reconcileScope()
+            if !showsMeasureControl { measureSelection = .quotas }
+        }
+        .onChange(of: scope) { _, next in
+            clearDisplayedData()
+            if case .account(let id) = next {
+                measureSelection = store.enabledAccounts.first { $0.id == id }?.provider.isServer == true ? .tokens : .quotas
+            }
+        }
         .onChange(of: range) { _, _ in selectedDate = nil }
         .onChange(of: mode) { _, _ in selectedDate = nil }
+        .onChange(of: measure) { _, _ in clearDisplayedData() }
     }
 
     private func load() async {
-        guard preset == nil else { return }
+        guard preset == nil || measure == .tokens else { return }
         busyCount += 1
         defer { busyCount -= 1 }
-        guard let scope else {
+        guard scope != nil else {
             samplesByAccount = [:]
+            loadedNow = nil
             samplesVersion += 1
             loadedRange = nil
             derived = Derived()
+            tokenDerived = TokenDerived()
             active = []
+            activeTokens = []
             return
         }
         let requestedRange = range
+        let accounts = computeAccounts
+        if measure == .tokens {
+            let now = effectiveNow
+            let start = now.addingTimeInterval(-requestedRange.duration)
+            let result = await store.tokens(accounts: accounts, start: start, end: now, width: requestedRange.bucket, preset: preset)
+            guard !Task.isCancelled else { return }
+            updateActiveTokens(with: result)
+            tokenDerived = result
+            loadedNow = now
+            return
+        }
         // The extra 35 days give the consumptions at the start of the range their reference sample.
         let since = store.now.addingTimeInterval(-requestedRange.duration - 35 * 86400)
-        let accounts: [UUID]
-        switch scope {
-        case .account(let id): accounts = [id]
-        case .all: accounts = store.enabledAccounts.map(\.id)
-        }
         var loaded: [UUID: [HistorySample]] = [:]
         for id in accounts {
             let samples = await store.history(for: id, since: since)
@@ -324,7 +419,7 @@ struct HistoryPreset {
     private func compute() async {
         // Changing the range reloads before calculating: the previous display stays in place
         // meanwhile, and a calculation never runs on samples loaded for another range.
-        guard loadedRange == range else { return }
+        guard loadedRange == range, measure != .tokens else { return }
         busyCount += 1
         defer { busyCount -= 1 }
         let key = computeKey, snapshot = samplesByAccount
@@ -334,6 +429,26 @@ struct HistoryPreset {
         guard !Task.isCancelled else { return }
         updateActiveSeries(with: result.series)
         derived = result
+    }
+
+    private func updateActiveTokens(with derived: TokenDerived) {
+        let available = Set(derived.series)
+        var next = activeTokens.intersection(available)
+        if next.isEmpty, !tokenSelectionInitialized || !activeTokens.isEmpty {
+            let ranked = derived.series.sorted { (derived.totals[$0]?.tokens ?? 0) > (derived.totals[$1]?.tokens ?? 0) }
+            let picks = ranked.reduce(into: [TokenSeries]()) { list, item in
+                if list.count < 5 && !list.contains(where: { $0.account == item.account && $0.model == item.model && $0.scope == item.scope }) {
+                    list.append(item)
+                }
+            }
+            next = Set(ranked.filter { item in picks.contains { $0.account == item.account && $0.model == item.model && $0.scope == item.scope } })
+        }
+        if !next.isEmpty { tokenSelectionInitialized = true }
+        activeTokens = next
+    }
+
+    private func toggleToken(_ series: TokenSeries) {
+        if activeTokens.contains(series) { activeTokens.remove(series) } else { activeTokens.insert(series) }
     }
 
     /// Shows the small spinner once a load or a calculation has lasted more than 300 ms.
@@ -376,10 +491,14 @@ struct HistoryPreset {
     private func clearDisplayedData() {
         guard preset == nil else { return }
         samplesByAccount = [:]
+        loadedNow = nil
         samplesVersion += 1
         loadedRange = nil
         derived = Derived()
+        tokenDerived = TokenDerived()
         active = []
+        activeTokens = []
+        tokenSelectionInitialized = false
         selectedDate = nil
     }
 
@@ -569,6 +688,41 @@ struct HistoryPreset {
         .fixedSize()
     }
 
+    private var measureBinding: Binding<HistoryMeasure> {
+        if preset != nil { return .constant(measure) }
+        return Binding(get: { measure }, set: { measureSelection = $0 })
+    }
+
+    private var tokenModeBinding: Binding<TokenMode> {
+        if preset != nil { return .constant(tokenMode) }
+        return Binding(get: { tokenMode }, set: { storedTokenMode = $0.rawValue })
+    }
+
+    /// "Quotas and balances / Tokens": available whenever a server account exists, including
+    /// mixed selections; the other measures stay untouched.
+    private var measureControl: some View {
+        Picker("", selection: measureBinding) {
+            ForEach(HistoryMeasure.allCases, id: \.self) { item in
+                Text(item.title).tag(item)
+            }
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .fixedSize()
+        .accessibilityLabel(L("Historique"))
+    }
+
+    private var tokenModeControl: some View {
+        Picker("", selection: tokenModeBinding) {
+            ForEach(TokenMode.allCases, id: \.self) { item in
+                Text(item.title).tag(item)
+            }
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .fixedSize()
+    }
+
     private func rangeTitle(_ range: HistoryRange) -> String {
         switch range {
         case .h1, .h4, .h8, .h12, .h24:
@@ -604,6 +758,163 @@ struct HistoryPreset {
             .overlay(Capsule().stroke(color(for: series).opacity(isActive ? 0.5 : 0.15), lineWidth: 1))
         }
         .buttonStyle(.plain)
+    }
+
+    private var tokenChips: some View {
+        FlowLayout(spacing: 8) {
+            ForEach(tokenDerived.series, id: \.self) { series in
+                tokenSeriesChip(series)
+            }
+        }
+    }
+
+    /// Input and output are told apart by the marker shape and by the shade, with a legend.
+    private func tokenSeriesChip(_ series: TokenSeries) -> some View {
+        let isActive = activeTokens.contains(series)
+        let tint = tokenColor(series)
+        return Button { toggleToken(series) } label: {
+            HStack(spacing: 5) {
+                if series.direction == .input {
+                    Circle().fill(tint).frame(width: 8, height: 8)
+                } else {
+                    Circle().stroke(tint, lineWidth: 1.5).frame(width: 8, height: 8)
+                }
+                Text(tokenLabel(series)).font(.caption)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(tint.opacity(isActive ? 0.18 : 0.06)))
+            .foregroundStyle(isActive ? Color.primary : Color.secondary)
+            .overlay(Capsule().stroke(tint.opacity(isActive ? 0.5 : 0.15), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tokenLabel(series))
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+    }
+
+    private func tokenColor(_ series: TokenSeries) -> Color {
+        guard let index = tokenDerived.series.firstIndex(of: series) else { return .gray }
+        return palette[index % palette.count]
+    }
+
+    private func tokenLabel(_ series: TokenSeries) -> String {
+        let prefix = isAllScope
+            let name = store.enabledAccounts.first(where: { $0.id == series.account })?.displayName
+        let accountPart = prefix && name != nil ? name! + " · " : ""
+        return accountPart + (series.scope == .personal ? L("Perso") + " · " : "") + (series.model ?? L("Serveur entier")) + " · " + (series.direction == .input ? L("entrée") : L("sortie"))
+    }
+
+    @ViewBuilder private var tokenChartArea: some View {
+        if tokenScopeEmpty {
+            emptyState(icon: "server.rack",
+                       title: L("Serveur IA"),
+                       message: L("Aucune donnée sur cette période"))
+        } else if tokenDerived.series.isEmpty {
+            if tokenDerived.rupture {
+                emptyState(icon: "arrow.counterclockwise", title: L("Réinitialisation"), message: L("Aucune donnée sur cette période"))
+            } else if !tokenDerived.waitingAccounts.isEmpty {
+                emptyState(icon: "clock",
+                           title: L("En attente d’un deuxième relevé"),
+                           message: L("L’historique se remplit à chaque actualisation."))
+            } else if !tokenDerived.hasCounters {
+                emptyState(icon: "chart.xyaxis.line",
+                           title: L("Aucune donnée sur cette période"),
+                           message: L("Indisponible"))
+            } else {
+                emptyState(icon: "chart.xyaxis.line",
+                           title: L("Aucune donnée sur cette période"),
+                           message: L("L’historique se remplit à chaque actualisation."))
+            }
+        } else if activeTokenSeries.isEmpty {
+            emptyState(icon: "chart.xyaxis.line",
+                       title: L("Modèles"),
+                       message: L("Sélectionnez un modèle"))
+        } else {
+            tokenChartBody
+        }
+    }
+
+    @ViewBuilder private var tokenChartBody: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if tokenMode == .interval {
+                tokenIntervalChart(activeTokenSeries)
+            } else {
+                tokenCumulativeChart(activeTokenSeries)
+            }
+            tokenLegend
+        }
+    }
+
+    /// Legend: input and output are told apart by the marker style, same as the chips.
+    private var tokenLegend: some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 4) {
+                Circle().fill(Color.secondary).frame(width: 7, height: 7)
+                Text(L("entrée")).font(.caption2).foregroundStyle(.secondary)
+            }
+            HStack(spacing: 4) {
+                Circle().stroke(Color.secondary, lineWidth: 1.5).frame(width: 7, height: 7)
+                Text(L("sortie")).font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// The flags of the displayed series, explained on hover and in accessibility.
+    private func emptyState(icon: String, title: String, message: String) -> some View {
+        VStack(spacing: 8) {
+            Image(systemName: icon).font(.largeTitle).foregroundStyle(.secondary)
+            Text(title).font(.headline)
+            Text(message).font(.callout).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var tokenSummaryCards: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(activeTokenSeries, id: \.self) { series in
+                    tokenSummaryCard(series)
+                }
+            }
+        }
+    }
+
+    /// One card per series: totals stay distinct per account, scope, model (or global) and
+    /// direction — no total ever combines these groups.
+    private func tokenSummaryCard(_ series: TokenSeries) -> some View {
+        let total = tokenDerived.totals[series] ?? TokenTotal()
+        let scope: ServerScope? = series.scope
+        let flags = total.flagNotes
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 5) {
+                Circle().fill(tokenFill(series)).frame(width: 8, height: 8)
+                Text(tokenLabel(series)).font(.caption).lineLimit(1)
+            }
+            Text(total.tokens.formatted()).font(.title2.monospacedDigit())
+            Text(L("Consommé sur la période")).font(.caption2).foregroundStyle(.secondary)
+            if let scope {
+                Text(scope == .personal ? L("Perso") : L("Portée du serveur"))
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+            if !flags.isEmpty {
+                Text(flags.joined(separator: " · "))
+                    .font(.caption2).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(flags.joined(separator: "\n"))
+            }
+        }
+        .padding(10)
+        .frame(minWidth: 150, alignment: .leading)
+        .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(tokenLabel(series))
+        .accessibilityValue(([total.tokens.formatted() + " " + L("Tokens")]
+                             + (scope.map { [$0 == .personal ? L("Perso") : L("Portée du serveur")] } ?? [])
+                             + flags).joined(separator: ", "))
+    }
+
+    private func tokenFill(_ series: TokenSeries) -> Color {
+        tokenColor(series).opacity(series.direction == .input ? 1 : 0.45)
     }
 
     @ViewBuilder private var chartArea: some View {
@@ -921,11 +1232,124 @@ extension HistoryView {
         }
     }
 
+    // MARK: - Token charts
+
+    /// Interval mode: one slot per series inside each data bucket. Buckets without comparison
+    /// are absent — no interpolation, no invented bars.
+    private func tokenIntervalChart(_ series: [TokenSeries]) -> some View {
+        let highest = series.flatMap { tokenDerived.buckets[$0] ?? [] }.map(\.value).max() ?? 0
+        // A single token per bucket must still fill the plot.
+        let maxValue = highest > 0 ? highest : 1
+        let count = max(1, series.count)
+        return Chart {
+            ForEach(Array(series.enumerated()), id: \.offset) { slot, item in
+                ForEach(Array((tokenDerived.buckets[item] ?? []).enumerated()), id: \.offset) { _, bucket in
+                    let width = bucket.end.timeIntervalSince(bucket.start)
+                    let slotWidth = width / Double(count)
+                    let inset = slotWidth * 0.12
+                    let barStart = bucket.start.addingTimeInterval(slotWidth * Double(slot) + inset)
+                    let barEnd = bucket.start.addingTimeInterval(slotWidth * Double(slot + 1) - inset)
+                    let isSelected = selectedDate.map { $0 >= bucket.start && $0 < bucket.end } ?? false
+                    if bucket.value == 0 {
+                        PointMark(x: .value("Date", barStart.addingTimeInterval(slotWidth * 0.38)),
+                                  y: .value("Tokens", 0.0))
+                            .symbolSize(16).foregroundStyle(tokenFill(item))
+                    }
+                    RectangleMark(xStart: .value("Début", barStart),
+                                  xEnd: .value("Fin", barEnd),
+                                  yStart: .value("Base", 0.0),
+                                  yEnd: .value("Tokens", bucket.value))
+                        .foregroundStyle(tokenFill(item).opacity(isSelected ? 1 : 0.75))
+                        .cornerRadius(2)
+                }
+            }
+            tokenHoverMarks(series: series)
+        }
+        .chartXScale(domain: chartStart...displayNow)
+        .chartXAxis { xAxis }
+        .chartYAxis { yAxis(percent: false) }
+        .chartYScale(domain: 0...(maxValue * 1.1))
+        .chartXSelection(value: $selectedDate)
+        .accessibilityLabel(L("Historique") + ", " + L("Tokens") + ", " + L("Intervalle"))
+    }
+
+    /// Cumulative mode: the running total per series, only over buckets that carry data.
+    private func tokenCumulativeChart(_ series: [TokenSeries]) -> some View {
+        let highest = series.flatMap { tokenDerived.points[$0] ?? [] }.map(\.value).max() ?? 0
+        let maxValue = highest > 0 ? highest : 1
+        return Chart {
+            ForEach(series, id: \.self) { item in
+                ForEach(Array((tokenDerived.points[item] ?? []).enumerated()), id: \.offset) { _, point in
+                    LineMark(x: .value("Date", point.t),
+                             y: .value("Tokens", point.value),
+                             series: .value("Série", String(tokenDerived.series.firstIndex(of: item) ?? 0) + "-" + String(point.segment)))
+                        .interpolationMethod(.stepEnd)
+                        .symbol(.circle).symbolSize(9)
+                        .foregroundStyle(tokenFill(item))
+                }
+            }
+            tokenHoverMarks(series: series)
+        }
+        .chartXScale(domain: chartStart...displayNow)
+        .chartXAxis { xAxis }
+        .chartYAxis { yAxis(percent: false) }
+        .chartYScale(domain: 0...(maxValue * 1.1))
+        .chartXSelection(value: $selectedDate)
+        .accessibilityLabel(L("Historique") + ", " + L("Tokens") + ", " + L("Cumul"))
+    }
+
+    @ChartContentBuilder private func tokenHoverMarks(series: [TokenSeries]) -> some ChartContent {
+        if let selectedDate {
+            RuleMark(x: .value("Sélection", selectedDate))
+                .foregroundStyle(.secondary)
+                .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                .annotation(position: .top,
+                            alignment: annotationAlignment(selectedDate),
+                            spacing: 4,
+                            overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) {
+                    tokenHoverLabel(at: selectedDate, series: series)
+                }
+        }
+    }
+
+    @ViewBuilder private func tokenHoverLabel(at date: Date, series: [TokenSeries]) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(timeText(date)).font(.caption2).foregroundStyle(.secondary)
+            ForEach(series, id: \.self) { item in
+                HStack(spacing: 4) {
+                    if item.direction == .input {
+                        Circle().fill(tokenFill(item)).frame(width: 6, height: 6)
+                    } else {
+                        Circle().stroke(tokenFill(item), lineWidth: 1.5).frame(width: 6, height: 6)
+                    }
+                    Text(tokenLabel(item)).font(.caption2)
+                    Text(tokenHoverValue(series: item, at: date) ?? "—")
+                        .font(.caption2.monospacedDigit())
+                        .padding(.leading, 8)
+                }
+            }
+        }
+        .padding(6)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+    }
+
+    /// Interval mode reports the bucket the cursor falls into; absent buckets report nothing.
+    private func tokenHoverValue(series: TokenSeries, at date: Date) -> String? {
+        if tokenMode == .interval {
+            let buckets = tokenDerived.buckets[series] ?? []
+            return buckets.first(where: { date >= $0.start && date < $0.end })
+                .map { $0.value.formatted(.number.precision(.fractionLength(0)).locale(appLocale())) }
+        }
+        let points = tokenDerived.points[series] ?? []
+        return points.first(where: { $0.t >= date && $0.t.timeIntervalSince(date) < range.bucket })
+            .map { $0.value.formatted(.number.precision(.fractionLength(0)).locale(appLocale())) }
+    }
+
     private var xAxis: some AxisContent {
         AxisMarks(values: .automatic) { _ in
             AxisGridLine()
             AxisTick()
-            AxisValueLabel(format: axisDateFormat)
+            AxisValueLabel(format: axisDateFormat, centered: false, anchor: .top, collisionResolution: .greedy)
         }
     }
 
