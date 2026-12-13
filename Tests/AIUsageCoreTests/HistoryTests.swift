@@ -68,6 +68,23 @@ private func createHistoryDirectory(_ paths: AppPaths) throws {
 private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
 
 @Suite struct HistorySampleAndStoreTests {
+    @Test func booleansAreNotHistoryNumbers() {
+        #expect(HistorySample(line: #"{"t":true}"#) == nil)
+        let sample = HistorySample(line: #"{"t":1,"w":{"bad":[false],"q":[1,true]},"b":{"USD":true,"EUR":0}}"#)
+        #expect(sample?.windows == ["q": .init(percent: 1)])
+        #expect(sample?.balances == ["EUR": 0])
+    }
+
+    @Test func removingAccountAlsoDeletesAbandonedStage() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let account = UUID()
+        let store = HistoryStore(paths: paths)
+        #expect(store.record(makeUsage(account, at: testTime, percent: 20, identity: .init(accountId: "owner"))))
+        try store.stage(account)
+        try HistoryStore(paths: paths).remove(account)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: historyDirectory(paths).path).isEmpty)
+    }
+
     @Test func sampleRoundTripsWithOnlyExpectedKeys() throws {
         let sample = HistorySample(t: testTime.addingTimeInterval(0.75), windows: [
             "b": .init(percent: 54.5, resetsAt: testTime.addingTimeInterval(18_000.25)),

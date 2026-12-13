@@ -87,6 +87,12 @@ actor FakePTY: PTYRunning {
         #expect(await pty.calls == 1)
         #expect(await renewer.renew(account: account, binary: "/fixture", startingHash: hash, rejectedHash: hash) == .deferred)
     }
+    @Test func retryAfterRejectsUnrepresentableDelays() {
+        for value in ["inf", "NaN", "1e300", "99999999999999999999"] {
+            #expect(ClaudeProvider.retryAfter(value) == nil)
+        }
+    }
+
     @Test func retryAfterSupportsBothFormats() {
         #expect(ClaudeProvider.retryAfter("900") == 900)
         #expect(ClaudeProvider.retryAfter("Thu, 01 Jan 1970 00:15:00 GMT", now: Date(timeIntervalSince1970: 0)) == 900)

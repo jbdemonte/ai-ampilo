@@ -40,21 +40,26 @@ public struct HistorySample: Equatable, Sendable {
         self.init(t: usage.fetchedAt, windows: windows, balances: balances)
     }
 
+    // JSONSerialization also bridges booleans to NSNumber. Keep genuine numeric 0 and 1.
+    private static func jsonNumber(_ value: Any?) -> Double? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              number.doubleValue.isFinite else { return nil }
+        return number.doubleValue
+    }
+
     public init?(line: String) {
         guard let data = line.data(using: .utf8),
               let parsed = try? JSONSerialization.jsonObject(with: data),
               let object = parsed as? [String: Any],
-              let rawT = object["t"] as? NSNumber,
-              Self.wholeSecond(Date(timeIntervalSince1970: rawT.doubleValue)) != nil else { return nil }
+              let rawT = Self.jsonNumber(object["t"]),
+              Self.wholeSecond(Date(timeIntervalSince1970: rawT)) != nil else { return nil }
         var windows: [String: Window] = [:]
         if let rawWindows = object["w"] as? [String: Any] {
             for (key, value) in rawWindows {
-                guard let array = value as? [Any], let first = array.first as? NSNumber else { continue }
-                let percent = first.doubleValue
-                guard percent.isFinite else { continue }
+                guard let array = value as? [Any], let percent = Self.jsonNumber(array.first) else { continue }
                 var resetsAt: Date?
-                if array.count > 1, let second = array[1] as? NSNumber {
-                    resetsAt = Date(timeIntervalSince1970: second.doubleValue)
+                if array.count > 1, let second = Self.jsonNumber(array[1]) {
+                    resetsAt = Date(timeIntervalSince1970: second)
                 }
                 windows[key] = Window(percent: percent, resetsAt: resetsAt)
             }
@@ -62,13 +67,10 @@ public struct HistorySample: Equatable, Sendable {
         var balances: [String: Double] = [:]
         if let rawBalances = object["b"] as? [String: Any] {
             for (key, value) in rawBalances {
-                guard let number = value as? NSNumber else { continue }
-                let amount = number.doubleValue
-                guard amount.isFinite else { continue }
-                balances[key] = amount
+                balances[key] = Self.jsonNumber(value)
             }
         }
-        self.init(t: Date(timeIntervalSince1970: rawT.doubleValue), windows: windows, balances: balances)
+        self.init(t: Date(timeIntervalSince1970: rawT), windows: windows, balances: balances)
     }
 
     /// Compact JSON with only the keys `t`, `w` and `b`, without the trailing newline.
@@ -605,7 +607,9 @@ public final class HistoryStore: @unchecked Sendable {
 
     private func removeFiles(_ id: UUID) throws {
         let fileManager = FileManager.default
-        for url in [sampleURL(id), ownerURL(id)] where fileManager.fileExists(atPath: url.path) {
+        let live = [sampleURL(id), ownerURL(id)]
+        let staged = live.map { $0.appendingPathExtension(Self.stagedExtension) }
+        for url in live + staged where fileManager.fileExists(atPath: url.path) {
             do { try fileManager.removeItem(at: url) }
             catch let error as CocoaError where error.code == .fileNoSuchFile {}
         }

@@ -153,7 +153,11 @@ public actor ClaudeProvider: UsageProvider {
     }
     public static func retryAfter(_ value: String?, now: Date = Date()) -> TimeInterval? {
         guard let value else { return nil }
-        if let seconds = Double(value) { return max(0, seconds) }
+        if let seconds = Double(value) {
+            // Leave room for RateGate's jitter and the countdown's conversion to Int.
+            guard seconds.isFinite, seconds <= Date.distantFuture.timeIntervalSince(now) else { return nil }
+            return max(0, seconds)
+        }
         let formatter = DateFormatter(); formatter.locale = Locale(identifier: "en_US_POSIX"); formatter.timeZone = TimeZone(secondsFromGMT: 0)
         formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss z"
         return formatter.date(from: value).map { max(0, $0.timeIntervalSince(now)) }
