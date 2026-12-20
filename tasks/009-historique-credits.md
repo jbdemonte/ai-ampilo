@@ -1,0 +1,27 @@
+# 009 — Crédits d’abonnement dans l’historique
+
+## Objectif
+
+Après la tâche 008, la barre et le panneau montrent le solde des crédits Claude, Codex et Grok. Seul le cache de la dernière lecture le conserve. Ajouter à l’historique une courbe « Solde de crédits » visible par défaut en même temps que les quotas, pour le compte seul et dans « Tous les comptes ». Cette tâche remplace l’exclusion de ces crédits de l’historique dans la tâche 008.
+
+## Relevés
+
+- Dans `HistorySample.init(_ usage:)` de `Sources/AIUsageCore/Storage/History.swift`, ajouter le solde numérique de `usage.subscriptionCredits` aux soldes de l’échantillon, en conservant toutes ses fenêtres. Réutiliser le dictionnaire `b` du JSONL avec la clé `credits:EUR` pour un montant en euros, `credits:USD` pour les dollars, etc., et `credits:count` pour les crédits sans devise. Les séries exposées par `HistoryMath.keys` prennent ainsi la forme `balance:credits:EUR` et `balance:credits:count`. Centraliser la construction et l’interprétation des clés. Les clés de DeepSeek restent inchangées.
+- Utiliser le montant déjà converti en unité principale. Conserver un zéro explicite. Omettre les valeurs non finies, absentes et illimitées. Ne jamais déduire le solde du plafond de dépenses, de la fenêtre Claude « Crédits supplémentaires » ou des jetons.
+- Enregistrer à partir de la première actualisation réussie avec solde. L’appel existant à `HistoryStore.record` doit voir les changements de solde seuls, y compris si les quotas restent identiques. Garder la déduplication, le relevé périodique de 15 minutes, les archives par identité, la rétention et l’effacement actuels. Aucune réécriture du passé, aucune réinjection du cache au démarrage ou après effacement. Aucun appel réseau supplémentaire.
+- Respecter « Afficher le solde de crédits des abonnements ». Quand ce réglage est désactivé, ne pas enregistrer les nouveaux soldes d’abonnement, y compris pour Codex et Grok qui les reçoivent avec leurs quotas. Vérifier la préférence courante lors de l’enregistrement dans `UsageStore`. Masquer les séries de crédits dans la fenêtre ouverte, sans effacer les anciens points. À la réactivation, les points conservés redeviennent disponibles. L’historique DeepSeek reste indépendant.
+
+## Graphiques et choix des séries
+
+Dans `Sources/AIUsage/Views/HistoryView.swift`, adapter la sélection et les groupes. La présence d’un solde ne doit plus réduire le compte à sa première série de quota.
+
+- À l’ouverture, activer toutes les fenêtres et chaque série de crédits d’abonnement présente. La pastille du solde se bascule indépendamment des fenêtres. Conserver au moins une série active sur l’ensemble affiché et les choix manuels encore valables au recalcul. Activer une nouvelle série de crédits à sa première apparition, même si les quotas du compte étaient déjà visibles. Conserver les règles de sélection de devise de DeepSeek. Un changement du réglage d’affichage doit déclencher la mise à jour des séries, des pastilles, des cartes et du survol.
+- Dans « Restant » et « Cumul », pour un compte seul ou en disposition « Empilés », conserver un graphique des fenêtres de quota, puis un graphique par solde d’abonnement actif, avec échelle propre et axe temporel partagé. Réutiliser les graphiques empilés avec une identité de groupe stable par compte et unité. Titrer la courbe avec « Solde de crédits » et la devise ou « cr », précédés du nom du compte en vue globale. Un seul groupe pour un compte seul conserve la place disponible. Prévoir le défilement quand les groupes ou les pastilles sont nombreux.
+- Dans « Superposés », appliquer aux soldes d’abonnement la même remise à l’échelle visuelle qu’aux soldes DeepSeek, avec la légende existante. Dans « Rythme », conserver un graphique par série. Conserver les montants réels pour les cartes, le survol et l’accessibilité dans tous les modes. Employer `formatBalance` pour l’argent et le format compact de `SubscriptionCredits.count` pour les nombres de crédits, y compris pour le rythme horaire. Ne jamais traiter « count » comme un code de devise.
+- Appliquer les règles de calcul des soldes de `HistoryMath`. Dans « Restant », afficher un point isolé dès la première lecture et une ligne dès deux relevés proches. Ne pas afficher un solde antérieur à sa première mesure au survol. Respecter les coupures de plus de 45 minutes. Dans « Rythme » et « Cumul », additionner uniquement les baisses observées. Une recharge augmente le solde disponible et ne réduit pas la consommation cumulée. Garder les unités séparées si la devise change.
+
+## Validation et documentation
+
+- Adapter le test de la tâche 008 qui excluait le solde des séries. Couvrir les anciens fichiers, l’aller-retour JSONL, un solde seul et un solde accompagné de fenêtres, le changement de solde seul, les montants nuls, absents ou illimités, le réglage désactivé, l’effacement, les devises distinctes, les recharges et les coupures. Exemple avec trois relevés proches de 12,50 €, 10 € et 15 € donnant 2,50 € de consommation.
+- Tester la sélection initiale et manuelle, l’apparition du premier solde en cours d’affichage, le regroupement par unité, le formatage et la non-régression des comptes DeepSeek et des serveurs. Vérifier les trois modes et les deux dispositions avec des données fictives. Exécuter `make test`.
+- Mettre à jour la description de l’historique et du cache dans le README en préservant les modifications locales. Utiliser les traductions existantes. Ne pas modifier les alertes, la barre, la ligne d’état ou les requêtes des fournisseurs.
