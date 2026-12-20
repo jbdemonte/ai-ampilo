@@ -9,7 +9,11 @@ public struct ClaudeCredential: Decodable, Sendable {
     public var rateLimitTier: String?
     public var tokenHash: String { digest(accessToken) }
     public var expires: Date { Date(timeIntervalSince1970: expiresAt / 1000) }
-    public var identityFingerprint: String { digest([refreshToken ?? "", subscriptionType ?? "", rateLimitTier ?? "", (scopes ?? []).sorted().joined(separator: ",")].joined(separator: "\n")) }
+    public var identityFingerprint: String {
+        // A login without a refresh token must still invalidate the cached organization on account change.
+        let session = refreshToken.flatMap { $0.isEmpty ? nil : $0 } ?? tokenHash
+        return digest([session, subscriptionType ?? "", rateLimitTier ?? "", (scopes ?? []).sorted().joined(separator: ",")].joined(separator: "\n"))
+    }
 }
 public protocol CredentialReading: Sendable { func read(account: Account) async throws -> ClaudeCredential }
 public struct KeychainReader: CredentialReading {
@@ -78,6 +82,12 @@ public struct ClaudeAuthStatus: Decodable, Sendable {
     public var identity: ProviderIdentity { .init(orgId: orgId, email: email) }
 }
 public actor ClaudeProvider: UsageProvider {
+    struct CreditRequest: Sendable {
+        let gate: RateGate
+        let deadline: ContinuousClock.Instant
+        let stillEnabled: @Sendable () async -> Bool
+    }
+    private var creditDenials: [ProviderIdentity: Date] = [:]
     private let credentials: any CredentialReading
     private let runner: any ProcessRunning
     private let http: any HTTPClient
@@ -96,6 +106,9 @@ public actor ClaudeProvider: UsageProvider {
         versions[binary] = (version, Date()); return version
     }
     public func fetch(account: Account, binary: String, includeExtras: Bool = false, forceIdentity: Bool = false) async throws -> AccountUsage {
+        try await fetch(account: account, binary: binary, includeExtras: includeExtras, forceIdentity: forceIdentity, credits: nil)
+    }
+    func fetch(account: Account, binary: String, includeExtras: Bool, forceIdentity: Bool, credits: CreditRequest?) async throws -> AccountUsage {
         let credential = try await credentials.read(account: account)
         let id = account.id
         var identity: ProviderIdentity?
@@ -129,12 +142,57 @@ public actor ClaudeProvider: UsageProvider {
             default: throw ErrorKind.malformed
             }
             guard let response = try? JSONDecoder().decode(ClaudeUsageResponse.self, from: result.data) else { throw ErrorKind.malformed }
+            var balance: Balance?
+            if let credits, let identity, await credits.stillEnabled(), !Task.isCancelled {
+                balance = response.creditBalance
+                if balance == nil, response.mayHaveCredits {
+                    balance = await prepaidBalance(usageRequest: request, identity: identity, extra: response.extra_usage, credits: credits)
+                }
+            }
             return .init(accountId: id, identity: .init(email: identity?.email, plan: credential.subscriptionType, tier: credential.rateLimitTier),
-                         windows: ClaudeUsageMapper.map(response, includeExtras: includeExtras), source: "claude-oauth-usage", providerIdentity: identity ?? .init())
+                         windows: ClaudeUsageMapper.map(response, includeExtras: includeExtras), source: "claude-oauth-usage",
+                         providerIdentity: identity ?? .init(), subscriptionCredits: balance.map(SubscriptionCredits.money))
         } catch {
             if let error = error as? ProviderFailure { throw error }
             throw ProviderFailure(error as? ErrorKind ?? .network, identity: identity)
         }
+    }
+    /// Keep a successful quota reading even when prepaid credits are unavailable.
+    private func prepaidBalance(usageRequest: URLRequest, identity: ProviderIdentity, extra: ClaudeUsageResponse.Extra?,
+                                credits: CreditRequest) async -> Balance? {
+        guard let org = identity.orgId.flatMap(UUID.init(uuidString:)),
+              (creditDenials[identity.hashed] ?? .distantPast) <= Date() else { return nil }
+        // Leave time to return the quotas before the engine's deadline, even on a slow connection.
+        let deadline = min(credits.deadline - .milliseconds(500), ContinuousClock.now + .seconds(5))
+        let remaining = (deadline - ContinuousClock.now).components
+        let timeout = Double(remaining.seconds) + Double(remaining.attoseconds) / 1e18
+        guard timeout > 0, !Task.isCancelled else { return nil }
+        var request = usageRequest
+        request.url = URL(string: "https://api.anthropic.com/api/oauth/organizations/\(org.uuidString.lowercased())/prepaid/credits")
+        request.timeoutInterval = timeout
+        let response = await withTaskGroup(of: HTTPResult?.self) { group in
+            group.addTask { [http, request] in
+                guard !Task.isCancelled else { return nil }
+                return try? await http.get(request)
+            }
+            group.addTask { try? await Task.sleep(until: deadline, clock: .continuous); return nil }
+            defer { group.cancelAll() }
+            return await group.next() ?? nil
+        }
+        guard let response else { return nil }
+        switch response.status {
+        case 200:
+            let prepaid = try? JSONDecoder().decode(ClaudePrepaidResponse.self, from: response.data)
+            return prepaid?.creditBalance(extra: extra)
+        case 429:
+            await credits.gate.applyLimitation(retryAfter: Self.retryAfter(response.retryAfter))
+        case 403 where Self.forbiddenError(response.data) == .policy:
+            await credits.gate.applyPolicyPause()
+        case 401, 403:
+            creditDenials[identity.hashed] = Date().addingTimeInterval(3600)
+        default: break
+        }
+        return nil
     }
     public static func forbiddenError(_ data: Data) -> ErrorKind {
         // Inspect the documented error message only; never expose the raw response.

@@ -184,5 +184,9 @@
   "Chemin introuvable": "Sti ikke fundet",
   "Limite de mesures dépassée": "Målegrænse overskredet",
   "Portée du serveur": "Data for hele serveren",
-  "Serveur hors ligne": "Server offline"
+  "Serveur hors ligne": "Server offline",
+  "Afficher le solde de crédits des abonnements": "Vis kreditsaldo for abonnementer",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Kontrol af saldoen for Claude kan kræve en ekstra forespørgsel til Anthropic.",
+  "Solde de crédits": "Kreditsaldo",
+  "Illimité": "Ubegrænset"
 }

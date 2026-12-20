@@ -10,6 +10,7 @@
 "Actualisation" = "Обновление";
 "Actualiser" = "Обновить";
 "Afficher le pourcentage dans la barre" = "Показывать процент в строке меню";
+"Afficher le solde de crédits des abonnements" = "Показывать баланс кредитов подписок";
 "Ajouter un compte" = "Добавить учётную запись";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Добавьте учётную запись Claude или Codex в Настройках.";
 "Ajoutez un compte dans les réglages." = "Добавьте учётную запись в Настройках.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Офлайн — последние известные значения";
 "Identité changée" = "Учётная запись изменилась";
 "Identité non vérifiée" = "Учётная запись не проверена";
+"Illimité" = "Без ограничений";
 "Impossible de lire les services du trousseau" = "Не удалось прочитать службы Связки ключей";
 "Impossible de lire ou écrire les réglages" = "Не удалось прочитать или записать настройки";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Не удалось изменить statusline. Проверьте папку и существующую резервную копию.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Открывать при входе";
 "Langue" = "Язык";
 "Le CLI a échoué" = "Сбой CLI";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Для проверки баланса Claude может потребоваться дополнительный запрос к Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Виджет читает этот объект, не изменяя его.";
 "Limite de mesures dépassée" = "Превышен лимит измерений";
 "Lister les services" = "Показать службы";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Сеанс CLI по умолчанию";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Если ни одно из выбранных окон недоступно, в строке меню отображается наименьшее значение.";
 "Solde" = "Баланс";
+"Solde de crédits" = "Баланс кредитов";
 "Solde insuffisant pour appeler l’API" = "Недостаточно средств для вызова API";
 "Soldes à leur propre échelle" = "Балансы в собственном масштабе";
 "Sources supplémentaires" = "Дополнительные источники";

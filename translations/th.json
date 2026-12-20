@@ -184,5 +184,9 @@
   "Chemin introuvable": "ไม่พบเส้นทาง",
   "Limite de mesures dépassée": "เกินขีดจำกัดการวัด",
   "Portée du serveur": "ข้อมูลทั้งเซิร์ฟเวอร์",
-  "Serveur hors ligne": "เซิร์ฟเวอร์ออฟไลน์"
+  "Serveur hors ligne": "เซิร์ฟเวอร์ออฟไลน์",
+  "Afficher le solde de crédits des abonnements": "แสดงยอดเครดิตคงเหลือของการสมัครสมาชิก",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "การตรวจสอบยอดคงเหลือของ Claude อาจต้องส่งคำขอเพิ่มเติมไปยัง Anthropic",
+  "Solde de crédits": "ยอดเครดิตคงเหลือ",
+  "Illimité": "ไม่จำกัด"
 }

@@ -30,6 +30,7 @@ for line in sys.stdin:
             print(json.dumps({"id": request["id"], "error": {"code": -1, "message": "Network unavailable"}}), flush=True)
             continue
         result = json.loads((fixtures / "codex_rateLimits.json").read_text())
+        result["rateLimits"]["credits"] = {"hasCredits": True, "unlimited": False, "balance": "250.75"}
     # Notifications and stderr must never be interpreted as the requested response.
     print(json.dumps({"method": "remoteControl/status/changed", "params": {"ignored": True}}), flush=True)
     sys.stderr.write("diagnostic suppressed\n")

@@ -10,6 +10,7 @@
 "Actualisation" = "Làm mới";
 "Actualiser" = "Làm mới";
 "Afficher le pourcentage dans la barre" = "Hiển thị phần trăm trên thanh menu";
+"Afficher le solde de crédits des abonnements" = "Hiển thị số dư tín dụng của các gói đăng ký";
 "Ajouter un compte" = "Thêm tài khoản";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Thêm tài khoản Claude hoặc Codex trong Cài đặt.";
 "Ajoutez un compte dans les réglages." = "Thêm tài khoản trong Cài đặt.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Ngoại tuyến — giá trị đã biết gần nhất";
 "Identité changée" = "Danh tính tài khoản đã thay đổi";
 "Identité non vérifiée" = "Chưa xác minh danh tính tài khoản";
+"Illimité" = "Không giới hạn";
 "Impossible de lire les services du trousseau" = "Không thể đọc các dịch vụ trong Chuỗi khóa";
 "Impossible de lire ou écrire les réglages" = "Không thể đọc hoặc ghi cài đặt";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Không thể thay đổi statusline. Hãy kiểm tra thư mục và bản sao lưu hiện có.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Mở khi đăng nhập";
 "Langue" = "Ngôn ngữ";
 "Le CLI a échoué" = "CLI gặp lỗi";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Việc kiểm tra số dư Claude có thể cần gửi thêm một yêu cầu đến Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Tiện ích đọc mục này mà không sửa đổi.";
 "Limite de mesures dépassée" = "Vượt giới hạn số đo";
 "Lister les services" = "Liệt kê dịch vụ";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Phiên CLI mặc định";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Nếu không có khung thời gian nào đã chọn khả dụng, thanh menu sẽ hiển thị giá trị thấp nhất.";
 "Solde" = "Số dư";
+"Solde de crédits" = "Số dư tín dụng";
 "Solde insuffisant pour appeler l’API" = "Số dư không đủ để gọi API";
 "Soldes à leur propre échelle" = "Số dư theo thang đo riêng";
 "Sources supplémentaires" = "Nguồn bổ sung";

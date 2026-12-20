@@ -184,5 +184,9 @@
   "Chemin introuvable": "找不到路徑",
   "Limite de mesures dépassée": "超過測量上限",
   "Portée du serveur": "整台伺服器的資料",
-  "Serveur hors ligne": "伺服器離線"
+  "Serveur hors ligne": "伺服器離線",
+  "Afficher le solde de crédits des abonnements": "顯示訂閱的點數餘額",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "查詢 Claude 餘額時可能需要向 Anthropic 傳送額外請求。",
+  "Solde de crédits": "點數餘額",
+  "Illimité": "無限制"
 }

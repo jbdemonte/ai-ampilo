@@ -10,6 +10,7 @@
 "Actualisation" = "Actualización";
 "Actualiser" = "Actualizar";
 "Afficher le pourcentage dans la barre" = "Mostrar el porcentaje en la barra de menús";
+"Afficher le solde de crédits des abonnements" = "Mostrar el saldo de créditos de las suscripciones";
 "Ajouter un compte" = "Añadir una cuenta";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Añade una cuenta de Claude o Codex en los ajustes.";
 "Ajoutez un compte dans les réglages." = "Añade una cuenta en los ajustes.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Sin conexión — últimos valores conocidos";
 "Identité changée" = "La identidad de la cuenta ha cambiado";
 "Identité non vérifiée" = "Identidad de la cuenta sin verificar";
+"Illimité" = "Ilimitado";
 "Impossible de lire les services du trousseau" = "No se pueden leer los servicios del llavero";
 "Impossible de lire ou écrire les réglages" = "No se pueden leer o guardar los ajustes";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "No se puede modificar la línea de estado. Comprueba la carpeta y la copia de seguridad existente.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Abrir al iniciar sesión";
 "Langue" = "Idioma";
 "Le CLI a échoué" = "La CLI ha fallado";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Consultar el saldo de Claude puede requerir una solicitud adicional a Anthropic.";
 "Le widget lit cet élément sans le modifier." = "El widget lee este elemento sin modificarlo.";
 "Limite de mesures dépassée" = "Límite de mediciones superado";
 "Lister les services" = "Listar servicios";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Sesión CLI predeterminada";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Si ninguno de los períodos elegidos está disponible, la barra muestra el valor más bajo.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Saldo de créditos";
 "Solde insuffisant pour appeler l’API" = "Saldo insuficiente para llamar a la API";
 "Soldes à leur propre échelle" = "Saldos en su propia escala";
 "Sources supplémentaires" = "Fuentes adicionales";

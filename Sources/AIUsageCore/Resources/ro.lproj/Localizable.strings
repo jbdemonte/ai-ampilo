@@ -10,6 +10,7 @@
 "Actualisation" = "Actualizare";
 "Actualiser" = "Actualizează";
 "Afficher le pourcentage dans la barre" = "Afișează procentul în bara de meniu";
+"Afficher le solde de crédits des abonnements" = "Afișează soldul creditelor din abonamente";
 "Ajouter un compte" = "Adaugă un cont";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Adăugați un cont Claude sau Codex în Configurări.";
 "Ajoutez un compte dans les réglages." = "Adăugați un cont în Configurări.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — ultimele valori cunoscute";
 "Identité changée" = "Identitate schimbată";
 "Identité non vérifiée" = "Identitate neverificată";
+"Illimité" = "Nelimitat";
 "Impossible de lire les services du trousseau" = "Nu se pot citi serviciile din portchei";
 "Impossible de lire ou écrire les réglages" = "Nu se pot citi sau scrie configurările";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Statusline nu poate fi modificată. Verificați dosarul și copia de siguranță existentă.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Deschide la login";
 "Langue" = "Limbă";
 "Le CLI a échoué" = "CLI a eșuat";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Verificarea soldului Claude poate necesita o solicitare suplimentară către Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Widgetul citește acest articol fără a-l modifica.";
 "Limite de mesures dépassée" = "Limită de măsurători depășită";
 "Lister les services" = "Listează serviciile";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Sesiune CLI implicită";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Dacă niciuna dintre ferestrele alese nu este disponibilă, bara de meniu afișează cea mai mică valoare.";
 "Solde" = "Sold";
+"Solde de crédits" = "Soldul creditelor";
 "Solde insuffisant pour appeler l’API" = "Sold insuficient pentru apelarea API-ului";
 "Soldes à leur propre échelle" = "Solduri la propria scară";
 "Sources supplémentaires" = "Surse suplimentare";

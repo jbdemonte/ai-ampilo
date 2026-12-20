@@ -10,6 +10,7 @@
 "Actualisation" = "Odświeżanie";
 "Actualiser" = "Odśwież";
 "Afficher le pourcentage dans la barre" = "Pokazuj procent na pasku menu";
+"Afficher le solde de crédits des abonnements" = "Pokazuj saldo kredytów subskrypcji";
 "Ajouter un compte" = "Dodaj konto";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Dodaj konto Claude lub Codex w ustawieniach.";
 "Ajoutez un compte dans les réglages." = "Dodaj konto w ustawieniach.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — ostatnie znane wartości";
 "Identité changée" = "Tożsamość konta zmieniona";
 "Identité non vérifiée" = "Tożsamość konta niezweryfikowana";
+"Illimité" = "Bez limitu";
 "Impossible de lire les services du trousseau" = "Nie można odczytać usług pęku kluczy";
 "Impossible de lire ou écrire les réglages" = "Nie można odczytać ani zapisać ustawień";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Nie można zmienić statusline. Sprawdź folder i istniejącą kopię zapasową.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Otwieraj po zalogowaniu";
 "Langue" = "Język";
 "Le CLI a échoué" = "Błąd CLI";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Sprawdzenie salda Claude może wymagać dodatkowego zapytania do Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Widżet odczytuje tę rzecz, nie zmieniając jej.";
 "Limite de mesures dépassée" = "Przekroczono limit pomiarów";
 "Lister les services" = "Wyświetl usługi";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Domyślna sesja CLI";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Jeśli żadne z wybranych okien nie jest dostępne, pasek menu pokazuje najniższą wartość.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Saldo kredytów";
 "Solde insuffisant pour appeler l’API" = "Niewystarczające saldo do wywołania API";
 "Soldes à leur propre échelle" = "Salda we własnej skali";
 "Sources supplémentaires" = "Dodatkowe źródła";

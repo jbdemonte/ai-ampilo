@@ -27,6 +27,7 @@ Current builds still use the filename `AIUsage.app` and appear as “AI Usage”
 
 - **Your quotas at a glance** in the menu bar, accounts separated by `|`: for Claude, one value per chosen quota window, by default the weekly windows, including those per model or service, for example `31% - 7%` for the weekly and weekly Fable windows; the lowest remaining percentage for other providers; the prepaid balance for DeepSeek.
 - **Choose the Claude windows** shown in the menu bar in Settings › General: 5-hour session, weekly, weekly per model or service, extra credits. If none of them is available, the lowest value is shown.
+- **Subscription credits** appear alongside the percentages in both menu bar modes and below the gauges in the panel. Claude and Grok show a prepaid amount, such as `31% - 7% · €12.50`. Codex shows a credit count, such as `99% · 250 cr`, or ∞ for unlimited credits. An unavailable balance is omitted. To hide these balances, turn off **Show subscription credit balances** in Settings › General. DeepSeek keeps its own balance display.
 - Every quota window in the panel: session, weekly, model-specific, or subscription allowance, depending on the provider.
 - Usage history charts for one account or all of them at once, stacked or overlaid: remaining quota, pace, and cumulative consumption over 1 hour to 1 year.
 - Multiple Claude and Codex accounts with custom names, such as “Claude - Work” and “Claude - Personal”.
@@ -60,10 +61,10 @@ Choose **All accounts** to follow every account together. Charts are either stac
 
 | Provider    | Quota information                                                           | Accounts                                               | Status                     |
 |-------------|-----------------------------------------------------------------------------|--------------------------------------------------------|----------------------------|
-| Claude Code | Session, weekly, and model-specific windows; optional extra credits         | Multiple, using separate CLI configuration directories | Tested with a real session |
-| Codex CLI   | All windows returned by `app-server`                                        | Multiple, using separate CLI configuration directories | Tested with a real session |
+| Claude Code | Session, weekly and model-specific windows, optional spending gauge and prepaid balance | Multiple, using separate CLI configuration directories | Tested with a real session |
+| Codex CLI   | Quota windows and credits returned by `app-server`                            | Multiple, using separate CLI configuration directories | Tested with a real session |
 | Gemini CLI  | Shared daily allowance or model-specific quotas, depending on the version   | Default CLI session                                    | Experimental               |
-| Grok Build  | Included subscription allowance, weekly or monthly depending on the account | Default CLI session                                    | Experimental               |
+| Grok Build  | Weekly or monthly allowance and available prepaid balance                   | Default CLI session                                    | Experimental               |
 | Copilot CLI | Limited allowances exposed by `account.getQuota`                            | Default CLI session                                    | Experimental               |
 | Cursor CLI  | Included allowances and available caps through the CLI session              | Default CLI session                                    | Experimental               |
 | DeepSeek    | Prepaid API balance                                                         | Multiple, each with its own API key                    | API key required           |
@@ -159,16 +160,18 @@ AI Ampilo reuses your official CLI sessions, a DeepSeek API key or a server you 
 
 | Provider | Data source                                                                                                     |
 |----------|-----------------------------------------------------------------------------------------------------------------|
-| Claude   | Reads the specific Keychain entry, then requests the usage endpoint. Token renewal is delegated to Claude Code. |
+| Claude   | Reads the specific Keychain entry, requests usage and may check prepaid credits for that account. Token renewal is delegated to Claude Code. |
 | Codex    | Runs `codex app-server` and sends JSON-RPC requests over standard input/output.                                 |
 | Gemini   | Runs the built-in `/stats` and `/stats model` commands in a pseudo-terminal, without a generation prompt.       |
-| Grok     | Runs `grok agent stdio` to read identity and included allowance information.                                    |
+| Grok     | Runs `grok agent stdio` to read identity, included allowance and prepaid balance.                               |
 | Copilot  | Runs the CLI in headless mode to read identity and quotas through RPC.                                          |
 | Cursor   | Reads the CLI’s `auth.json`, then requests `cursor.com/api/usage-summary`.                                      |
 | DeepSeek | Reads an API key from the Keychain (entered in settings or an existing item), then requests `api.deepseek.com/user/balance`. |
 | AI server | Reads the configured model list, Prometheus endpoint or JSON endpoint over HTTP on loopback or HTTPS. |
 
-The default refresh interval is **5 minutes**. Every trigger respects a minimum interval per account: 60 seconds for Codex and 120 seconds for other providers. Rate limits pause further attempts. For Claude, only the explicit 403 response restricting credentials to Claude Code triggers a six-hour pause. Other 403 responses use temporary backoff that a manual refresh can bypass while respecting the minimum interval.
+The default refresh interval is **5 minutes**. Every trigger respects a minimum interval per account: 60 seconds for Codex and 120 seconds for other providers. Rate limits pause further attempts. For Claude, only the explicit 403 response restricting credentials to Claude Code triggers a six-hour pause. Other 403 responses on the main usage request use temporary backoff that a manual refresh can bypass while respecting the minimum interval.
+
+The Claude **Extra credits** gauge tracks the monthly spending limit. The prepaid balance is independent of that gauge and includes any promotional credits counted by Anthropic. By default, when usage indicates credits but omits their balance, AI Ampilo can make one additional read of the account’s prepaid credits at `api.anthropic.com`. This interface may change. Turning off subscription credit balances disables the additional request. A failed balance check leaves the quota readings intact. An ordinary 401 or 403 on that check pauses just the balance check for an hour. This setting never changes billing or enables spending.
 
 During Claude token renewal, the last gauges remain visible with a renewal-in-progress message. Reconnection is requested only after renewal fails. Successful renewal allows one immediate retry, whether triggered by expiration or a 401 response.
 
@@ -184,12 +187,12 @@ Widget data is stored in:
 ~/Library/Application Support/AIUsage/
 ├── accounts.json       # Accounts and custom names
 ├── settings.json       # Preferences
-├── cache.json          # Last quotas and hashed identities
+├── cache.json          # Last quotas, balances and hashed identities
 ├── history/            # Usage history, up to two years per account
 └── accounts/           # Dedicated CLI configurations, when used
 ```
 
-The cache contains no authentication tokens, provider email addresses, or raw provider identifiers. Quota histories contain percentages, reset dates, balances and hashed identities. Server addresses live in account settings. Server history and cache can include model names and counters. Server Bearer keys live in the login Keychain. Nothing is deleted when the user of an account changes: the previous history moves to `history/archive/`. Clear everything from **Settings → Advanced**. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. To suggest existing items, the widget lists Keychain item names only; it reads no secret other than the item you select. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
+The cache contains no authentication tokens, provider email addresses, or raw provider identifiers. Quota histories contain percentages, reset dates, DeepSeek balances and hashed identities. Subscription credit balances are kept only in the latest reading and do not trigger quota alerts. Server addresses live in account settings. Server history and cache can include model names and counters. Server Bearer keys live in the login Keychain. Nothing is deleted when the user of an account changes: the previous history moves to `history/archive/`. Clear everything from **Settings → Advanced**. Secrets remain in the CLIs’ own storage; credentials read to request quotas are not copied into the cache. A DeepSeek key entered in settings is stored in your macOS login Keychain, and an existing Keychain item is read without being copied. To suggest existing items, the widget lists Keychain item names only; it reads no secret other than the item you select. No key material appears in `accounts.json`, the cache, logs, or diagnostics. Logs and diagnostics exclude secrets and raw CLI output.
 
 The widget does not implement OAuth itself or send generation prompts. Its operation depends on each provider’s interfaces and rules.
 

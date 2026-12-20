@@ -10,6 +10,7 @@
 "Actualisation" = "새로 고침";
 "Actualiser" = "새로 고침";
 "Afficher le pourcentage dans la barre" = "메뉴 막대에 퍼센트 표시";
+"Afficher le solde de crédits des abonnements" = "구독 크레딧 잔액 표시";
 "Ajouter un compte" = "계정 추가";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "설정에서 Claude 또는 Codex 계정을 추가하십시오.";
 "Ajoutez un compte dans les réglages." = "설정에서 계정을 추가하십시오.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "오프라인 — 마지막으로 확인된 값";
 "Identité changée" = "계정 신원이 변경됨";
 "Identité non vérifiée" = "계정 신원이 확인되지 않음";
+"Illimité" = "무제한";
 "Impossible de lire les services du trousseau" = "키체인 서비스를 읽을 수 없음";
 "Impossible de lire ou écrire les réglages" = "설정을 읽거나 쓸 수 없음";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "statusline을 변경할 수 없습니다. 폴더와 기존 백업을 확인하십시오.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "로그인 시 열기";
 "Langue" = "언어";
 "Le CLI a échoué" = "CLI 실행 실패";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Claude 잔액을 확인하려면 Anthropic에 추가 요청을 보내야 할 수 있습니다.";
 "Le widget lit cet élément sans le modifier." = "위젯은 이 항목을 읽기만 하고 수정하지 않습니다.";
 "Limite de mesures dépassée" = "측정 한도 초과";
 "Lister les services" = "서비스 목록 보기";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "기본 CLI 세션";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "선택한 기간을 사용할 수 없으면 메뉴 막대에 가장 낮은 값이 표시됩니다.";
 "Solde" = "잔액";
+"Solde de crédits" = "크레딧 잔액";
 "Solde insuffisant pour appeler l’API" = "잔액이 부족하여 API를 호출할 수 없음";
 "Soldes à leur propre échelle" = "잔액은 자체 스케일";
 "Sources supplémentaires" = "추가 소스";

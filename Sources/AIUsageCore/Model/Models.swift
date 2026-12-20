@@ -36,7 +36,7 @@ public enum Provider: String, Codable, CaseIterable, Sendable {
     public var isServer: Bool { self == .server }
     /// True when the data comes from a local CLI binary that must be located first.
     public var requiresBinary: Bool { self != .deepseek && self != .server }
-    /// True when the provider reports a monetary balance.
+    /// True when the account displays balances in place of quotas.
     public var hasBalance: Bool { self == .deepseek }
     public var supportsConfigDirectory: Bool { self == .claude || self == .codex }
     public var supportsMultipleAccounts: Bool { supportsConfigDirectory || usesAPIKey || isServer }
@@ -68,6 +68,26 @@ public func formatBalance(_ balance: Balance, language: String? = nil) -> String
     formatter.locale = appLocale(language)
     formatter.currencyCode = balance.currency
     return formatter.string(from: NSDecimalNumber(decimal: balance.amount)) ?? "\(balance.amount) \(balance.currency)"
+}
+/// Optional credits alongside a subscription. They never participate in quota calculations.
+public enum SubscriptionCredits: Codable, Hashable, Sendable {
+    case money(Balance)
+    case count(Decimal)
+    case unlimited
+
+    public func formatted(compact: Bool = false, language: String? = nil) -> String {
+        switch self {
+        case .money(let balance): return formatBalance(balance, language: language)
+        case .unlimited: return compact ? "∞" : L("Illimité", language: language)
+        case .count(let amount):
+            let formatter = NumberFormatter()
+            formatter.locale = appLocale(language)
+            formatter.numberStyle = .decimal
+            formatter.maximumFractionDigits = 2
+            let text = formatter.string(from: NSDecimalNumber(decimal: amount)) ?? "\(amount)"
+            return compact ? text + " cr" : text
+        }
+    }
 }
 public struct Account: Identifiable, Codable, Hashable, Sendable {
     public var id: UUID
@@ -187,11 +207,13 @@ public struct AccountUsage: Codable, Hashable, Sendable {
     public var providerIdentity: ProviderIdentity
     public var balances: [Balance]?
     public var balanceAvailable: Bool?
+    public var subscriptionCredits: SubscriptionCredits?
     /// Per-source reading of a server account; nil for every other provider.
     public var server: ServerSnapshot?
-    public init(accountId: UUID, identity: AccountIdentity? = nil, windows: [UsageWindow], fetchedAt: Date = Date(), source: String, providerIdentity: ProviderIdentity = .init(), balances: [Balance]? = nil, balanceAvailable: Bool? = nil, server: ServerSnapshot? = nil) {
+    public init(accountId: UUID, identity: AccountIdentity? = nil, windows: [UsageWindow], fetchedAt: Date = Date(), source: String, providerIdentity: ProviderIdentity = .init(), balances: [Balance]? = nil, balanceAvailable: Bool? = nil, subscriptionCredits: SubscriptionCredits? = nil, server: ServerSnapshot? = nil) {
         self.accountId = accountId; self.identity = identity; self.windows = windows; self.fetchedAt = fetchedAt; self.source = source; self.providerIdentity = providerIdentity
         self.balances = balances; self.balanceAvailable = balanceAvailable; self.server = server
+        self.subscriptionCredits = subscriptionCredits
     }
     public var representative: UsageWindow? {
         windows.first(where: \.isActive) ?? windows.enumerated().sorted {
@@ -315,6 +337,14 @@ public struct ProviderFailure: Error, Sendable {
 public struct Settings: Codable, Equatable, Sendable {
     public var interval: TimeInterval = 300
     public var showPercent = true
+    public var showSubscriptionCredits: Bool?
+    public var subscriptionCreditsEnabled: Bool {
+        get { showSubscriptionCredits ?? true }
+        set { showSubscriptionCredits = newValue }
+    }
+    public func visibleCredits(_ usage: AccountUsage?) -> SubscriptionCredits? {
+        subscriptionCreditsEnabled ? usage?.subscriptionCredits : nil
+    }
     public var notify80 = false
     public var notify100 = false
     public var perAccountMenu = false

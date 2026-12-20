@@ -10,6 +10,7 @@
 "Actualisation" = "Оновлення";
 "Actualiser" = "Оновити";
 "Afficher le pourcentage dans la barre" = "Показувати відсоток у смузі меню";
+"Afficher le solde de crédits des abonnements" = "Показувати залишок кредитів за підписками";
 "Ajouter un compte" = "Додати обліковий запис";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Додайте обліковий запис Claude або Codex у параметрах.";
 "Ajoutez un compte dans les réglages." = "Додайте обліковий запис у параметрах.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Офлайн — останні відомі значення";
 "Identité changée" = "Обліковий запис змінився";
 "Identité non vérifiée" = "Обліковий запис не підтверджено";
+"Illimité" = "Без обмежень";
 "Impossible de lire les services du trousseau" = "Не вдалося прочитати служби В’язки";
 "Impossible de lire ou écrire les réglages" = "Не вдалося прочитати або записати параметри";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Не вдалося змінити statusline. Перевірте папку та наявну резервну копію.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Відкривати під час входу";
 "Langue" = "Мова";
 "Le CLI a échoué" = "Помилка CLI";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Для перевірки балансу Claude може знадобитися додатковий запит до Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Віджет читає цей елемент, не змінюючи його.";
 "Limite de mesures dépassée" = "Перевищено ліміт вимірювань";
 "Lister les services" = "Показати служби";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Типовий сеанс CLI";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Якщо жодне з вибраних вікон недоступне, смуга меню показує найменше значення.";
 "Solde" = "Баланс";
+"Solde de crédits" = "Залишок кредитів";
 "Solde insuffisant pour appeler l’API" = "Недостатньо коштів для виклику API";
 "Soldes à leur propre échelle" = "Баланси у власному масштабі";
 "Sources supplémentaires" = "Додаткові джерела";

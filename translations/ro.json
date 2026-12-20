@@ -184,5 +184,9 @@
   "Chemin introuvable": "Calea nu a fost găsită",
   "Limite de mesures dépassée": "Limită de măsurători depășită",
   "Portée du serveur": "Datele întregului server",
-  "Serveur hors ligne": "Server deconectat"
+  "Serveur hors ligne": "Server deconectat",
+  "Afficher le solde de crédits des abonnements": "Afișează soldul creditelor din abonamente",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Verificarea soldului Claude poate necesita o solicitare suplimentară către Anthropic.",
+  "Solde de crédits": "Soldul creditelor",
+  "Illimité": "Nelimitat"
 }

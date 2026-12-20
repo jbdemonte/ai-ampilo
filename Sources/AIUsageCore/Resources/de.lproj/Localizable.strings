@@ -10,6 +10,7 @@
 "Actualisation" = "Aktualisierung";
 "Actualiser" = "Aktualisieren";
 "Afficher le pourcentage dans la barre" = "Prozentwert in der Menüleiste anzeigen";
+"Afficher le solde de crédits des abonnements" = "Guthaben der Abonnements anzeigen";
 "Ajouter un compte" = "Account hinzufügen";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Füge in den Einstellungen einen Claude- oder Codex-Account hinzu.";
 "Ajoutez un compte dans les réglages." = "Füge in den Einstellungen einen Account hinzu.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — zuletzt bekannte Werte";
 "Identité changée" = "Account-Identität geändert";
 "Identité non vérifiée" = "Account-Identität nicht bestätigt";
+"Illimité" = "Unbegrenzt";
 "Impossible de lire les services du trousseau" = "Schlüsselbunddienste konnten nicht gelesen werden";
 "Impossible de lire ou écrire les réglages" = "Einstellungen konnten nicht gelesen oder gespeichert werden";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Statuszeile konnte nicht geändert werden. Prüfe den Ordner und die vorhandene Sicherung.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Beim Anmelden starten";
 "Langue" = "Sprache";
 "Le CLI a échoué" = "CLI fehlgeschlagen";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Für das Claude-Guthaben kann eine zusätzliche Anfrage an Anthropic erforderlich sein.";
 "Le widget lit cet élément sans le modifier." = "Das Widget liest diesen Eintrag, ohne ihn zu ändern.";
 "Limite de mesures dépassée" = "Messwertlimit überschritten";
 "Lister les services" = "Dienste auflisten";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Standard-CLI-Sitzung";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Ist keiner der gewählten Zeiträume verfügbar, zeigt die Menüleiste den niedrigsten Wert.";
 "Solde" = "Guthaben";
+"Solde de crédits" = "Guthaben";
 "Solde insuffisant pour appeler l’API" = "Guthaben reicht nicht für den API-Aufruf";
 "Soldes à leur propre échelle" = "Guthaben mit eigener Skala";
 "Sources supplémentaires" = "Zusätzliche Quellen";

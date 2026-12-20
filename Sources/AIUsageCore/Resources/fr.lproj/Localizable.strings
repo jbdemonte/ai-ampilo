@@ -10,6 +10,7 @@
 "Actualisation" = "Actualisation";
 "Actualiser" = "Actualiser";
 "Afficher le pourcentage dans la barre" = "Afficher le pourcentage dans la barre";
+"Afficher le solde de crédits des abonnements" = "Afficher le solde de crédits des abonnements";
 "Ajouter un compte" = "Ajouter un compte";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Ajoutez un compte Claude ou Codex dans les réglages.";
 "Ajoutez un compte dans les réglages." = "Ajoutez un compte dans les réglages.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Hors ligne — dernières valeurs connues";
 "Identité changée" = "Identité changée";
 "Identité non vérifiée" = "Identité non vérifiée";
+"Illimité" = "Illimité";
 "Impossible de lire les services du trousseau" = "Impossible de lire les services du trousseau";
 "Impossible de lire ou écrire les réglages" = "Impossible de lire ou écrire les réglages";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Lancer à l’ouverture de session";
 "Langue" = "Langue";
 "Le CLI a échoué" = "Le CLI a échoué";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Le widget lit cet élément sans le modifier.";
 "Limite de mesures dépassée" = "Limite de mesures dépassée";
 "Lister les services" = "Lister les services";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Session CLI par défaut";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse.";
 "Solde" = "Solde";
+"Solde de crédits" = "Solde de crédits";
 "Solde insuffisant pour appeler l’API" = "Solde insuffisant pour appeler l’API";
 "Soldes à leur propre échelle" = "Soldes à leur propre échelle";
 "Sources supplémentaires" = "Sources supplémentaires";

@@ -10,6 +10,7 @@
 "Actualisation" = "Opdatering";
 "Actualiser" = "Opdater";
 "Afficher le pourcentage dans la barre" = "Vis procent på menulinjen";
+"Afficher le solde de crédits des abonnements" = "Vis kreditsaldo for abonnementer";
 "Ajouter un compte" = "Tilføj en konto";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Tilføj en Claude- eller Codex-konto i Indstillinger.";
 "Ajoutez un compte dans les réglages." = "Tilføj en konto i Indstillinger.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — senest kendte værdier";
 "Identité changée" = "Kontoens identitet er ændret";
 "Identité non vérifiée" = "Kontoens identitet er ikke bekræftet";
+"Illimité" = "Ubegrænset";
 "Impossible de lire les services du trousseau" = "Kan ikke læse tjenesterne i Nøglering";
 "Impossible de lire ou écrire les réglages" = "Kan ikke læse eller skrive indstillingerne";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Kan ikke ændre statusline. Kontroller mappen og den eksisterende sikkerhedskopi.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Åbn ved log ind";
 "Langue" = "Sprog";
 "Le CLI a échoué" = "CLI mislykkedes";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Kontrol af saldoen for Claude kan kræve en ekstra forespørgsel til Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Widgetten læser dette emne uden at ændre det.";
 "Limite de mesures dépassée" = "Målegrænse overskredet";
 "Lister les services" = "Vis tjenester";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Standard-CLI-session";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Hvis ingen af de valgte vinduer er tilgængelige, viser menulinjen den laveste værdi.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Kreditsaldo";
 "Solde insuffisant pour appeler l’API" = "Utilstrækkelig saldo til at kalde API’en";
 "Soldes à leur propre échelle" = "Saldoer på egen skala";
 "Sources supplémentaires" = "Yderligere kilder";

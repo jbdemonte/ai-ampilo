@@ -10,6 +10,7 @@
 "Actualisation" = "Atualização";
 "Actualiser" = "Atualizar";
 "Afficher le pourcentage dans la barre" = "Mostrar a porcentagem na barra de menus";
+"Afficher le solde de crédits des abonnements" = "Mostrar o saldo de créditos das assinaturas";
 "Ajouter un compte" = "Adicionar uma conta";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Adicione uma conta Claude ou Codex nos ajustes.";
 "Ajoutez un compte dans les réglages." = "Adicione uma conta nos ajustes.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — últimos valores conhecidos";
 "Identité changée" = "Identidade da conta alterada";
 "Identité non vérifiée" = "Identidade da conta não verificada";
+"Illimité" = "Ilimitado";
 "Impossible de lire les services du trousseau" = "Não foi possível ler os serviços das Chaves";
 "Impossible de lire ou écrire les réglages" = "Não foi possível ler ou salvar os ajustes";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Não foi possível alterar a linha de status. Verifique a pasta e o backup existente.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Abrir ao iniciar sessão";
 "Langue" = "Idioma";
 "Le CLI a échoué" = "A CLI falhou";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Consultar o saldo do Claude pode exigir uma solicitação adicional à Anthropic.";
 "Le widget lit cet élément sans le modifier." = "O widget lê este item sem modificá-lo.";
 "Limite de mesures dépassée" = "Limite de medições excedido";
 "Lister les services" = "Listar serviços";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Sessão CLI padrão";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Se nenhum dos períodos escolhidos estiver disponível, a barra mostra o menor valor.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Saldo de créditos";
 "Solde insuffisant pour appeler l’API" = "Saldo insuficiente para chamar a API";
 "Soldes à leur propre échelle" = "Saldos em escala própria";
 "Sources supplémentaires" = "Fontes adicionais";

@@ -46,6 +46,7 @@ public struct CachedAccountUsage: Codable, Sendable {
     public var hashedIdentity: ProviderIdentity
     public var balances: [Balance]?
     public var balanceAvailable: Bool?
+    public var subscriptionCredits: SubscriptionCredits?
     /// Last server reading, for the "dernière lecture" display after a restart. Optional: caches
     /// written before server accounts existed still decode.
     public var server: ServerSnapshot?
@@ -54,11 +55,12 @@ public struct CachedAccountUsage: Codable, Sendable {
         plan = usage.identity?.plan; tier = usage.identity?.tier
         hashedIdentity = knownIdentity ?? usage.providerIdentity.hashed
         balances = usage.balances; balanceAvailable = usage.balanceAvailable
+        subscriptionCredits = usage.subscriptionCredits
         server = usage.server
     }
     public var restored: AccountUsage {
         .init(accountId: accountId, identity: .init(plan: plan, tier: tier), windows: windows, fetchedAt: fetchedAt, source: source,
-              balances: balances, balanceAvailable: balanceAvailable, server: server)
+              balances: balances, balanceAvailable: balanceAvailable, subscriptionCredits: subscriptionCredits, server: server)
     }
 }
 public struct CacheDocument: Codable, Sendable {

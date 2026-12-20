@@ -9,6 +9,7 @@ private var fakeBinary: String { URL(fileURLWithPath: #filePath).deletingLastPat
         let account = Account(provider: .codex, configDirMode: .custom, configDir: URL(fileURLWithPath: "/tmp/" + mode))
         let usage = try await CodexRPCClient(timeout: 3).read(account: account, binary: fakeBinary)
         #expect(usage.windows.count == 3); #expect(usage.providerIdentity.accountId == "fixture-account-123")
+        #expect(usage.subscriptionCredits == .count(Decimal(25075) / 100))
     }
     @Test func timeoutIsBounded() async throws {
         let start = Date()

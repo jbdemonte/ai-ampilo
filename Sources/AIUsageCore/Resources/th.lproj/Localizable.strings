@@ -10,6 +10,7 @@
 "Actualisation" = "การรีเฟรช";
 "Actualiser" = "รีเฟรช";
 "Afficher le pourcentage dans la barre" = "แสดงเปอร์เซ็นต์ในแถบเมนู";
+"Afficher le solde de crédits des abonnements" = "แสดงยอดเครดิตคงเหลือของการสมัครสมาชิก";
 "Ajouter un compte" = "เพิ่มบัญชี";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "เพิ่มบัญชี Claude หรือ Codex ในการตั้งค่า";
 "Ajoutez un compte dans les réglages." = "เพิ่มบัญชีในการตั้งค่า";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "ออฟไลน์ — ค่าล่าสุดที่ทราบ";
 "Identité changée" = "ตัวตนบัญชีเปลี่ยนไป";
 "Identité non vérifiée" = "ยังไม่ได้ยืนยันตัวตนบัญชี";
+"Illimité" = "ไม่จำกัด";
 "Impossible de lire les services du trousseau" = "ไม่สามารถอ่านบริการในพวงกุญแจได้";
 "Impossible de lire ou écrire les réglages" = "ไม่สามารถอ่านหรือเขียนการตั้งค่าได้";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "ไม่สามารถแก้ไข statusline ได้ โปรดตรวจสอบโฟลเดอร์และข้อมูลสำรองที่มีอยู่";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "เปิดเมื่อเข้าสู่ระบบ";
 "Langue" = "ภาษา";
 "Le CLI a échoué" = "CLI ทำงานล้มเหลว";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "การตรวจสอบยอดคงเหลือของ Claude อาจต้องส่งคำขอเพิ่มเติมไปยัง Anthropic";
 "Le widget lit cet élément sans le modifier." = "วิดเจ็ตจะอ่านรายการนี้โดยไม่แก้ไข";
 "Limite de mesures dépassée" = "เกินขีดจำกัดการวัด";
 "Lister les services" = "แสดงรายการบริการ";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "เซสชัน CLI เริ่มต้น";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "หากไม่มีช่วงโควตาที่เลือกให้ใช้งาน แถบเมนูจะแสดงค่าต่ำสุด";
 "Solde" = "ยอดคงเหลือ";
+"Solde de crédits" = "ยอดเครดิตคงเหลือ";
 "Solde insuffisant pour appeler l’API" = "ยอดคงเหลือไม่พอสำหรับเรียกใช้ API";
 "Soldes à leur propre échelle" = "ยอดคงเหลือตามมาตราส่วนของตัวเอง";
 "Sources supplémentaires" = "แหล่งข้อมูลเพิ่มเติม";

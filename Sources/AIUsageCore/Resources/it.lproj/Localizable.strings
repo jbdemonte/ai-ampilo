@@ -10,6 +10,7 @@
 "Actualisation" = "Aggiornamento";
 "Actualiser" = "Aggiorna";
 "Afficher le pourcentage dans la barre" = "Mostra la percentuale nella barra dei menu";
+"Afficher le solde de crédits des abonnements" = "Mostra il saldo dei crediti degli abbonamenti";
 "Ajouter un compte" = "Aggiungi un account";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Aggiungi un account Claude o Codex nelle impostazioni.";
 "Ajoutez un compte dans les réglages." = "Aggiungi un account nelle impostazioni.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — ultimi valori noti";
 "Identité changée" = "Identità dell’account cambiata";
 "Identité non vérifiée" = "Identità dell’account non verificata";
+"Illimité" = "Illimitato";
 "Impossible de lire les services du trousseau" = "Impossibile leggere i servizi del portachiavi";
 "Impossible de lire ou écrire les réglages" = "Impossibile leggere o salvare le impostazioni";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Impossibile modificare la riga di stato. Controlla la cartella e il backup esistente.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Avvia al login";
 "Langue" = "Lingua";
 "Le CLI a échoué" = "Errore della CLI";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Per verificare il saldo di Claude potrebbe essere necessaria una richiesta aggiuntiva ad Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Il widget legge questo elemento senza modificarlo.";
 "Limite de mesures dépassée" = "Limite di misure superato";
 "Lister les services" = "Elenca i servizi";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Sessione CLI predefinita";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Se nessuno dei periodi scelti è disponibile, la barra mostra il valore più basso.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Saldo crediti";
 "Solde insuffisant pour appeler l’API" = "Saldo insufficiente per chiamare l’API";
 "Soldes à leur propre échelle" = "Saldi su scala propria";
 "Sources supplémentaires" = "Fonti aggiuntive";

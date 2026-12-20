@@ -62,7 +62,7 @@ import AIUsageCore
             let usage = store.states[account.id]?.usage
             let title = NSMutableAttributedString(string: " " + account.label, attributes: [.foregroundColor: NSColor.labelColor])
             // Computed before the showPercent block: the tooltip and the accessibility value use it even when percentages are hidden.
-            let values = usage?.balances == nil ? (usage?.menuBarValues(provider: account.provider, claudeWindows: store.settings.claudeMenuBarWindowsShown, at: store.now) ?? []) : []
+            let menu = SubscriptionMenu(usage: usage, provider: account.provider, settings: store.settings, now: store.now)
             if account.provider.isServer {
                 // No fictitious percentage for a server: the name plus a stale or error marker.
                 if let snapshot = usage?.server {
@@ -80,14 +80,16 @@ import AIUsageCore
                     } else {
                         title.append(NSAttributedString(string: " —", attributes: [.foregroundColor: NSColor.systemRed]))
                     }
-                } else if values.isEmpty {
-                    title.append(NSAttributedString(string: " —"))
                 } else {
                     title.append(NSAttributedString(string: " "))
-                    for (index, value) in values.enumerated() {
-                        if index > 0 { title.append(NSAttributedString(string: " - ", attributes: [.foregroundColor: NSColor.secondaryLabelColor])) }
-                        let color: NSColor = value.tone == .critical ? .systemRed : value.tone == .warning ? .systemOrange : .labelColor
-                        title.append(NSAttributedString(string: value.text, attributes: [.foregroundColor: color]))
+                    for part in menu.parts {
+                        let color: NSColor = switch part.tone {
+                        case .critical: .systemRed
+                        case .warning: .systemOrange
+                        case .normal: .labelColor
+                        case nil: .secondaryLabelColor
+                        }
+                        title.append(NSAttributedString(string: part.text, attributes: [.foregroundColor: color]))
                     }
                 }
             }
@@ -101,13 +103,8 @@ import AIUsageCore
                 item.button?.toolTip = account.displayName + " — " + summary
                 item.button?.setAccessibilityValue(summary)
             } else {
-                let resetNote = values.contains { $0.unconfirmed } ? " — " + L("Réinitialisation non confirmée") : ""
-                item.button?.toolTip = account.displayName + " — " + L("Quota restant") + resetNote
-                let spoken: String
-                if values.isEmpty { spoken = "—" + resetNote }
-                else if values[0].label == nil { spoken = values[0].text + resetNote }
-                else { spoken = values.map(spokenMenuBarValue).joined(separator: ", ") }
-                item.button?.setAccessibilityValue(spoken)
+                item.button?.toolTip = account.displayName + " — " + menu.individualHelp
+                item.button?.setAccessibilityValue(menu.individualValue)
             }
             item.button?.target = self; item.button?.action = #selector(toggleAccount(_:))
             item.button?.identifier = NSUserInterfaceItemIdentifier(account.id.uuidString)

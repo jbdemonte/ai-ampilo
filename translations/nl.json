@@ -184,5 +184,9 @@
   "Chemin introuvable": "Pad niet gevonden",
   "Limite de mesures dépassée": "Meetlimiet overschreden",
   "Portée du serveur": "Serverbrede gegevens",
-  "Serveur hors ligne": "Server offline"
+  "Serveur hors ligne": "Server offline",
+  "Afficher le solde de crédits des abonnements": "Kredietsaldo van abonnementen tonen",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Voor het opvragen van het Claude-saldo kan een extra verzoek aan Anthropic nodig zijn.",
+  "Solde de crédits": "Kredietsaldo",
+  "Illimité": "Onbeperkt"
 }

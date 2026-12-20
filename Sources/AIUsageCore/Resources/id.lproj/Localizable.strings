@@ -10,6 +10,7 @@
 "Actualisation" = "Penyegaran";
 "Actualiser" = "Segarkan";
 "Afficher le pourcentage dans la barre" = "Tampilkan persentase di bar menu";
+"Afficher le solde de crédits des abonnements" = "Tampilkan saldo kredit langganan";
 "Ajouter un compte" = "Tambah akun";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Tambahkan akun Claude atau Codex di Pengaturan.";
 "Ajoutez un compte dans les réglages." = "Tambahkan akun di Pengaturan.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — nilai terakhir yang diketahui";
 "Identité changée" = "Identitas akun berubah";
 "Identité non vérifiée" = "Identitas akun belum diverifikasi";
+"Illimité" = "Tanpa batas";
 "Impossible de lire les services du trousseau" = "Tidak dapat membaca layanan Rantai Kunci";
 "Impossible de lire ou écrire les réglages" = "Tidak dapat membaca atau menulis pengaturan";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Tidak dapat mengubah statusline. Periksa folder dan cadangan yang ada.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Buka saat masuk";
 "Langue" = "Bahasa";
 "Le CLI a échoué" = "CLI gagal";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Pemeriksaan saldo Claude mungkin memerlukan permintaan tambahan ke Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Widget membaca item ini tanpa mengubahnya.";
 "Limite de mesures dépassée" = "Batas pengukuran terlampaui";
 "Lister les services" = "Tampilkan daftar layanan";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Sesi CLI default";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Jika tidak ada jendela pilihan yang tersedia, bar menu menampilkan nilai terendah.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Saldo kredit";
 "Solde insuffisant pour appeler l’API" = "Saldo tidak cukup untuk memanggil API";
 "Soldes à leur propre échelle" = "Saldo dalam skala masing-masing";
 "Sources supplémentaires" = "Sumber tambahan";

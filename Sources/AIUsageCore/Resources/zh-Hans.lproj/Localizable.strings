@@ -10,6 +10,7 @@
 "Actualisation" = "刷新";
 "Actualiser" = "刷新";
 "Afficher le pourcentage dans la barre" = "在菜单栏中显示百分比";
+"Afficher le solde de crédits des abonnements" = "显示订阅的点数余额";
 "Ajouter un compte" = "添加账户";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "请在设置中添加 Claude 或 Codex 账户。";
 "Ajoutez un compte dans les réglages." = "请在设置中添加账户。";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "离线 — 上次已知的数值";
 "Identité changée" = "账户身份已更改";
 "Identité non vérifiée" = "账户身份未验证";
+"Illimité" = "无限制";
 "Impossible de lire les services du trousseau" = "无法读取钥匙串服务";
 "Impossible de lire ou écrire les réglages" = "无法读取或写入设置";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "无法修改 statusline。请检查文件夹和现有备份。";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "登录时打开";
 "Langue" = "语言";
 "Le CLI a échoué" = "CLI 运行失败";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "查询 Claude 余额时可能需要向 Anthropic 发送额外请求。";
 "Le widget lit cet élément sans le modifier." = "小组件只读取此项目，不会修改它。";
 "Limite de mesures dépassée" = "超出测量上限";
 "Lister les services" = "列出服务";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "默认 CLI 会话";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "如果所选周期都不可用，菜单栏将显示最低值。";
 "Solde" = "余额";
+"Solde de crédits" = "点数余额";
 "Solde insuffisant pour appeler l’API" = "余额不足，无法调用 API";
 "Soldes à leur propre échelle" = "余额按自身刻度";
 "Sources supplémentaires" = "其他来源";

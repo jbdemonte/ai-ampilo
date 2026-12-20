@@ -34,8 +34,10 @@ public struct StatuslineSnapshot: Codable, Sendable {
             else { result.windows.append(window) }
         }
         result.source = "claude-statusline"
-        // Retained scoped windows still have the OAuth timestamp; do not claim they were refreshed by the hook.
-        if result.windows.allSatisfy({ old in windows.contains { $0.id == old.id } }) { result.fetchedAt = fetchedAt }
+        // The hook refreshes neither prepaid credits nor retained scoped windows.
+        if result.subscriptionCredits == nil, result.windows.allSatisfy({ old in windows.contains { $0.id == old.id } }) {
+            result.fetchedAt = fetchedAt
+        }
         return result
     }
 }

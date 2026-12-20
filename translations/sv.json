@@ -184,5 +184,9 @@
   "Chemin introuvable": "Sökvägen hittades inte",
   "Limite de mesures dépassée": "Mätgränsen har överskridits",
   "Portée du serveur": "Data för hela servern",
-  "Serveur hors ligne": "Servern är offline"
+  "Serveur hors ligne": "Servern är offline",
+  "Afficher le solde de crédits des abonnements": "Visa kreditsaldo för prenumerationer",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "För att kontrollera saldot för Claude kan en extra förfrågan till Anthropic behövas.",
+  "Solde de crédits": "Kreditsaldo",
+  "Illimité": "Obegränsat"
 }

@@ -184,5 +184,9 @@
   "Chemin introuvable": "Không tìm thấy đường dẫn",
   "Limite de mesures dépassée": "Vượt giới hạn số đo",
   "Portée du serveur": "Dữ liệu toàn máy chủ",
-  "Serveur hors ligne": "Máy chủ ngoại tuyến"
+  "Serveur hors ligne": "Máy chủ ngoại tuyến",
+  "Afficher le solde de crédits des abonnements": "Hiển thị số dư tín dụng của các gói đăng ký",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Việc kiểm tra số dư Claude có thể cần gửi thêm một yêu cầu đến Anthropic.",
+  "Solde de crédits": "Số dư tín dụng",
+  "Illimité": "Không giới hạn"
 }

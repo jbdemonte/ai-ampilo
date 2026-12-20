@@ -184,5 +184,9 @@
   "Chemin introuvable": "Fant ikke banen",
   "Limite de mesures dépassée": "Målegrense overskredet",
   "Portée du serveur": "Data for hele serveren",
-  "Serveur hors ligne": "Server frakoblet"
+  "Serveur hors ligne": "Server frakoblet",
+  "Afficher le solde de crédits des abonnements": "Vis kredittsaldo for abonnementer",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Det kan være nødvendig med en ekstra forespørsel til Anthropic for å sjekke Claude-saldoen.",
+  "Solde de crédits": "Kredittsaldo",
+  "Illimité": "Ubegrenset"
 }

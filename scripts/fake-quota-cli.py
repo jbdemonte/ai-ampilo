@@ -61,6 +61,7 @@ for method in expected:
         result = {"isAuthenticated": mode != "loggedout", "login": "fixture-user", "host": "github.com"}
     elif method == "_x.ai/billing":
         result = {"subscription_tier": "SuperGrok", "config": {"creditUsagePercent": 87, "currentPeriod": {"type": "USAGE_PERIOD_TYPE_WEEKLY", "end": "2030-01-01T00:00:00Z"}}}
+        result["config"]["prepaidBalance"] = {"val": 800}
     else:
         result = {"quotaSnapshots": {"premium_interactions": {"remainingPercentage": 13, "resetDate": "2030-01-01T00:00:00Z"}}}
     send({"id": request["id"], "result": result})

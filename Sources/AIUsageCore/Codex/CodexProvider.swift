@@ -8,8 +8,28 @@ public struct CodexAccountResponse: Decodable, Sendable {
     public var account: Info?
 }
 public struct CodexRateLimits: Decodable, Sendable {
+    struct Credits: Decodable, Sendable {
+        let value: SubscriptionCredits?
+        private enum CodingKeys: CodingKey { case hasCredits, unlimited, balance }
+
+        // Credit metadata is optional. Unexpected types must not invalidate rate limits.
+        init(from decoder: Decoder) {
+            guard let fields = try? decoder.container(keyedBy: CodingKeys.self) else { value = nil; return }
+            if (try? fields.decode(Bool.self, forKey: .unlimited)) == true {
+                value = .unlimited
+            } else if (try? fields.decode(Bool.self, forKey: .hasCredits)) == true,
+                      let raw = try? fields.decode(String.self, forKey: .balance),
+                      raw.utf8.count <= 40, raw.range(of: #"^-?[0-9]+(\.[0-9]+)?\z"#, options: .regularExpression) != nil,
+                      let amount = Decimal(string: raw, locale: Locale(identifier: "en_US_POSIX")) {
+                value = .count(amount)
+            } else {
+                value = nil
+            }
+        }
+    }
     public struct Window: Decodable, Sendable { public var usedPercent: Double; public var windowDurationMins: Int?; public var resetsAt: Double? }
     public struct Snapshot: Decodable, Sendable {
+        var credits: Credits?
         public var limitId: String?; public var limitName: String?
         public var primary: Window?; public var secondary: Window?
         public var rateLimitReachedType: String?; public var planType: String?; public var spendControlReached: Bool?
@@ -18,6 +38,9 @@ public struct CodexRateLimits: Decodable, Sendable {
     public var rateLimitsByLimitId: [String: Snapshot]?
     public var ordinaryUsageAllowed: Bool?
     public var accountId: String?
+    var subscriptionCredits: SubscriptionCredits? {
+        (rateLimits.credits ?? rateLimitsByLimitId?["codex"]?.credits)?.value
+    }
 }
 public enum CodexRateLimitsMapper {
     public static func map(_ response: CodexRateLimits) -> [UsageWindow] {
@@ -65,7 +88,8 @@ public actor CodexRPCClient {
         do {
             let response: CodexRateLimits = try await request("account/rateLimits/read", params: #"{"excludeResetCreditDetails":true}"#)
             return .init(accountId: account.id, identity: .init(email: info.email, plan: info.planType ?? response.rateLimits.planType),
-                         windows: CodexRateLimitsMapper.map(response), source: "codex-rpc", providerIdentity: .init(accountId: response.accountId, email: info.email))
+                         windows: CodexRateLimitsMapper.map(response), source: "codex-rpc", providerIdentity: .init(accountId: response.accountId, email: info.email),
+                         subscriptionCredits: response.subscriptionCredits)
         } catch {
             if var failure = error as? ProviderFailure { failure.identity = identity; throw failure }
             throw ProviderFailure(error as? ErrorKind ?? .network, identity: identity)

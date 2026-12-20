@@ -184,5 +184,9 @@
   "Chemin introuvable": "Polkua ei löytynyt",
   "Limite de mesures dépassée": "Mittausraja ylittyi",
   "Portée du serveur": "Koko palvelimen tiedot",
-  "Serveur hors ligne": "Palvelin ei ole verkossa"
+  "Serveur hors ligne": "Palvelin ei ole verkossa",
+  "Afficher le solde de crédits des abonnements": "Näytä tilausten krediittisaldot",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Clauden saldon tarkistaminen voi edellyttää lisäpyyntöä Anthropicille.",
+  "Solde de crédits": "Krediittisaldo",
+  "Illimité": "Rajaton"
 }

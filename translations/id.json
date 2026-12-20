@@ -184,5 +184,9 @@
   "Chemin introuvable": "Jalur tidak ditemukan",
   "Limite de mesures dépassée": "Batas pengukuran terlampaui",
   "Portée du serveur": "Data seluruh server",
-  "Serveur hors ligne": "Server luring"
+  "Serveur hors ligne": "Server luring",
+  "Afficher le solde de crédits des abonnements": "Tampilkan saldo kredit langganan",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Pemeriksaan saldo Claude mungkin memerlukan permintaan tambahan ke Anthropic.",
+  "Solde de crédits": "Saldo kredit",
+  "Illimité": "Tanpa batas"
 }

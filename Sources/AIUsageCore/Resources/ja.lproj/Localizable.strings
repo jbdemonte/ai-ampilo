@@ -10,6 +10,7 @@
 "Actualisation" = "更新";
 "Actualiser" = "更新";
 "Afficher le pourcentage dans la barre" = "メニューバーにパーセントを表示";
+"Afficher le solde de crédits des abonnements" = "サブスクリプションのクレジット残高を表示";
 "Ajouter un compte" = "アカウントを追加";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "設定でClaudeまたはCodexのアカウントを追加してください。";
 "Ajoutez un compte dans les réglages." = "設定でアカウントを追加してください。";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "オフライン — 最後に取得した値";
 "Identité changée" = "アカウントが変更されました";
 "Identité non vérifiée" = "アカウントを確認できません";
+"Illimité" = "無制限";
 "Impossible de lire les services du trousseau" = "キーチェーンのサービスを読み取れません";
 "Impossible de lire ou écrire les réglages" = "設定を読み書きできません";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "statuslineを変更できません。フォルダと既存のバックアップを確認してください。";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "ログイン時に開く";
 "Langue" = "言語";
 "Le CLI a échoué" = "CLIの実行に失敗しました";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Claude の残高を確認するために Anthropic への追加リクエストが必要になる場合があります。";
 "Le widget lit cet élément sans le modifier." = "ウィジェットはこの項目を読み取るだけで、変更しません。";
 "Limite de mesures dépassée" = "測定数の上限を超えました";
 "Lister les services" = "サービスを一覧表示";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "デフォルトのCLIセッション";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "選択した期間がどれも利用できない場合、メニューバーには最も低い値が表示されます。";
 "Solde" = "残高";
+"Solde de crédits" = "クレジット残高";
 "Solde insuffisant pour appeler l’API" = "残高不足のためAPIを呼び出せません";
 "Soldes à leur propre échelle" = "残高は独自のスケール";
 "Sources supplémentaires" = "追加のソース";

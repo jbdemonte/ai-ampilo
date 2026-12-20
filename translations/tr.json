@@ -184,5 +184,9 @@
   "Chemin introuvable": "Yol bulunamadı",
   "Limite de mesures dépassée": "Ölçüm sınırı aşıldı",
   "Portée du serveur": "Sunucu geneli verileri",
-  "Serveur hors ligne": "Sunucu çevrimdışı"
+  "Serveur hors ligne": "Sunucu çevrimdışı",
+  "Afficher le solde de crédits des abonnements": "Aboneliklerin kredi bakiyesini göster",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Claude bakiyesini kontrol etmek için Anthropic’e ek bir istek gönderilmesi gerekebilir.",
+  "Solde de crédits": "Kredi bakiyesi",
+  "Illimité": "Sınırsız"
 }

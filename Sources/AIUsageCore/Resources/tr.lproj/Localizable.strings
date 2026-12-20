@@ -10,6 +10,7 @@
 "Actualisation" = "Yenileme";
 "Actualiser" = "Yenile";
 "Afficher le pourcentage dans la barre" = "Yüzdeyi menü çubuğunda göster";
+"Afficher le solde de crédits des abonnements" = "Aboneliklerin kredi bakiyesini göster";
 "Ajouter un compte" = "Hesap ekle";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Ayarlar’dan bir Claude veya Codex hesabı ekleyin.";
 "Ajoutez un compte dans les réglages." = "Ayarlar’dan bir hesap ekleyin.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Çevrimdışı — bilinen son değerler";
 "Identité changée" = "Hesap kimliği değişti";
 "Identité non vérifiée" = "Hesap kimliği doğrulanmadı";
+"Illimité" = "Sınırsız";
 "Impossible de lire les services du trousseau" = "Anahtar Zinciri servisleri okunamıyor";
 "Impossible de lire ou écrire les réglages" = "Ayarlar okunamıyor veya yazılamıyor";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Statusline değiştirilemiyor. Klasörü ve mevcut yedeği denetleyin.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Girişte aç";
 "Langue" = "Dil";
 "Le CLI a échoué" = "CLI başarısız oldu";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Claude bakiyesini kontrol etmek için Anthropic’e ek bir istek gönderilmesi gerekebilir.";
 "Le widget lit cet élément sans le modifier." = "Widget bu öğeyi değiştirmeden okur.";
 "Limite de mesures dépassée" = "Ölçüm sınırı aşıldı";
 "Lister les services" = "Servisleri listele";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Varsayılan CLI oturumu";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Seçilen pencerelerin hiçbiri kullanılamıyorsa menü çubuğu en düşük değeri gösterir.";
 "Solde" = "Bakiye";
+"Solde de crédits" = "Kredi bakiyesi";
 "Solde insuffisant pour appeler l’API" = "API’yi çağırmak için bakiye yetersiz";
 "Soldes à leur propre échelle" = "Bakiyeler kendi ölçeklerinde";
 "Sources supplémentaires" = "Ek kaynaklar";

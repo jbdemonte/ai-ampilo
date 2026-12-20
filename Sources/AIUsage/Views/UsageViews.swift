@@ -13,6 +13,51 @@ func spokenMenuBarValue(_ v: MenuBarValue) -> String {
         + (v.unconfirmed ? " — " + L("Réinitialisation non confirmée") : "")
 }
 
+/// Shared by the SwiftUI menu bar and the AppKit item for an individual subscription.
+struct SubscriptionMenu {
+    let quotas: [MenuBarValue]
+    let credits: SubscriptionCredits?
+
+    init(usage: AccountUsage?, provider: Provider, settings: AIUsageCore.Settings, now: Date) {
+        quotas = usage?.menuBarValues(provider: provider, claudeWindows: settings.claudeMenuBarWindowsShown, at: now) ?? []
+        credits = settings.visibleCredits(usage)
+    }
+
+    /// A nil tone marks a separator. Both views keep their own native colors.
+    var parts: [(text: String, tone: MenuBarTone?)] {
+        var result: [(String, MenuBarTone?)] = []
+        for quota in quotas {
+            if !result.isEmpty { result.append((" - ", nil)) }
+            result.append((quota.text, quota.tone))
+        }
+        if let credits {
+            if !result.isEmpty { result.append((" · ", nil)) }
+            result.append((credits.formatted(compact: true), .normal))
+        }
+        return result.isEmpty ? [("—", .normal)] : result
+    }
+
+    private var resetNote: String {
+        quotas.contains { $0.unconfirmed } ? " — " + L("Réinitialisation non confirmée") : ""
+    }
+    private var creditSummary: String? {
+        credits.map { L("Solde de crédits") + " " + $0.formatted() }
+    }
+    var summary: String {
+        var phrases = quotas.map(spokenMenuBarValue)
+        if let creditSummary { phrases.append(creditSummary) }
+        return phrases.isEmpty ? "—" : phrases.joined(separator: ", ")
+    }
+    var individualValue: String {
+        if credits == nil, let first = quotas.first, first.label == nil { return first.text + resetNote }
+        return summary
+    }
+    var individualHelp: String {
+        if quotas.isEmpty, let creditSummary { return creditSummary }
+        return L("Quota restant") + resetNote + (creditSummary.map { " — " + $0 } ?? "")
+    }
+}
+
 struct DeferredRefreshLabel: View {
     let until: Date
     var body: some View {
@@ -63,13 +108,15 @@ struct MenuBarLabel: View {
                     result = result + Text("—").foregroundColor(.red)
                 }
             } else {
-                let values = usage?.menuBarValues(provider: account.provider, claudeWindows: store.settings.claudeMenuBarWindowsShown, at: store.now) ?? []
-                if values.isEmpty { result = result + Text("—") }
-                else {
-                    for (index, value) in values.enumerated() {
-                        if index > 0 { result = result + Text(" - ").foregroundColor(.secondary) }
-                        result = result + Text(value.text).foregroundColor(value.tone == .critical ? .red : value.tone == .warning ? .orange : .primary)
+                let menu = SubscriptionMenu(usage: usage, provider: account.provider, settings: store.settings, now: store.now)
+                for part in menu.parts {
+                    let color: Color = switch part.tone {
+                    case .critical: .red
+                    case .warning: .orange
+                    case .normal: .primary
+                    case nil: .secondary
                     }
+                    result = result + Text(part.text).foregroundColor(color)
                 }
             }
         }
@@ -91,8 +138,8 @@ struct MenuBarLabel: View {
             if account.provider.isServer {
                 return account.displayName + ": " + serverSpokenSummary(usage, stale: store.states[account.id]?.isOK != true)
             }
-            let values = usage?.menuBarValues(provider: account.provider, claudeWindows: store.settings.claudeMenuBarWindowsShown, at: store.now) ?? []
-            return account.displayName + ": " + (values.isEmpty ? "—" : values.map(spokenMenuBarValue).joined(separator: ", "))
+            let menu = SubscriptionMenu(usage: usage, provider: account.provider, settings: store.settings, now: store.now)
+            return account.displayName + ": " + menu.summary
         }.joined(separator: "; ")
     }
 }
@@ -154,13 +201,22 @@ struct AccountSection: View {
                         Text(L("Solde insuffisant pour appeler l’API")).font(.caption).foregroundStyle(.red)
                     }
                 } else {
+                    let credits = store.settings.visibleCredits(usage)
                     if usage.identity?.plan == "apiKey" { Text(L("Compte API, pas de quota d’abonnement")).font(.caption).foregroundStyle(.secondary) }
-                    else if usage.windows.isEmpty { Text(L("Aucune fenêtre de quota disponible")).font(.caption).foregroundStyle(.secondary) }
+                    else if usage.windows.isEmpty && credits == nil { Text(L("Aucune fenêtre de quota disponible")).font(.caption).foregroundStyle(.secondary) }
                     ForEach(Array(usage.windows.enumerated()), id: \.element.id) { index, window in
                         if let group = window.group, index == 0 || usage.windows[index - 1].group != group {
                             Text(group).font(.caption2.weight(.medium)).foregroundStyle(.secondary).padding(.top, 2)
                         }
                         GaugeRow(window: window, now: store.now).opacity(state?.isOK == true ? 1 : 0.6)
+                    }
+                    if let credits {
+                        HStack(spacing: 4) {
+                            Text(L("Solde de crédits"))
+                            Spacer(minLength: 2)
+                            Text(credits.formatted()).monospacedDigit()
+                        }.font(.caption).opacity(state?.isOK == true ? 1 : 0.6)
+                            .accessibilityElement(children: .combine)
                     }
                 }
                 HStack(spacing: 4) {

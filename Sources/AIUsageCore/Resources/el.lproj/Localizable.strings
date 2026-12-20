@@ -10,6 +10,7 @@
 "Actualisation" = "Ανανέωση";
 "Actualiser" = "Ανανέωση";
 "Afficher le pourcentage dans la barre" = "Εμφάνιση ποσοστού στη γραμμή μενού";
+"Afficher le solde de crédits des abonnements" = "Εμφάνιση υπολοίπου πιστώσεων συνδρομών";
 "Ajouter un compte" = "Προσθήκη λογαριασμού";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Προσθέστε έναν λογαριασμό Claude ή Codex στις Ρυθμίσεις.";
 "Ajoutez un compte dans les réglages." = "Προσθέστε έναν λογαριασμό στις Ρυθμίσεις.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Εκτός σύνδεσης — τελευταίες γνωστές τιμές";
 "Identité changée" = "Η ταυτότητα λογαριασμού άλλαξε";
 "Identité non vérifiée" = "Η ταυτότητα λογαριασμού δεν επαληθεύτηκε";
+"Illimité" = "Χωρίς όριο";
 "Impossible de lire les services du trousseau" = "Αδυναμία ανάγνωσης των υπηρεσιών της Κλειδοθήκης";
 "Impossible de lire ou écrire les réglages" = "Αδυναμία ανάγνωσης ή εγγραφής των ρυθμίσεων";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Αδυναμία αλλαγής του statusline. Ελέγξτε τον φάκελο και το υπάρχον αντίγραφο ασφαλείας.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Άνοιγμα κατά τη σύνδεση";
 "Langue" = "Γλώσσα";
 "Le CLI a échoué" = "Το CLI απέτυχε";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Ο έλεγχος του υπολοίπου του Claude ενδέχεται να απαιτεί πρόσθετο αίτημα προς την Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Το widget διαβάζει αυτό το στοιχείο χωρίς να το τροποποιεί.";
 "Limite de mesures dépassée" = "Υπέρβαση ορίου μετρήσεων";
 "Lister les services" = "Λίστα υπηρεσιών";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Προεπιλεγμένη συνεδρία CLI";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Αν κανένα από τα επιλεγμένα παράθυρα δεν είναι διαθέσιμο, η γραμμή μενού εμφανίζει τη χαμηλότερη τιμή.";
 "Solde" = "Υπόλοιπο";
+"Solde de crédits" = "Υπόλοιπο πιστώσεων";
 "Solde insuffisant pour appeler l’API" = "Ανεπαρκές υπόλοιπο για κλήση του API";
 "Soldes à leur propre échelle" = "Υπόλοιπα στη δική τους κλίμακα";
 "Sources supplémentaires" = "Πρόσθετες πηγές";

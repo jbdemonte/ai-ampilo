@@ -26,7 +26,8 @@ public actor UsageEngine {
         if let gate = gates[account.id] { return gate }
         let gate = RateGate(provider: account.provider); gates[account.id] = gate; return gate
     }
-    public func refresh(account: Account, settings: Settings, reason: RefreshReason) async -> FetchOutcome {
+    public func refresh(account: Account, settings: Settings, reason: RefreshReason,
+                        creditsStillEnabled: @escaping @Sendable () async -> Bool = { true }) async -> FetchOutcome {
         if account.provider == .cursor && account.cursorWebUsageEnabled != true { return .failure(.init(.permissionRequired)) }
         if account.provider == .server { return await refreshServer(account: account, settings: settings, reason: reason) }
         let gate = gate(account)
@@ -47,9 +48,17 @@ public actor UsageEngine {
             let provider: any UsageProvider = switch account.provider {
             case .claude: claude; case .codex: codex; case .gemini: gemini; case .grok: grok; case .copilot: copilot; case .cursor: cursor; case .deepseek: deepseek; case .server: server
             }
+            let deadline = ContinuousClock.now + .seconds(45)
             let usage = try await withThrowingTaskGroup(of: AccountUsage.self) { group in
-                group.addTask { try await provider.fetch(account: account, binary: binary, includeExtras: settings.extraUsage, forceIdentity: reason == .account) }
-                group.addTask { try await Task.sleep(for: .seconds(45)); throw ErrorKind.timeout }
+                group.addTask { [claude] in
+                    if account.provider == .claude, settings.subscriptionCreditsEnabled {
+                        let credits = ClaudeProvider.CreditRequest(gate: gate, deadline: deadline, stillEnabled: creditsStillEnabled)
+                        return try await claude.fetch(account: account, binary: binary, includeExtras: settings.extraUsage,
+                                                      forceIdentity: reason == .account, credits: credits)
+                    }
+                    return try await provider.fetch(account: account, binary: binary, includeExtras: settings.extraUsage, forceIdentity: reason == .account)
+                }
+                group.addTask { try await Task.sleep(until: deadline, clock: .continuous); throw ErrorKind.timeout }
                 defer { group.cancelAll() }
                 return try await group.next()!
             }

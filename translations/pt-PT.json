@@ -184,5 +184,9 @@
   "Chemin introuvable": "Caminho não encontrado",
   "Limite de mesures dépassée": "Limite de medições excedido",
   "Portée du serveur": "Dados do servidor",
-  "Serveur hors ligne": "Servidor desligado"
+  "Serveur hors ligne": "Servidor desligado",
+  "Afficher le solde de crédits des abonnements": "Mostrar o saldo de créditos das subscrições",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Consultar o saldo do Claude pode exigir um pedido adicional à Anthropic.",
+  "Solde de crédits": "Saldo de créditos",
+  "Illimité": "Ilimitado"
 }

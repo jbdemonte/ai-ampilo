@@ -47,6 +47,13 @@ struct GeneralTab: View {
                     ForEach([60, 120, 300, 600, 900, 1800], id: \.self) { seconds in Text("\(seconds / 60) min").tag(Double(seconds)) }
                 }
                 Toggle(L("Afficher le pourcentage dans la barre"), isOn: $store.settings.showPercent)
+                Toggle(isOn: $store.settings.subscriptionCreditsEnabled) {
+                    Text(L("Afficher le solde de crédits des abonnements"))
+                    if store.accounts.contains(where: { $0.provider == .claude }) {
+                        Text(L("Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic."))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
                 Toggle(L("Un élément de barre par compte"), isOn: $store.settings.perAccountMenu)
             }
             if store.accounts.contains(where: { $0.provider == .claude }) {

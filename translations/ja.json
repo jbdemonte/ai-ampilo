@@ -184,5 +184,9 @@
   "Chemin introuvable": "パスが見つかりません",
   "Limite de mesures dépassée": "測定数の上限を超えました",
   "Portée du serveur": "サーバー全体のデータ",
-  "Serveur hors ligne": "サーバーはオフラインです"
+  "Serveur hors ligne": "サーバーはオフラインです",
+  "Afficher le solde de crédits des abonnements": "サブスクリプションのクレジット残高を表示",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Claude の残高を確認するために Anthropic への追加リクエストが必要になる場合があります。",
+  "Solde de crédits": "クレジット残高",
+  "Illimité": "無制限"
 }

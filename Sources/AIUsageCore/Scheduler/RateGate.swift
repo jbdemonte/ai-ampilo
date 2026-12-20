@@ -15,12 +15,13 @@ public actor RateGate {
         minimum = provider.minimumInterval; self.now = now; self.jitter = jitter
     }
     public func authorizeRenewedRetry() { retryCredit = true }
-    /// A shared-origin rate limit reported alongside otherwise successful reads: extends the hard
+    /// A rate limit reported alongside otherwise successful reads: extends the hard
     /// pause without counting toward the failure backoff.
     public func applyLimitation(retryAfter: TimeInterval?) {
         let until = now().addingTimeInterval(max(600, retryAfter ?? 600) * (1 + jitter() * 0.1))
         hardUntil = max(hardUntil, until)
     }
+    func applyPolicyPause() { hardUntil = max(hardUntil, now().addingTimeInterval(21600)) }
     public func begin(_ reason: RefreshReason) -> Bool {
         let date = now()
         guard !busy, date >= hardUntil else { return false }
@@ -35,7 +36,7 @@ public actor RateGate {
         guard let error else { failures = 0; softUntil = .distantPast; return }
         switch error.kind {
         case .rateLimited: hardUntil = now().addingTimeInterval(max(600, error.retryAfter ?? 600) * (1 + jitter() * 0.1))
-        case .policy: hardUntil = now().addingTimeInterval(21600)
+        case .policy: applyPolicyPause()
         case .network, .server, .timeout, .process, .accessDenied:
             failures += 1
             softUntil = now().addingTimeInterval(Backoff.delay(interval: interval, failures: failures, jitter: jitter()))

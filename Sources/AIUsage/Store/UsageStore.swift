@@ -201,7 +201,11 @@ enum ServerTestFailure: Error {
         guard active[account.id] == nil, renewals[account.id] == nil, !stopping,
               !editingAPIKeys.contains(account.id), accounts.contains(account) else { return }
         let settings = settings
-        let task = Task { await engine.refresh(account: account, settings: settings, reason: reason) }
+        let task = Task { [engine, weak self] in
+            await engine.refresh(account: account, settings: settings, reason: reason) { [weak self] in
+                await self?.settings.subscriptionCreditsEnabled == true
+            }
+        }
         active[account.id] = task
         let result = await task.value
         guard active[account.id] == task else { return }

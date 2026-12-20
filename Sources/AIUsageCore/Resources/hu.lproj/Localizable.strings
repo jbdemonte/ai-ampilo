@@ -10,6 +10,7 @@
 "Actualisation" = "Frissítés";
 "Actualiser" = "Frissítés";
 "Afficher le pourcentage dans la barre" = "Százalék megjelenítése a menüsoron";
+"Afficher le solde de crédits des abonnements" = "Az előfizetések kreditegyenlegének megjelenítése";
 "Ajouter un compte" = "Fiók hozzáadása";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Adjon hozzá egy Claude- vagy Codex-fiókot a Beállításokban.";
 "Ajoutez un compte dans les réglages." = "Adjon hozzá egy fiókot a Beállításokban.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — utolsó ismert értékek";
 "Identité changée" = "A fiók azonossága megváltozott";
 "Identité non vérifiée" = "A fiók azonossága nincs ellenőrizve";
+"Illimité" = "Korlátlan";
 "Impossible de lire les services du trousseau" = "A kulcskarika szolgáltatásai nem olvashatók";
 "Impossible de lire ou écrire les réglages" = "A beállítások nem olvashatók vagy írhatók";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "A statusline nem módosítható. Ellenőrizze a mappát és a meglévő biztonsági mentést.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Megnyitás bejelentkezéskor";
 "Langue" = "Nyelv";
 "Le CLI a échoué" = "A CLI futása sikertelen";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "A Claude-egyenleg lekéréséhez további kérésre lehet szükség az Anthropic felé.";
 "Le widget lit cet élément sans le modifier." = "A widget módosítás nélkül olvassa ezt az elemet.";
 "Limite de mesures dépassée" = "Mérési korlát túllépve";
 "Lister les services" = "Szolgáltatások listázása";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Alapértelmezett CLI-munkamenet";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Ha egyik kiválasztott ablak sem érhető el, a menüsor a legalacsonyabb értéket mutatja.";
 "Solde" = "Egyenleg";
+"Solde de crédits" = "Kreditegyenleg";
 "Solde insuffisant pour appeler l’API" = "Nincs elég egyenleg az API hívásához";
 "Soldes à leur propre échelle" = "Egyenlegek saját skálájukon";
 "Sources supplémentaires" = "További források";

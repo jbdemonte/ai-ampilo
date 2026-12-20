@@ -184,5 +184,9 @@
   "Chemin introuvable": "Cesta nenalezena",
   "Limite de mesures dépassée": "Překročen limit měření",
   "Portée du serveur": "Data celého serveru",
-  "Serveur hors ligne": "Server je offline"
+  "Serveur hors ligne": "Server je offline",
+  "Afficher le solde de crédits des abonnements": "Zobrazit zůstatek kreditů předplatného",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Zjištění zůstatku u Claude může vyžadovat další požadavek na Anthropic.",
+  "Solde de crédits": "Zůstatek kreditů",
+  "Illimité": "Bez omezení"
 }

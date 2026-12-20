@@ -184,5 +184,9 @@
   "Chemin introuvable": "Η διαδρομή δεν βρέθηκε",
   "Limite de mesures dépassée": "Υπέρβαση ορίου μετρήσεων",
   "Portée du serveur": "Δεδομένα όλου του διακομιστή",
-  "Serveur hors ligne": "Διακομιστής εκτός σύνδεσης"
+  "Serveur hors ligne": "Διακομιστής εκτός σύνδεσης",
+  "Afficher le solde de crédits des abonnements": "Εμφάνιση υπολοίπου πιστώσεων συνδρομών",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Ο έλεγχος του υπολοίπου του Claude ενδέχεται να απαιτεί πρόσθετο αίτημα προς την Anthropic.",
+  "Solde de crédits": "Υπόλοιπο πιστώσεων",
+  "Illimité": "Χωρίς όριο"
 }

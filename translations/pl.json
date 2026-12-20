@@ -184,5 +184,9 @@
   "Chemin introuvable": "Nie znaleziono ścieżki",
   "Limite de mesures dépassée": "Przekroczono limit pomiarów",
   "Portée du serveur": "Dane całego serwera",
-  "Serveur hors ligne": "Serwer offline"
+  "Serveur hors ligne": "Serwer offline",
+  "Afficher le solde de crédits des abonnements": "Pokazuj saldo kredytów subskrypcji",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Sprawdzenie salda Claude może wymagać dodatkowego zapytania do Anthropic.",
+  "Solde de crédits": "Saldo kredytów",
+  "Illimité": "Bez limitu"
 }

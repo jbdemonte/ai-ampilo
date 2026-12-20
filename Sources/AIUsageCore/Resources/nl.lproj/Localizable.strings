@@ -10,6 +10,7 @@
 "Actualisation" = "Vernieuwen";
 "Actualiser" = "Vernieuw";
 "Afficher le pourcentage dans la barre" = "Toon percentage in menubalk";
+"Afficher le solde de crédits des abonnements" = "Kredietsaldo van abonnementen tonen";
 "Ajouter un compte" = "Voeg account toe";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Voeg een Claude- of Codex-account toe in de instellingen.";
 "Ajoutez un compte dans les réglages." = "Voeg een account toe in de instellingen.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — laatst bekende waarden";
 "Identité changée" = "Accountidentiteit gewijzigd";
 "Identité non vérifiée" = "Accountidentiteit niet geverifieerd";
+"Illimité" = "Onbeperkt";
 "Impossible de lire les services du trousseau" = "Kan sleutelhangerservices niet lezen";
 "Impossible de lire ou écrire les réglages" = "Kan instellingen niet lezen of bewaren";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Kan de statusline niet wijzigen. Controleer de map en de bestaande reservekopie.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Open bij inloggen";
 "Langue" = "Taal";
 "Le CLI a échoué" = "CLI mislukt";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Voor het opvragen van het Claude-saldo kan een extra verzoek aan Anthropic nodig zijn.";
 "Le widget lit cet élément sans le modifier." = "De widget leest dit onderdeel zonder het te wijzigen.";
 "Limite de mesures dépassée" = "Meetlimiet overschreden";
 "Lister les services" = "Toon services";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Standaard-CLI-sessie";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Als geen van de gekozen vensters beschikbaar is, toont de menubalk de laagste waarde.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Kredietsaldo";
 "Solde insuffisant pour appeler l’API" = "Onvoldoende saldo om de API aan te roepen";
 "Soldes à leur propre échelle" = "Saldi op eigen schaal";
 "Sources supplémentaires" = "Extra bronnen";

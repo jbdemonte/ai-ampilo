@@ -10,6 +10,7 @@
 "Actualisation" = "Oppdatering";
 "Actualiser" = "Oppdater";
 "Afficher le pourcentage dans la barre" = "Vis prosent i menylinjen";
+"Afficher le solde de crédits des abonnements" = "Vis kredittsaldo for abonnementer";
 "Ajouter un compte" = "Legg til en konto";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Legg til en Claude- eller Codex-konto i Innstillinger.";
 "Ajoutez un compte dans les réglages." = "Legg til en konto i Innstillinger.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Frakoblet — sist kjente verdier";
 "Identité changée" = "Kontoidentiteten er endret";
 "Identité non vérifiée" = "Kontoidentiteten er ikke bekreftet";
+"Illimité" = "Ubegrenset";
 "Impossible de lire les services du trousseau" = "Kan ikke lese tjenestene i Nøkkelring";
 "Impossible de lire ou écrire les réglages" = "Kan ikke lese eller skrive innstillingene";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Kan ikke endre statusline. Kontroller mappen og den eksisterende sikkerhetskopien.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Åpne ved pålogging";
 "Langue" = "Språk";
 "Le CLI a échoué" = "CLI mislyktes";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Det kan være nødvendig med en ekstra forespørsel til Anthropic for å sjekke Claude-saldoen.";
 "Le widget lit cet élément sans le modifier." = "Widgeten leser dette objektet uten å endre det.";
 "Limite de mesures dépassée" = "Målegrense overskredet";
 "Lister les services" = "Vis tjenester";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Standard CLI-økt";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Hvis ingen av de valgte vinduene er tilgjengelige, viser menylinjen den laveste verdien.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Kredittsaldo";
 "Solde insuffisant pour appeler l’API" = "Utilstrekkelig saldo til å kalle API-et";
 "Soldes à leur propre échelle" = "Saldoer på egen skala";
 "Sources supplémentaires" = "Flere kilder";

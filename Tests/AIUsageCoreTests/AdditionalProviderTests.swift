@@ -87,6 +87,7 @@ private var quotaFixture: String {
         #expect(usage.providerIdentity.accountId == "fixture-user")
         #expect(usage.providerIdentity.orgId == "fixture-org")
         #expect(usage.windows.first?.percent == 87)
+        #expect(usage.subscriptionCredits == .money(.init(currency: "USD", amount: 8)))
     }
     @Test func copilotHandlesFragmentedContentLengthAndReverseRequests() async throws {
         let usage = try await CopilotProvider().fetch(account: Account(provider: .copilot), binary: quotaFixture)

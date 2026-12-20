@@ -184,5 +184,9 @@
   "Chemin introuvable": "Шлях не знайдено",
   "Limite de mesures dépassée": "Перевищено ліміт вимірювань",
   "Portée du serveur": "Дані всього сервера",
-  "Serveur hors ligne": "Сервер поза мережею"
+  "Serveur hors ligne": "Сервер поза мережею",
+  "Afficher le solde de crédits des abonnements": "Показувати залишок кредитів за підписками",
+  "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Для перевірки балансу Claude може знадобитися додатковий запит до Anthropic.",
+  "Solde de crédits": "Залишок кредитів",
+  "Illimité": "Без обмежень"
 }

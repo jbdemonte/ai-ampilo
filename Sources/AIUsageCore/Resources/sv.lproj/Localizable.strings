@@ -10,6 +10,7 @@
 "Actualisation" = "Uppdatering";
 "Actualiser" = "Uppdatera";
 "Afficher le pourcentage dans la barre" = "Visa procent i menyraden";
+"Afficher le solde de crédits des abonnements" = "Visa kreditsaldo för prenumerationer";
 "Ajouter un compte" = "Lägg till ett konto";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Lägg till ett Claude- eller Codex-konto i Inställningar.";
 "Ajoutez un compte dans les réglages." = "Lägg till ett konto i Inställningar.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — senast kända värden";
 "Identité changée" = "Kontoidentiteten har ändrats";
 "Identité non vérifiée" = "Kontoidentiteten har inte verifierats";
+"Illimité" = "Obegränsat";
 "Impossible de lire les services du trousseau" = "Det gick inte att läsa nyckelringens tjänster";
 "Impossible de lire ou écrire les réglages" = "Det gick inte att läsa eller skriva inställningarna";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Det gick inte att ändra statusline. Kontrollera mappen och den befintliga säkerhetskopian.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Öppna vid inloggning";
 "Langue" = "Språk";
 "Le CLI a échoué" = "CLI misslyckades";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "För att kontrollera saldot för Claude kan en extra förfrågan till Anthropic behövas.";
 "Le widget lit cet élément sans le modifier." = "Widgeten läser objektet utan att ändra det.";
 "Limite de mesures dépassée" = "Mätgränsen har överskridits";
 "Lister les services" = "Lista tjänster";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Förvald CLI-session";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Om inget av de valda fönstren är tillgängligt visar menyraden det lägsta värdet.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Kreditsaldo";
 "Solde insuffisant pour appeler l’API" = "Otillräckligt saldo för att anropa API:et";
 "Soldes à leur propre échelle" = "Saldon på egen skala";
 "Sources supplémentaires" = "Ytterligare källor";

@@ -25,9 +25,11 @@ import AIUsageCore
             return
         }
         let engine = UsageEngine()
+        var settings = Settings()
+        settings.subscriptionCreditsEnabled = false
         for provider in Provider.allCases.filter(\.automaticallyAdded) {
             let account = Account(provider: provider)
-            let outcome = await engine.refresh(account: account, settings: Settings(), reason: .manual)
+            let outcome = await engine.refresh(account: account, settings: settings, reason: .manual)
             switch outcome {
             case .success(let usage):
                 print(provider.title)

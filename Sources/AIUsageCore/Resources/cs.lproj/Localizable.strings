@@ -10,6 +10,7 @@
 "Actualisation" = "Aktualizace";
 "Actualiser" = "Aktualizovat";
 "Afficher le pourcentage dans la barre" = "Zobrazit procenta v řádku nabídek";
+"Afficher le solde de crédits des abonnements" = "Zobrazit zůstatek kreditů předplatného";
 "Ajouter un compte" = "Přidat účet";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Přidejte účet Claude nebo Codex v Nastavení.";
 "Ajoutez un compte dans les réglages." = "Přidejte účet v Nastavení.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — poslední známé hodnoty";
 "Identité changée" = "Identita účtu se změnila";
 "Identité non vérifiée" = "Identita účtu není ověřena";
+"Illimité" = "Bez omezení";
 "Impossible de lire les services du trousseau" = "Nelze načíst služby Klíčenky";
 "Impossible de lire ou écrire les réglages" = "Nelze načíst nebo zapsat nastavení";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Statusline nelze změnit. Zkontrolujte složku a existující zálohu.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Otevřít při přihlášení";
 "Langue" = "Jazyk";
 "Le CLI a échoué" = "CLI selhalo";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Zjištění zůstatku u Claude může vyžadovat další požadavek na Anthropic.";
 "Le widget lit cet élément sans le modifier." = "Widget tuto položku čte, aniž by ji měnil.";
 "Limite de mesures dépassée" = "Překročen limit měření";
 "Lister les services" = "Vypsat služby";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "Výchozí relace CLI";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Pokud není k dispozici žádné z vybraných oken, řádek nabídek zobrazí nejnižší hodnotu.";
 "Solde" = "Zůstatek";
+"Solde de crédits" = "Zůstatek kreditů";
 "Solde insuffisant pour appeler l’API" = "Nedostatečný zůstatek pro volání API";
 "Soldes à leur propre échelle" = "Zůstatky ve vlastním měřítku";
 "Sources supplémentaires" = "Další zdroje";

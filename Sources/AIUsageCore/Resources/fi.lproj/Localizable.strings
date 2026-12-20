@@ -10,6 +10,7 @@
 "Actualisation" = "Päivitys";
 "Actualiser" = "Päivitä";
 "Afficher le pourcentage dans la barre" = "Näytä prosentti valikkorivillä";
+"Afficher le solde de crédits des abonnements" = "Näytä tilausten krediittisaldot";
 "Ajouter un compte" = "Lisää tili";
 "Ajoutez un compte Claude ou Codex dans les réglages." = "Lisää Claude- tai Codex-tili asetuksissa.";
 "Ajoutez un compte dans les réglages." = "Lisää tili asetuksissa.";
@@ -75,6 +76,7 @@
 "Hors ligne — dernières valeurs connues" = "Offline — viimeisimmät tunnetut arvot";
 "Identité changée" = "Tilin identiteetti on muuttunut";
 "Identité non vérifiée" = "Tilin identiteettiä ei ole vahvistettu";
+"Illimité" = "Rajaton";
 "Impossible de lire les services du trousseau" = "Avainnipun palveluita ei voi lukea";
 "Impossible de lire ou écrire les réglages" = "Asetuksia ei voi lukea tai tallentaa";
 "Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante." = "Statuslinea ei voi muuttaa. Tarkista kansio ja olemassa oleva varmuuskopio.";
@@ -92,6 +94,7 @@
 "Lancer à l’ouverture de session" = "Avaa sisäänkirjautuessa";
 "Langue" = "Kieli";
 "Le CLI a échoué" = "CLI epäonnistui";
+"Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic." = "Clauden saldon tarkistaminen voi edellyttää lisäpyyntöä Anthropicille.";
 "Le widget lit cet élément sans le modifier." = "Widget lukee tämän kohteen muuttamatta sitä.";
 "Limite de mesures dépassée" = "Mittausraja ylittyi";
 "Lister les services" = "Listaa palvelut";
@@ -153,6 +156,7 @@
 "Session CLI par défaut" = "CLI:n oletusistunto";
 "Si aucune fenêtre choisie n’est disponible, la barre affiche la valeur la plus basse." = "Jos mikään valituista ikkunoista ei ole saatavilla, valikkorivi näyttää pienimmän arvon.";
 "Solde" = "Saldo";
+"Solde de crédits" = "Krediittisaldo";
 "Solde insuffisant pour appeler l’API" = "Saldo ei riitä API-kutsuun";
 "Soldes à leur propre échelle" = "Saldot omassa asteikossaan";
 "Sources supplémentaires" = "Lisälähteet";
