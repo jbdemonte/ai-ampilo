@@ -23,7 +23,7 @@ private func decodeCreditFixture<T: Decodable>(_ type: T.Type, _ json: String) t
             MenuBarEntry(account: Account(id: usage.accountId, provider: .claude), state: .ok(usage), settings: settings, now: Date())
         }
         let initial = menu(usage)
-        #expect(initial.parts.map(\.text).joined() == "31% - 7% · " + formatBalance(money))
+        #expect(initial.parts.map(\.text).joined() == "31% - 7% - " + formatBalance(money))
         #expect(initial.parts.map(\.tone) == [.normal, nil, .warning, nil, .normal])
         let announcement = L("Solde de crédits") + " " + formatBalance(money)
         #expect((perAccount ? initial.individualValue : initial.summary).hasSuffix(announcement))
@@ -36,9 +36,9 @@ private func decodeCreditFixture<T: Decodable>(_ type: T.Type, _ json: String) t
         var withExtra = usage
         withExtra.windows.append(.init(id: "claude:extra_usage::", label: "Extra", percent: 75))
         settings.claudeMenuBarSelection = [.weekly, .extraUsage]
-        #expect(menu(withExtra).parts.map(\.text).joined() == "31% · " + formatBalance(money))
+        #expect(menu(withExtra).parts.map(\.text).joined() == "31% - " + formatBalance(money))
         settings.extraUsage = true
-        #expect(menu(withExtra).parts.map(\.text).joined() == "31% - 25% · " + formatBalance(money))
+        #expect(menu(withExtra).parts.map(\.text).joined() == "31% - 25% - " + formatBalance(money))
         settings.showPercent = false
         #expect(menu(usage).summary.contains(announcement))
         settings.subscriptionCreditsEnabled = false

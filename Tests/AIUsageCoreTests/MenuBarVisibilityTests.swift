@@ -28,7 +28,7 @@ import Testing
         #expect(hidden.individualValue == "99%")
         #expect(!hidden.summary.contains("250"))
         #expect(!hidden.individualHelp.contains(L("Solde de crédits")))
-        #expect(entry(second, settings, [codexWindow], .count(250)).parts.map(\.text).joined() == "99% · 250 cr")
+        #expect(entry(second, settings, [codexWindow], .count(250)).parts.map(\.text).joined() == "99% - 250 cr")
         #expect(entry(claude, settings, [week], .money(money)).parts.last?.text == formatBalance(money))
 
         settings.perAccountMenu = true
@@ -39,7 +39,7 @@ import Testing
         #expect(absent.parts.map(\.text) == ["—"])
         #expect(entry(codex, settings, [codexWindow], .unlimited).parts.map(\.text) == ["99%"])
         settings.setMenuBarVisibility(true, of: .credits, for: codex.id)
-        #expect(entry(codex, settings, [codexWindow], .count(250)).parts.map(\.text).joined() == "99% · 250 cr")
+        #expect(entry(codex, settings, [codexWindow], .count(250)).parts.map(\.text).joined() == "99% - 250 cr")
         #expect(!String(decoding: try JSONEncoder().encode(settings), as: UTF8.self).contains(codex.id.uuidString))
     }
 
@@ -50,7 +50,7 @@ import Testing
         let one = entry(claude, settings, windows, .money(money))
         #expect(one.choices.map(\.field) == [.window(week.id), .window(fable.id), .credits])
         #expect(one.choices.map(\.title) == [week.displayLabel(), fable.displayLabel(), L("Solde de crédits")])
-        #expect(one.parts.map(\.text) == ["31%", " · ", formatBalance(money)])
+        #expect(one.parts.map(\.text) == ["31%", " - ", formatBalance(money)])
         #expect(!one.summary.contains("Fable"))
         #expect(!one.individualHelp.contains(L("Réinitialisation non confirmée")))
         settings.setMenuBarVisibility(false, of: .window(week.id), for: claude.id)
@@ -118,7 +118,7 @@ import Testing
         var object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         object["hiddenMenuBarValues"] = [codex.id.uuidString: ["future"]]
         let settings = try JSONDecoder().decode(Settings.self, from: JSONSerialization.data(withJSONObject: object))
-        #expect(entry(codex, settings, [codexWindow], .count(250)).parts.map(\.text).joined() == "99% · 250 cr")
+        #expect(entry(codex, settings, [codexWindow], .count(250)).parts.map(\.text).joined() == "99% - 250 cr")
     }
 
     @MainActor @Test func settingsFollowTheAccountAndAreRemovedOnlyOnSuccessfulDeletion() async throws {

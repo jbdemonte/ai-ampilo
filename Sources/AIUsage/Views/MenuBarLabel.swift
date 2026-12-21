@@ -63,8 +63,7 @@ struct MenuBarEntry {
             let item = choice(value.windowID.map(MenuBarField.window) ?? .minimum, value.label ?? L("Quota restant"))
             choices.append(item)
             guard item.visible else { continue }
-            if !quotas.isEmpty { parts.append((" - ", nil)) }
-            parts.append((value.text, value.tone))
+            appendValue(value.text, tone: value.tone)
             quotas.append(value)
         }
         // Distinguish an unavailable reading from a deliberate icon-only display.
@@ -79,8 +78,7 @@ struct MenuBarEntry {
             let item = choice(.credits, L("Solde de crédits"), enabled: settings.subscriptionCreditsEnabled)
             choices.append(item)
             if item.visible, let credits {
-                if !parts.isEmpty { parts.append((" · ", nil)) }
-                parts.append((credits.formatted(compact: true), .normal))
+                appendValue(credits.formatted(compact: true), tone: .normal)
                 creditSummary = item.title + " " + credits.formatted()
             }
         }
@@ -100,6 +98,11 @@ struct MenuBarEntry {
         } else {
             individualValue = summary
         }
+    }
+
+    private mutating func appendValue(_ text: String, tone: MenuBarTone) {
+        if !parts.isEmpty { parts.append((" - ", nil)) }
+        parts.append((text, tone))
     }
 
     @MainActor init(account: Account, store: UsageStore) {
