@@ -67,6 +67,82 @@ private func createHistoryDirectory(_ paths: AppPaths) throws {
 
 private let testTime = Date(timeIntervalSince1970: 1_765_272_000)
 
+@Suite struct CreditHistoryTests {
+    let account = UUID()
+    let key = "balance:credits:EUR"
+
+    private func reading(_ seconds: TimeInterval, _ credits: SubscriptionCredits?, windows: Bool = true) -> AccountUsage {
+        var usage = makeUsage(account, at: testTime.addingTimeInterval(seconds), percent: 42, windows: windows)
+        usage.subscriptionCredits = credits
+        return usage
+    }
+
+    @Test func oldAndNewJSONLKeepSeparateUnits() throws {
+        let legacy = try #require(HistorySample(line: #"{"t":1765272000,"w":{"q":[42,null]},"b":{"USD":8.0}}"#))
+        let eur = HistorySample(reading(60, .money(.init(currency: "EUR", amount: 0))))
+        let usd = HistorySample(reading(120, .money(.init(currency: "USD", amount: 8))))
+        let count = HistorySample(reading(180, .count(Decimal(125) / 10), windows: false))
+        #expect(eur.windows == legacy.windows)
+        #expect(eur.balances == ["credits:EUR": 0])
+        #expect(usd.balances == ["credits:USD": 8])
+        #expect(count.balances == ["credits:count": 12.5])
+        #expect(count.windows.isEmpty)
+        let samples = [legacy, eur, usd, count]
+        for sample in samples { #expect(HistorySample(line: sample.line) == sample) }
+        #expect(HistoryMath.keys(in: samples, range: .h1, now: count.t) ==
+                ["q", "balance:USD", key, "balance:credits:USD", "balance:credits:count"])
+        #expect(HistoryMath.summary(samples, key: key, range: .h1, now: count.t).consumed == 0)
+        for credits: SubscriptionCredits? in [nil, .unlimited, .count(.nan), .money(.init(currency: "EUR", amount: .nan))] {
+            #expect(HistorySample(reading(0, credits)).balances.isEmpty)
+        }
+    }
+
+    @Test func changesAloneAreRecordedAndClearedWithTheAccount() throws {
+        let paths = try temporaryPaths(); defer { cleanup(paths) }
+        let history = HistoryStore(paths: paths)
+        #expect(history.record(reading(0, nil)))
+        #expect(history.record(reading(60, .count(250))))
+        #expect(!history.record(reading(120, .count(250))))
+        #expect(history.record(reading(180, .count(240))))
+        #expect(history.record(reading(1080, .count(240))))
+        #expect(history.record(reading(1140, .count(0), windows: false)))
+        #expect(!history.record(reading(1200, .unlimited, windows: false)))
+        let samples = history.samples(for: account, since: .distantPast)
+        #expect(samples.count == 5)
+        #expect(samples.compactMap { $0.balances["credits:count"] } == [250, 240, 240, 0])
+        try history.removeAll()
+        #expect(history.samples(for: account, since: .distantPast).isEmpty)
+        #expect(history.record(reading(1260, .count(0), windows: false)))
+        #expect(history.samples(for: account, since: .distantPast).count == 1)
+    }
+
+    @Test func dropsCountButTopUpsAndGapsDoNot() {
+        let values: [(TimeInterval, Decimal)] = [(0, 12.5), (300, 10), (600, 15), (3600, 2), (3900, 1)]
+        let samples = values.map { HistorySample(reading($0.0, .money(.init(currency: "EUR", amount: $0.1)))) }
+        let first = HistoryMath.remaining(samples, key: key, range: .h24, now: testTime)
+        #expect(first == [HistoryPoint(t: testTime, value: 12.5, segment: 0)])
+        let afterTopUp = HistoryMath.summary(samples, key: key, range: .h24, now: samples[2].t)
+        #expect(afterTopUp.current == 15)
+        #expect(afterTopUp.consumed == 2.5)
+        #expect(afterTopUp.ratePerHour == 15)
+        let now = samples[4].t
+        let remaining = HistoryMath.remaining(samples, key: key, range: .h24, now: now)
+        #expect(remaining.map(\.value) == [12.5, 10, 15, 2, 1])
+        #expect(remaining.map(\.segment) == [0, 0, 0, 1, 1])
+        #expect(HistoryMath.scaled(remaining, to: 100).map(\.value).max() == 100)
+        let pace = HistoryMath.pace(samples, key: key, range: .h24, now: now)
+        #expect(pace.map(\.value).reduce(0, +) == 3.5)
+        let cumulative = HistoryMath.cumulative(samples, key: key, range: .h24, now: now)
+        #expect(cumulative.map(\.t) == samples.map(\.t))
+        #expect(cumulative.map(\.value) == [0, 2.5, 2.5, 2.5, 3.5])
+        #expect(cumulative.map(\.segment) == [0, 0, 0, 1, 1])
+        #expect(HistoryMath.scaled(cumulative, to: 42).last?.value == 42)
+        // A drop across the left edge of the range still uses the previous reading.
+        let hour = HistoryMath.cumulative(samples, key: key, range: .h1, now: now)
+        #expect(hour.first?.value == 2.5)
+    }
+}
+
 @Suite struct HistorySampleAndStoreTests {
     @Test func booleansAreNotHistoryNumbers() {
         #expect(HistorySample(line: #"{"t":true}"#) == nil)

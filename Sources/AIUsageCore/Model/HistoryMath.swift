@@ -60,6 +60,56 @@ public struct HistorySummary: Equatable, Sendable {
     }
 }
 
+/// The JSONL balance dictionary also holds subscription credits. Only the chart key
+/// carries the "balance:" prefix, so older currency keys keep their original meaning.
+public enum HistoryBalance: Hashable, Sendable {
+    case prepaid(String)
+    case creditMoney(String)
+    case creditCount
+
+    static let seriesPrefix = "balance:"
+    private static let creditPrefix = "credits:"
+    private static let countKey = creditPrefix + "count"
+
+    var sampleKey: String {
+        switch self {
+        case .prepaid(let currency): currency
+        case .creditMoney(let currency): Self.creditPrefix + currency
+        case .creditCount: Self.countKey
+        }
+    }
+
+    public init?(seriesKey: String) {
+        guard seriesKey.hasPrefix(Self.seriesPrefix) else { return nil }
+        let key = seriesKey.dropFirst(Self.seriesPrefix.count)
+        if key == Self.countKey { self = .creditCount }
+        else if key.hasPrefix(Self.creditPrefix) { self = .creditMoney(String(key.dropFirst(Self.creditPrefix.count))) }
+        else { self = .prepaid(String(key)) }
+    }
+
+    public var isSubscription: Bool {
+        if case .prepaid = self { return false }
+        return true
+    }
+
+    public var unit: String {
+        switch self {
+        case .prepaid(let currency), .creditMoney(let currency): currency
+        case .creditCount: "cr"
+        }
+    }
+
+    public func formatted(_ value: Double, language: String? = nil) -> String {
+        let amount = NSDecimalNumber(value: value).decimalValue
+        switch self {
+        case .prepaid(let currency), .creditMoney(let currency):
+            return formatBalance(Balance(currency: currency, amount: amount), language: language)
+        case .creditCount:
+            return SubscriptionCredits.count(amount).formatted(compact: true, language: language)
+        }
+    }
+}
+
 public enum HistoryMath {
     /// Two consecutive samples further apart mean the app was not running.
     public static let gap: TimeInterval = 2700
@@ -70,25 +120,23 @@ public enum HistoryMath {
         var duration: TimeInterval
     }
 
-    private static let balancePrefix = "balance:"
-
     private static func isBalance(_ key: String) -> Bool {
-        key.hasPrefix(balancePrefix)
+        key.hasPrefix(HistoryBalance.seriesPrefix)
     }
 
-    private static func currency(_ key: String) -> String {
-        String(key.dropFirst(balancePrefix.count))
+    private static func balanceKey(_ key: String) -> String {
+        String(key.dropFirst(HistoryBalance.seriesPrefix.count))
     }
 
     /// Raw series value: consumed percentage for a window, amount for a balance.
     private static func rawValue(_ sample: HistorySample, key: String) -> Double? {
-        if isBalance(key) { return sample.balances[currency(key)] }
+        if isBalance(key) { return sample.balances[balanceKey(key)] }
         return sample.windows[key]?.percent
     }
 
     /// Displayed series value: remaining percentage for a window, amount for a balance.
     private static func displayValue(_ sample: HistorySample, key: String) -> Double? {
-        if isBalance(key) { return sample.balances[currency(key)] }
+        if isBalance(key) { return sample.balances[balanceKey(key)] }
         return sample.windows[key].map { 100 - min(100, max(0, $0.percent)) }
     }
 
@@ -100,7 +148,7 @@ public enum HistoryMath {
             windowKeys.formUnion(sample.windows.keys)
             balanceKeys.formUnion(sample.balances.keys)
         }
-        return windowKeys.sorted() + balanceKeys.sorted().map { balancePrefix + $0 }
+        return windowKeys.sorted() + balanceKeys.sorted().map { HistoryBalance.seriesPrefix + $0 }
     }
 
     /// Rescales points so that their highest value reaches `top`. Used to draw a balance on a percentage axis.
@@ -149,11 +197,16 @@ public enum HistoryMath {
         let start = now.addingTimeInterval(-range.duration)
         let hasInRange = samples.contains { $0.t >= start && $0.t <= now && rawValue($0, key: key) != nil }
         guard hasInRange else { return [] }
-        var points = [HistoryPoint(t: start, value: 0, segment: 0)]
+        // A newly tracked credit balance has no readings before its first sample.
+        // Preserve the cumulative total across outages without drawing across the gap.
+        let isCredit = HistoryBalance(seriesKey: key)?.isSubscription == true
+        var points = isCredit ? [] : [HistoryPoint(t: start, value: 0, segment: 0)]
         var total = 0.0
-        for consumption in consumptions(samples, key: key) where consumption.t >= start && consumption.t <= now {
+        var segment = 0
+        for consumption in consumptions(samples, key: key, includeStarts: isCredit) where consumption.t >= start && consumption.t <= now {
+            if isCredit, let last = points.last, consumption.t.timeIntervalSince(last.t) > gap { segment += 1 }
             total += consumption.amount
-            points.append(HistoryPoint(t: consumption.t, value: total, segment: 0))
+            points.append(HistoryPoint(t: consumption.t, value: total, segment: segment))
         }
         return reduced(points, range: range, now: now, maxPoints: maxPoints)
     }
@@ -185,18 +238,20 @@ public enum HistoryMath {
     }
 
     /// Consumption of every consecutive pair of the whole series, in chronological order.
-    private static func consumptions(_ samples: [HistorySample], key: String) -> [Consumption] {
+    private static func consumptions(_ samples: [HistorySample], key: String, includeStarts: Bool = false) -> [Consumption] {
         var series: [(sample: HistorySample, value: Double)] = []
         for sample in samples {
             if let value = rawValue(sample, key: key) { series.append((sample, value)) }
         }
         guard let first = series.first else { return [] }
         var result: [Consumption] = []
+        if includeStarts { result.append(Consumption(t: first.sample.t, amount: 0, duration: 0)) }
         var high = first.value
         var previous = first
         for item in series.dropFirst() {
             let delta = item.sample.t.timeIntervalSince(previous.sample.t)
             if delta > gap {
+                if includeStarts { result.append(Consumption(t: item.sample.t, amount: 0, duration: 0)) }
                 high = item.value
                 previous = item
                 continue

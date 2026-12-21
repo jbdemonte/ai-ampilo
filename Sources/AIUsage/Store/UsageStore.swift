@@ -235,7 +235,13 @@ enum ServerTestFailure: Error {
             }
             applyIdentity(usage.providerIdentity, for: account.id)
             states[account.id] = .ok(usage); connecting.remove(account.id)
-            if !isDemo, history.record(usage) { historyRevision += 1 }
+            if !isDemo {
+                // The user can turn off credits while a provider is responding. Retain the
+                // full reading in memory but apply the current preference to the history.
+                var reading = usage
+                reading.subscriptionCredits = self.settings.visibleCredits(usage)
+                if history.record(reading) { historyRevision += 1 }
+            }
             await notify(usage, account: account)
         case .failure(let error):
             if let identity = error.identity { applyIdentity(identity, for: account.id) }

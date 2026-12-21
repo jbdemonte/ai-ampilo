@@ -42,9 +42,15 @@ public struct HistorySample: Equatable, Sendable {
         }
         var balances: [String: Double] = [:]
         for balance in usage.balances ?? [] {
-            let amount = NSDecimalNumber(decimal: balance.amount).doubleValue
-            guard amount.isFinite else { continue }
-            balances[balance.currency] = amount
+            balances[HistoryBalance.prepaid(balance.currency).sampleKey] = NSDecimalNumber(decimal: balance.amount).doubleValue
+        }
+        switch usage.subscriptionCredits {
+        case .money(let balance):
+            balances[HistoryBalance.creditMoney(balance.currency).sampleKey] = NSDecimalNumber(decimal: balance.amount).doubleValue
+        case .count(let amount):
+            balances[HistoryBalance.creditCount.sampleKey] = NSDecimalNumber(decimal: amount).doubleValue
+        case .unlimited, nil:
+            break
         }
         // Only a successful server reading carries counters: an offline or stale snapshot records nothing.
         self.init(t: usage.fetchedAt, windows: windows, balances: balances,

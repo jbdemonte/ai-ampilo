@@ -56,11 +56,6 @@ enum HistoryLayout: String, CaseIterable {
     }
 }
 
-struct HistorySeries: Hashable, Sendable {
-    var account: UUID
-    var key: String
-}
-
 /// Pre-computed inputs used by the demo screenshots: nothing is loaded or remembered.
 struct HistoryPreset {
     var samples: [UUID: [HistorySample]]
@@ -133,6 +128,7 @@ struct HistoryPreset {
         var points: [HistorySeries: [HistoryPoint]] = [:]
         var buckets: [HistorySeries: [HistoryBucket]] = [:]
         var summaries: [HistorySeries: HistorySummary] = [:]
+        var formattedBalances: [HistoryBalance: [Double: String]] = [:]
 
         nonisolated init() {}
 
@@ -157,16 +153,18 @@ struct HistoryPreset {
                     case .cumulative:
                         points[item] = HistoryMath.cumulative(accountSamples, key: key, range: range, now: now)
                     }
+                    // Accessibility reads every mark on hover. Format distinct amounts once,
+                    // off the main thread, before any visual scaling.
+                    if let balance = item.balance {
+                        let amounts = points[item]?.map(\.value) ?? buckets[item]?.map(\.value) ?? []
+                        for amount in amounts where formattedBalances[balance]?[amount] == nil {
+                            formattedBalances[balance, default: [:]][amount] = balance.formatted(amount)
+                        }
+                    }
                 }
             }
             series = list
         }
-    }
-
-    private struct SeriesGroup: Identifiable {
-        var account: Account
-        var items: [HistorySeries]
-        var id: UUID { account.id }
     }
 
     private var palette: [Color] {
@@ -187,7 +185,8 @@ struct HistoryPreset {
     @State private var samplesVersion = 0
     // The range the loaded samples belong to: calculate only once it matches the displayed one.
     @State private var loadedRange: HistoryRange?
-    @State private var active: Set<HistorySeries> = []
+    @State private var selection = HistorySelection()
+    @State private var chipsHeight: CGFloat = 76
     @State private var derived = Derived()
     @State private var selectedDate: Date?
     @State private var busyCount = 0
@@ -267,11 +266,11 @@ struct HistoryPreset {
     }
 
     private var activeSeries: [HistorySeries] {
-        derived.series.filter { active.contains($0) }
+        selection.activeSeries
     }
 
     private var hasActiveBalance: Bool {
-        activeSeries.contains { $0.key.hasPrefix("balance:") }
+        activeSeries.contains { $0.balance != nil }
     }
 
     private var showsLayoutControl: Bool {
@@ -350,9 +349,16 @@ struct HistoryPreset {
                 tokenChartArea.frame(maxWidth: .infinity, maxHeight: .infinity)
                 if !activeTokenSeries.isEmpty { tokenSummaryCards }
             } else {
-                if !derived.series.isEmpty { seriesChips }
+                if !selection.series.isEmpty {
+                    ScrollView {
+                        seriesChips.padding(1)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { chipsHeight = $0 }
+                    }
+                    .frame(height: min(76, chipsHeight))
+                    .scrollBounceBehavior(.basedOnSize)
+                }
                 chartArea.frame(maxWidth: .infinity, maxHeight: .infinity)
-                if !derived.series.isEmpty { summaryCards }
+                if !selection.series.isEmpty { summaryCards }
             }
         }
         .padding(16)
@@ -374,6 +380,10 @@ struct HistoryPreset {
         .onChange(of: range) { _, _ in selectedDate = nil }
         .onChange(of: mode) { _, _ in selectedDate = nil }
         .onChange(of: measure) { _, _ in clearDisplayedData() }
+        .onChange(of: store.settings.subscriptionCreditsEnabled) { _, enabled in
+            selection.update(derived.series, showCredits: enabled)
+            selectedDate = nil
+        }
     }
 
     private func load() async {
@@ -387,7 +397,7 @@ struct HistoryPreset {
             loadedRange = nil
             derived = Derived()
             tokenDerived = TokenDerived()
-            active = []
+            selection = HistorySelection()
             activeTokens = []
             return
         }
@@ -427,7 +437,7 @@ struct HistoryPreset {
         // Not a detached task: this one is cancelled with the request it serves.
         let result = await Self.derive(snapshot, accounts: key.accounts, range: key.range, mode: key.mode, now: key.now)
         guard !Task.isCancelled else { return }
-        updateActiveSeries(with: result.series)
+        selection.update(result.series, showCredits: store.settings.subscriptionCreditsEnabled)
         derived = result
     }
 
@@ -496,102 +506,10 @@ struct HistoryPreset {
         loadedRange = nil
         derived = Derived()
         tokenDerived = TokenDerived()
-        active = []
+        selection = HistorySelection()
         activeTokens = []
         tokenSelectionInitialized = false
         selectedDate = nil
-    }
-
-    private func updateActiveSeries(with series: [HistorySeries]) {
-        guard !series.isEmpty else {
-            active = []
-            return
-        }
-        if isAllScope {
-            updateAllActiveSeries(with: series)
-        } else {
-            updateSingleAccountActiveSeries(with: series)
-        }
-    }
-
-    /// The rules of a one-account window, kept exactly as they were.
-    private func updateSingleAccountActiveSeries(with series: [HistorySeries]) {
-        let keys = series.map(\.key)
-        let present = active.intersection(Set(series))
-        if keys.contains(where: { $0.hasPrefix("balance:") }) {
-            active = present.count == 1 ? present : Set(series.prefix(1))
-        } else if present.isEmpty {
-            active = Set(series)
-        } else {
-            active = present
-        }
-    }
-
-    private func updateAllActiveSeries(with series: [HistorySeries]) {
-        let previousAccounts = Set(derived.series.map(\.account))
-        let accounts = Set(series.map(\.account))
-        var next = active.intersection(Set(series))
-        // An account that had no series in the previous list starts with its opening rule.
-        for account in accounts where !previousAccounts.contains(account) {
-            next.formUnion(openingSeries(for: account, in: series))
-        }
-        // Nothing left to show: every account starts again with its opening rule.
-        if next.isEmpty {
-            for account in accounts {
-                next.formUnion(openingSeries(for: account, in: series))
-            }
-        }
-        active = next
-    }
-
-    private func openingSeries(for account: UUID, in series: [HistorySeries]) -> Set<HistorySeries> {
-        let items = series.filter { $0.account == account }
-        guard let first = items.first else { return [] }
-        if items.contains(where: { $0.key.hasPrefix("balance:") }) { return [first] }
-        return Set(items)
-    }
-
-    private func toggle(_ series: HistorySeries) {
-        if isAllScope {
-            toggleInAllScope(series)
-            return
-        }
-        if series.key.hasPrefix("balance:") {
-            active = [series]
-            return
-        }
-        if active.contains(series) {
-            if active.count > 1 { active.remove(series) }
-        } else {
-            active.insert(series)
-        }
-    }
-
-    private func toggleInAllScope(_ series: HistorySeries) {
-        let isActive = active.contains(series)
-        if series.key.hasPrefix("balance:") {
-            if isActive {
-                if active.count > 1 { active.remove(series) }
-            } else {
-                // A balance replaces every series of its account, windows included.
-                var next = Set<HistorySeries>()
-                for item in active where item.account != series.account { next.insert(item) }
-                next.insert(series)
-                active = next
-            }
-            return
-        }
-        if isActive {
-            if active.count > 1 { active.remove(series) }
-        } else {
-            // A window deactivates the balance series of its account: never mix units.
-            var next = active
-            for item in active where item.account == series.account && item.key.hasPrefix("balance:") {
-                next.remove(item)
-            }
-            next.insert(series)
-            active = next
-        }
     }
 
     private func color(for series: HistorySeries) -> Color {
@@ -601,10 +519,10 @@ struct HistoryPreset {
 
     private func shortLabel(for series: HistorySeries) -> String {
         let key = series.key
-        if key.hasPrefix("balance:") {
-            let currency = String(key.dropFirst("balance:".count))
-            let count = derived.series.filter { $0.account == series.account && $0.key.hasPrefix("balance:") }.count
-            return count > 1 ? L("Solde") + " · " + currency : L("Solde")
+        if let balance = series.balance {
+            if balance.isSubscription { return L("Solde de crédits") + " · " + balance.unit }
+            let count = selection.series.filter { $0.account == series.account && $0.isPrepaid }.count
+            return count > 1 ? L("Solde") + " · " + balance.unit : L("Solde")
         }
         if let window = store.states[series.account]?.usage?.windows.first(where: { $0.id == key }) {
             let name = window.displayLabel()
@@ -738,15 +656,15 @@ struct HistoryPreset {
 
     private var seriesChips: some View {
         FlowLayout(spacing: 8) {
-            ForEach(derived.series, id: \.self) { series in
+            ForEach(selection.series, id: \.self) { series in
                 seriesChip(series)
             }
         }
     }
 
     private func seriesChip(_ series: HistorySeries) -> some View {
-        let isActive = active.contains(series)
-        return Button { toggle(series) } label: {
+        let isActive = selection.active.contains(series)
+        return Button { selection.toggle(series) } label: {
             HStack(spacing: 5) {
                 Circle().fill(color(for: series)).frame(width: 8, height: 8)
                 Text(label(for: series)).font(.caption)
@@ -758,6 +676,7 @@ struct HistoryPreset {
             .overlay(Capsule().stroke(color(for: series).opacity(isActive ? 0.5 : 0.15), lineWidth: 1))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
     private var tokenChips: some View {
@@ -918,7 +837,7 @@ struct HistoryPreset {
     }
 
     @ViewBuilder private var chartArea: some View {
-        if derived.series.isEmpty {
+        if selection.series.isEmpty {
             VStack(spacing: 8) {
                 Image(systemName: "chart.xyaxis.line").font(.largeTitle).foregroundStyle(.secondary)
                 Text(L("Aucune donnée sur cette période")).font(.headline)
@@ -930,36 +849,15 @@ struct HistoryPreset {
         } else {
             // The mode of the computed data, not the one just selected: its points arrive a moment later.
             switch derived.mode {
-            case .remaining: remainingArea
+            case .remaining, .cumulative:
+                if isAllScope && layout == .overlaid {
+                    if derived.mode == .remaining { overlaidRemainingChart }
+                    else { overlaidCumulativeChart }
+                } else {
+                    stackedCharts(mode: derived.mode)
+                }
             case .pace: paceCharts
-            case .cumulative: cumulativeArea
             }
-        }
-    }
-
-    @ViewBuilder private var remainingArea: some View {
-        if isAllScope {
-            if layout == .stacked {
-                stackedCharts(mode: .remaining)
-            } else {
-                overlaidRemainingChart
-            }
-        } else {
-            remainingChart(series: activeSeries, gradient: activeSeries.count == 1,
-                           accessibility: L("Historique") + ", " + HistoryMode.remaining.title)
-        }
-    }
-
-    @ViewBuilder private var cumulativeArea: some View {
-        if isAllScope {
-            if layout == .stacked {
-                stackedCharts(mode: .cumulative)
-            } else {
-                overlaidCumulativeChart
-            }
-        } else {
-            cumulativeChart(series: activeSeries,
-                            accessibility: L("Historique") + ", " + HistoryMode.cumulative.title)
         }
     }
 
@@ -979,7 +877,7 @@ struct HistoryPreset {
 extension HistoryView {
     private func plottedPoints(_ series: HistorySeries, scaleTop: Double?) -> [HistoryPoint] {
         let points = derived.points[series] ?? []
-        guard let scaleTop, series.key.hasPrefix("balance:") else { return points }
+        guard let scaleTop, series.balance != nil else { return points }
         return HistoryMath.scaled(points, to: scaleTop)
     }
 
@@ -997,22 +895,31 @@ extension HistoryView {
                 .foregroundStyle(LinearGradient(colors: [color(for: series).opacity(0.25),
                                                          color(for: series).opacity(0)],
                                                 startPoint: .top, endPoint: .bottom))
+                .accessibilityHidden(true)
         }
     }
 
     @ChartContentBuilder private func lineMarks(for series: HistorySeries, scaleTop: Double?,
                                                stepped: Bool, showsPoints: Bool) -> some ChartContent {
-        ForEach(Array(plottedPoints(series, scaleTop: scaleTop).enumerated()), id: \.offset) { _, point in
+        let points = derived.points[series] ?? []
+        let plotted = plottedPoints(series, scaleTop: scaleTop)
+        let name = label(for: series)
+        ForEach(Array(plotted.enumerated()), id: \.offset) { index, point in
             LineMark(x: .value("Date", point.t),
                      y: .value("Valeur", point.value),
                      series: .value("Série", seriesID(series, point.segment)))
                 .interpolationMethod(stepped ? .stepEnd : .monotone)
                 .foregroundStyle(color(for: series))
+                .accessibilityLabel(name + ", " + shortDateText(point.t))
+                .accessibilityValue(seriesValueText(series: series, value: points[index].value, cumulative: stepped))
         }
         if showsPoints {
-            ForEach(Array(singlePointSegments(plottedPoints(series, scaleTop: scaleTop)).enumerated()), id: \.offset) { _, point in
+            ForEach(singlePointIndices(plotted), id: \.self) { index in
+                let point = plotted[index]
                 PointMark(x: .value("Date", point.t), y: .value("Valeur", point.value))
                     .foregroundStyle(color(for: series))
+                    .accessibilityLabel(name + ", " + shortDateText(point.t))
+                    .accessibilityValue(seriesValueText(series: series, value: points[index].value, cumulative: stepped))
             }
         }
     }
@@ -1020,7 +927,7 @@ extension HistoryView {
     /// One account: windows on 0–100, a balance on its own automatic scale.
     @ViewBuilder private func remainingChart(series: [HistorySeries], gradient: Bool,
                                              accessibility: String) -> some View {
-        let balanceOnly = !series.isEmpty && series.allSatisfy { $0.key.hasPrefix("balance:") }
+        let balanceOnly = !series.isEmpty && series.allSatisfy { $0.balance != nil }
         if balanceOnly {
             remainingChartBody(series: series, gradient: gradient, balanceOnly: true, accessibility: accessibility)
         } else {
@@ -1080,12 +987,13 @@ extension HistoryView {
         let maxValue = highest > 0 ? highest : 1
         return Chart {
             ForEach(series, id: \.self) { item in
-                lineMarks(for: item, scaleTop: nil, stepped: true, showsPoints: false)
+                lineMarks(for: item, scaleTop: nil, stepped: true, showsPoints: item.isCredit)
             }
             hoverMarks(series: series, mode: .cumulative, fullLabels: false)
         }
         .chartXScale(domain: chartStart...effectiveNow)
         .chartXAxis { xAxis }
+        .chartYAxis { yAxis(percent: false) }
         .chartYScale(domain: 0...(maxValue * 1.1))
         .chartXSelection(value: $selectedDate)
         .accessibilityLabel(accessibility)
@@ -1097,7 +1005,7 @@ extension HistoryView {
         return VStack(alignment: .leading, spacing: 4) {
             Chart {
                 ForEach(activeSeries, id: \.self) { series in
-                    lineMarks(for: series, scaleTop: ceiling, stepped: true, showsPoints: false)
+                    lineMarks(for: series, scaleTop: ceiling, stepped: true, showsPoints: series.isCredit)
                 }
                 hoverMarks(series: activeSeries, mode: .cumulative, fullLabels: true)
             }
@@ -1117,28 +1025,47 @@ extension HistoryView {
 
     private var balanceCeiling: Double {
         let highest = activeSeries
-            .filter { !$0.key.hasPrefix("balance:") }
+            .filter { $0.balance == nil }
             .compactMap { derived.points[$0]?.last?.value }
             .max() ?? 0
         return highest > 0 ? highest : 100
     }
 
-    /// One chart per account with an active series, sharing the same time domain and hover.
-    private func stackedCharts(mode: HistoryMode) -> some View {
-        let groups = stackedGroups
-        return GeometryReader { geometry in
+    /// Groups share the time domain and hover, but never a vertical axis across units.
+    @ViewBuilder private func stackedCharts(mode: HistoryMode) -> some View {
+        let groups = HistoryChartGroup.groups(accounts: store.enabledAccounts, active: activeSeries)
+        if !isAllScope, groups.count == 1, let group = groups.first {
+            VStack(alignment: .leading, spacing: 4) {
+                if group.items.first?.isCredit == true { groupHeader(group) }
+                stackedChart(group, mode: mode)
+            }
+        } else {
+            scrollingCharts(groups, mode: mode)
+        }
+    }
+
+    private func groupTitle(_ group: HistoryChartGroup) -> String {
+        if let item = group.items.first, item.balance != nil { return label(for: item) }
+        return isAllScope ? group.account.displayName : L("Quota")
+    }
+
+    private func groupHeader(_ group: HistoryChartGroup) -> some View {
+        Label(groupTitle(group), systemImage: group.account.provider.symbol)
+            .font(.caption).foregroundStyle(.secondary)
+    }
+
+    private func scrollingCharts(_ groups: [HistoryChartGroup], mode: HistoryMode) -> some View {
+        GeometryReader { geometry in
             let count = max(1, groups.count)
             let labelHeight: CGFloat = 24
             let spacing: CGFloat = 8
             let available = geometry.size.height - CGFloat(count) * labelHeight - CGFloat(max(0, count - 1)) * spacing
-            let height = max(120, available / CGFloat(count))
+            let height = max(count == 2 ? 96 : 120, available / CGFloat(count))
             ScrollView {
                 VStack(alignment: .leading, spacing: spacing) {
                     ForEach(groups) { group in
                         VStack(alignment: .leading, spacing: 4) {
-                            Label(group.account.displayName, systemImage: group.account.provider.symbol)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            groupHeader(group)
                             stackedChart(group, mode: mode)
                                 .frame(height: height)
                         }
@@ -1148,15 +1075,8 @@ extension HistoryView {
         }
     }
 
-    private var stackedGroups: [SeriesGroup] {
-        store.enabledAccounts.compactMap { account -> SeriesGroup? in
-            let items = activeSeries.filter { $0.account == account.id }
-            return items.isEmpty ? nil : SeriesGroup(account: account, items: items)
-        }
-    }
-
-    @ViewBuilder private func stackedChart(_ group: SeriesGroup, mode: HistoryMode) -> some View {
-        let accessibility = L("Historique") + ", " + mode.title + ", " + group.account.displayName
+    @ViewBuilder private func stackedChart(_ group: HistoryChartGroup, mode: HistoryMode) -> some View {
+        let accessibility = L("Historique") + ", " + mode.title + ", " + groupTitle(group)
         switch mode {
         case .remaining:
             remainingChart(series: group.items, gradient: group.items.count == 1, accessibility: accessibility)
@@ -1188,6 +1108,7 @@ extension HistoryView {
 
     private func paceChart(_ series: HistorySeries) -> some View {
         let buckets = derived.buckets[series] ?? []
+        let name = label(for: series)
         let highest = buckets.map(\.value).max() ?? 0
         // Spending a cent per bucket must still fill the plot.
         let maxValue = highest > 0 ? highest : 1
@@ -1202,6 +1123,8 @@ extension HistoryView {
                               yEnd: .value("Valeur", bucket.value))
                     .foregroundStyle(color(for: series).opacity(selected ? 1 : 0.7))
                     .cornerRadius(2)
+                    .accessibilityLabel(name + ", " + bucketIntervalText(bucket))
+                    .accessibilityValue(seriesValueText(series: series, value: bucket.value, cumulative: true))
                     .annotation(position: .top,
                                 alignment: annotationAlignment(bucket.start.addingTimeInterval(bucket.end.timeIntervalSince(bucket.start) / 2)),
                                 spacing: 4,
@@ -1214,7 +1137,7 @@ extension HistoryView {
         .chartXAxis { xAxis }
         .chartYScale(domain: 0...(maxValue * 1.1))
         .chartXSelection(value: $selectedDate)
-        .accessibilityLabel(L("Historique") + ", " + HistoryMode.pace.title + ", " + label(for: series))
+        .accessibilityLabel(L("Historique") + ", " + HistoryMode.pace.title + ", " + name)
     }
 
     @ChartContentBuilder private func hoverMarks(series: [HistorySeries], mode: HistoryMode,
@@ -1359,7 +1282,9 @@ extension HistoryView {
                 AxisGridLine()
                 AxisTick()
                 AxisValueLabel {
-                    if let number = value.as(Double.self) { Text("\(Int(number)) %") }
+                    if let number = value.as(Double.self) {
+                        Text("\(Int(number)) %").frame(minWidth: 40, alignment: .trailing)
+                    }
                 }
             }
         } else {
@@ -1369,6 +1294,7 @@ extension HistoryView {
                 AxisValueLabel {
                     if let number = value.as(Double.self) {
                         Text(number.formatted(.number.precision(.fractionLength(0...2)).locale(appLocale())))
+                            .frame(minWidth: measure == .tokens ? nil : 40, alignment: .trailing)
                     }
                 }
             }
@@ -1389,10 +1315,10 @@ extension HistoryView {
         date < chartStart.addingTimeInterval(range.duration / 2) ? .leading : .trailing
     }
 
-    private func singlePointSegments(_ points: [HistoryPoint]) -> [HistoryPoint] {
+    private func singlePointIndices(_ points: [HistoryPoint]) -> [Int] {
         var counts: [Int: Int] = [:]
         for point in points { counts[point.segment, default: 0] += 1 }
-        return points.filter { counts[$0.segment] == 1 }
+        return points.indices.filter { counts[points[$0].segment] == 1 }
     }
 
     private func timeText(_ date: Date) -> String {
@@ -1442,23 +1368,13 @@ extension HistoryView {
 
     private func hoverValue(series: HistorySeries, at date: Date, mode: HistoryMode) -> String? {
         let points = derived.points[series] ?? []
-        let point: HistoryPoint?
-        switch mode {
-        case .remaining:
-            point = points.min { abs($0.t.timeIntervalSince(date)) < abs($1.t.timeIntervalSince(date)) }
-        case .cumulative:
-            point = points.last(where: { $0.t <= date }) ?? points.first
-        case .pace:
-            point = nil
-        }
-        guard let point else { return nil }
+        guard let point = series.hoverPoint(at: date, points: points, mode: mode) else { return nil }
         return seriesValueText(series: series, value: point.value, cumulative: mode == .cumulative)
     }
 
     private func seriesValueText(series: HistorySeries, value: Double, cumulative: Bool) -> String {
-        if series.key.hasPrefix("balance:") {
-            let text = formatBalance(Balance(currency: String(series.key.dropFirst("balance:".count)),
-                                             amount: NSDecimalNumber(value: value).decimalValue))
+        if let balance = series.balance {
+            let text = derived.formattedBalances[balance]?[value] ?? balance.formatted(value)
             return cumulative ? "+" + text : text
         }
         return cumulative
@@ -1476,7 +1392,7 @@ extension HistoryView {
 extension HistoryView {
     @ViewBuilder private func summaryCard(_ series: HistorySeries) -> some View {
         if let summary = derived.summaries[series] {
-            let isBalance = series.key.hasPrefix("balance:")
+            let isBalance = series.balance != nil
             let currentText = summary.current.map { value in
                 isBalance ? seriesValueText(series: series, value: value, cumulative: false)
                           : percentNumber(value, fractionDigits: 0) + " %"

@@ -69,7 +69,7 @@ private func decodeCreditFixture<T: Decodable>(_ type: T.Type, _ json: String) t
         #expect(menu(usage).parts.map(\.text) == ["—"])
     }
 
-    @Test func cacheAndStatuslinePreserveBalanceWithoutChangingHistoryOrAlerts() throws {
+    @Test func cacheAndStatuslinePreserveBalanceWithoutChangingQuotasOrAlerts() throws {
         let now = Date()
         let usage = AccountUsage(accountId: UUID(), windows: [week], fetchedAt: now, source: "fixture")
         let old = try JSONEncoder().encode(CachedAccountUsage(usage))
@@ -80,7 +80,8 @@ private func decodeCreditFixture<T: Decodable>(_ type: T.Type, _ json: String) t
         let restored = try JSONDecoder().decode(CachedAccountUsage.self, from: cache).restored
         #expect(restored.subscriptionCredits == .money(money))
         #expect(restored.balances == nil)
-        #expect(HistorySample(restored) == HistorySample(usage))
+        #expect(HistorySample(restored).windows == HistorySample(usage).windows)
+        #expect(HistorySample(restored).balances == ["credits:EUR": 12.5])
         #expect(restored.remainingPercent(at: now) == 31)
         var memory = NotificationMemory()
         #expect(memory.candidates(usage: restored, thresholds: [80, 100], now: now).isEmpty)
