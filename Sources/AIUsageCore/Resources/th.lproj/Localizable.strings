@@ -120,6 +120,7 @@
 "Plafond individuel" = "ขีดจำกัดรายบุคคล";
 "Portée du serveur" = "ข้อมูลทั้งเซิร์ฟเวอร์";
 "Pour changer la connexion, ajoutez un autre compte." = "หากต้องการเปลี่ยนการเชื่อมต่อ ให้เพิ่มบัญชีอื่น";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "หากต้องการเปลี่ยนลำดับในแถบเมนู ให้ลากแถวหรือเลือกแถวแล้วคลิก ↑ หรือ ↓";
 "Période sans relevés" = "ช่วงที่ไม่มีข้อมูล";
 "Quitter" = "ออก";
 "Quota" = "โควตา";

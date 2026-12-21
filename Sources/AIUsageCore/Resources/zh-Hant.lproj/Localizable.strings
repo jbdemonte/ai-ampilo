@@ -120,6 +120,7 @@
 "Plafond individuel" = "個人上限";
 "Portée du serveur" = "整台伺服器的資料";
 "Pour changer la connexion, ajoutez un autre compte." = "如需變更連線，請新增其他帳號。";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "若要更改選單列中的顯示順序，請拖移一列，或選取該列後按一下 ↑ 或 ↓。";
 "Période sans relevés" = "無取樣時段";
 "Quitter" = "結束";
 "Quota" = "配額";

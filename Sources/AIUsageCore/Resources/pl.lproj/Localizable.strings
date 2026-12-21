@@ -120,6 +120,7 @@
 "Plafond individuel" = "Limit indywidualny";
 "Portée du serveur" = "Dane całego serwera";
 "Pour changer la connexion, ajoutez un autre compte." = "Aby zmienić połączenie, dodaj inne konto.";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "Aby zmienić kolejność na pasku menu, przeciągnij wiersz lub zaznacz go i kliknij ↑ lub ↓.";
 "Période sans relevés" = "Okres bez odczytów";
 "Quitter" = "Zakończ";
 "Quota" = "Limit";

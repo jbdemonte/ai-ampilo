@@ -120,6 +120,7 @@
 "Plafond individuel" = "Henkilökohtainen raja";
 "Portée du serveur" = "Koko palvelimen tiedot";
 "Pour changer la connexion, ajoutez un autre compte." = "Vaihda yhteyttä lisäämällä toinen tili.";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "Voit muuttaa valikkorivin järjestystä vetämällä riviä tai valitsemalla rivin ja klikkaamalla painiketta ↑ tai ↓.";
 "Période sans relevés" = "Jakso ilman mittauksia";
 "Quitter" = "Lopeta";
 "Quota" = "Kiintiö";

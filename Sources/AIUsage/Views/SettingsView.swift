@@ -186,7 +186,11 @@ struct AccountsTab: View {
                 Spacer()
                 Button(L("Modifier…")) { editing = store.accounts.first { $0.id == selection } }.disabled(selection == nil)
             }
-            Text(L("Supprimer un compte du widget conserve sa session CLI et son dossier.")).font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L("Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓."))
+                Text(L("Supprimer un compte du widget conserve sa session CLI et son dossier.")).foregroundStyle(.secondary)
+            }
+            .font(.caption)
         }.sheet(item: $editing) { account in AccountEditor(store: store, account: account) }
     }
 }

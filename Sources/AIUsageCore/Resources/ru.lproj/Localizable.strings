@@ -120,6 +120,7 @@
 "Plafond individuel" = "Индивидуальный лимит";
 "Portée du serveur" = "Данные всего сервера";
 "Pour changer la connexion, ajoutez un autre compte." = "Чтобы изменить подключение, добавьте другую учётную запись.";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "Чтобы изменить порядок в строке меню, перетащите строку или выберите её и нажмите ↑ или ↓.";
 "Période sans relevés" = "Период без замеров";
 "Quitter" = "Завершить";
 "Quota" = "Квота";

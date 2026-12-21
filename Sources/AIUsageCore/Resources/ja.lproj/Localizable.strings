@@ -120,6 +120,7 @@
 "Plafond individuel" = "個人の上限";
 "Portée du serveur" = "サーバー全体のデータ";
 "Pour changer la connexion, ajoutez un autre compte." = "接続を変更するには別のアカウントを追加してください。";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "メニューバーの表示順を変えるには、行をドラッグするか、行を選択して ↑ または ↓ をクリックします。";
 "Période sans relevés" = "測定のない期間";
 "Quitter" = "終了";
 "Quota" = "クォータ";

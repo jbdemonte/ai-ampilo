@@ -120,6 +120,7 @@
 "Plafond individuel" = "Individuell gräns";
 "Portée du serveur" = "Data för hela servern";
 "Pour changer la connexion, ajoutez un autre compte." = "Lägg till ett annat konto för att ändra anslutningen.";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "Ändra ordningen i menyraden genom att dra en rad eller markera den och klicka på ↑ eller ↓.";
 "Période sans relevés" = "Period utan mätningar";
 "Quitter" = "Avsluta";
 "Quota" = "Kvot";

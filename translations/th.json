@@ -191,5 +191,6 @@
   "Illimité": "ไม่จำกัด",
   "Activer les couleurs dans la barre des menus": "ใช้สีในแถบเมนู",
   "Monter le compte": "เลื่อนบัญชีขึ้น",
-  "Descendre le compte": "เลื่อนบัญชีลง"
+  "Descendre le compte": "เลื่อนบัญชีลง",
+  "Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓.": "หากต้องการเปลี่ยนลำดับในแถบเมนู ให้ลากแถวหรือเลือกแถวแล้วคลิก ↑ หรือ ↓"
 }

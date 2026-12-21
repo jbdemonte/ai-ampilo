@@ -120,6 +120,7 @@
 "Plafond individuel" = "Bireysel sınır";
 "Portée du serveur" = "Sunucu geneli verileri";
 "Pour changer la connexion, ajoutez un autre compte." = "Bağlantıyı değiştirmek için başka bir hesap ekleyin.";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "Menü çubuğundaki sıralamayı değiştirmek için bir satırı sürükleyin veya seçip ↑ ya da ↓ düğmesine tıklayın.";
 "Période sans relevés" = "Ölçüm yapılmayan dönem";
 "Quitter" = "Çık";
 "Quota" = "Kota";

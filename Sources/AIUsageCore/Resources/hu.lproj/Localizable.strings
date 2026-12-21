@@ -120,6 +120,7 @@
 "Plafond individuel" = "Egyéni korlát";
 "Portée du serveur" = "Kiszolgálószintű adatok";
 "Pour changer la connexion, ajoutez un autre compte." = "A kapcsolat módosításához adjon hozzá másik fiókot.";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "A menüsor sorrendjének módosításához húzzon egy sort a kívánt helyre, vagy jelölje ki, és kattintson a ↑ vagy a ↓ gombra.";
 "Période sans relevés" = "Mérés nélküli időszak";
 "Quitter" = "Kilépés";
 "Quota" = "Kvóta";

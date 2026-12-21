@@ -120,6 +120,7 @@
 "Plafond individuel" = "Individual limit";
 "Portée du serveur" = "Server-wide data";
 "Pour changer la connexion, ajoutez un autre compte." = "To change the connection, add another account.";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "To reorder accounts in the menu bar, drag a row or select it and click ↑ or ↓.";
 "Période sans relevés" = "Gap in readings";
 "Quitter" = "Quit";
 "Quota" = "Quota";

@@ -30881,6 +30881,166 @@
           }
         }
       }
+    },
+    "Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To reorder accounts in the menu bar, drag a row or select it and click ↑ or ↓."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per cambiare l’ordine nella barra dei menu, trascina una riga oppure selezionala e fai clic su ↑ o ↓."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cambiar el orden en la barra de menús, arrastra una fila o selecciónala y haz clic en ↑ o ↓."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um die Reihenfolge in der Menüleiste zu ändern, ziehen Sie eine Zeile oder wählen Sie sie aus und klicken Sie auf ↑ oder ↓."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para mudar a ordem na barra de menus, arraste uma linha ou selecione-a e clique em ↑ ou ↓."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pořadí v řádku nabídek změníte přetažením řádku nebo jeho výběrem a kliknutím na ↑ nebo ↓."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skift rækkefølgen på menulinjen ved at trække en række eller vælge den og klikke på ↑ eller ↓."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για να αλλάξετε τη σειρά στη γραμμή μενού, σύρετε μια γραμμή ή επιλέξτε τη και κάντε κλικ στο ↑ ή στο ↓."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voit muuttaa valikkorivin järjestystä vetämällä riviä tai valitsemalla rivin ja klikkaamalla painiketta ↑ tai ↓."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A menüsor sorrendjének módosításához húzzon egy sort a kívánt helyre, vagy jelölje ki, és kattintson a ↑ vagy a ↓ gombra."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk mengubah urutan di bar menu, seret baris atau pilih baris lalu klik ↑ atau ↓."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューバーの表示順を変えるには、行をドラッグするか、行を選択して ↑ または ↓ をクリックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메뉴 막대의 순서를 변경하려면 행을 드래그하거나 행을 선택한 후 ↑ 또는 ↓를 클릭하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endre rekkefølgen i menylinjen ved å dra en rad eller velge den og klikke på ↑ eller ↓."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig de volgorde in de menubalk door een rij te verslepen of deze te selecteren en op ↑ of ↓ te klikken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby zmienić kolejność na pasku menu, przeciągnij wiersz lub zaznacz go i kliknij ↑ lub ↓."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para alterar a ordem na barra de menus, arraste uma linha ou selecione-a e clique em ↑ ou ↓."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru a schimba ordinea în bara de meniu, trage un rând sau selectează-l și fă clic pe ↑ sau ↓."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы изменить порядок в строке меню, перетащите строку или выберите её и нажмите ↑ или ↓."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra ordningen i menyraden genom att dra en rad eller markera den och klicka på ↑ eller ↓."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากต้องการเปลี่ยนลำดับในแถบเมนู ให้ลากแถวหรือเลือกแถวแล้วคลิก ↑ หรือ ↓"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menü çubuğundaki sıralamayı değiştirmek için bir satırı sürükleyin veya seçip ↑ ya da ↓ düğmesine tıklayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб змінити порядок у смузі меню, перетягніть рядок або виберіть його й натисніть ↑ чи ↓."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để đổi thứ tự trên thanh menu, hãy kéo một hàng hoặc chọn hàng đó rồi bấm ↑ hoặc ↓."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要更改菜单栏中的显示顺序，请拖动一行，或选中该行后点按 ↑ 或 ↓。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要更改選單列中的顯示順序，請拖移一列，或選取該列後按一下 ↑ 或 ↓。"
+          }
+        }
+      }
     }
   }
 }

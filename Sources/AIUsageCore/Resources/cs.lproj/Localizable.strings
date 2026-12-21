@@ -120,6 +120,7 @@
 "Plafond individuel" = "Individuální limit";
 "Portée du serveur" = "Data celého serveru";
 "Pour changer la connexion, ajoutez un autre compte." = "Pro změnu připojení přidejte další účet.";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "Pořadí v řádku nabídek změníte přetažením řádku nebo jeho výběrem a kliknutím na ↑ nebo ↓.";
 "Période sans relevés" = "Období bez měření";
 "Quitter" = "Ukončit";
 "Quota" = "Kvóta";

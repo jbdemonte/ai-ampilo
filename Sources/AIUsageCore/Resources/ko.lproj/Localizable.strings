@@ -120,6 +120,7 @@
 "Plafond individuel" = "개인 한도";
 "Portée du serveur" = "서버 전체 데이터";
 "Pour changer la connexion, ajoutez un autre compte." = "연결을 변경하려면 다른 계정을 추가하세요.";
+"Pour changer l’ordre dans la barre des menus, faites glisser une ligne ou sélectionnez-la et cliquez sur ↑ ou ↓." = "메뉴 막대의 순서를 변경하려면 행을 드래그하거나 행을 선택한 후 ↑ 또는 ↓를 클릭하세요.";
 "Période sans relevés" = "측정 없는 기간";
 "Quitter" = "종료";
 "Quota" = "할당량";
