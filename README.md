@@ -236,6 +236,10 @@ make dmg
 
 The image contains the app, an Applications shortcut, and installation instructions. Packaging verifies the bundle signature and disk image integrity. It does not publish anything to GitHub.
 
+For GitHub, create a release with a version tag such as `v1.0.0` and attach the `.dmg` file. The version comes from `CFBundleShortVersionString` in `Sources/AIUsage/Resources/Info.plist`. Builds target your Mac's architecture: an `arm64` image is for Apple Silicon, not Intel.
+
+Release builds use a temporary build directory, remove debug symbols, and reject embedded local home paths and known account/cache files. Packaging excludes extended attributes and does not preserve source file ownership. Your account settings, CLI credentials, quota cache, and demo screenshots are not bundled. Author attribution and the bundle identifier remain public. Upload the `.dmg` itself, rather than the whole `build/` directory.
+
 You can also use the scripts directly:
 
 ```sh
