@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "로컬 네트워크 접근 거부됨";
 "Accès refusé par le fournisseur" = "제공업체가 접근을 거부했습니다";
 "Accès refusé par le fournisseur — pause de 6 h" = "제공업체가 접근을 거부함 — 6시간 일시 정지";
+"Activer les couleurs dans la barre des menus" = "메뉴 막대에 색상 사용";
 "Actualisation" = "새로 고침";
 "Actualiser" = "새로 고침";
 "Afficher le pourcentage dans la barre" = "메뉴 막대에 퍼센트 표시";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Claude 추가 크레딧";
 "Cumul" = "누적";
 "Depuis minuit" = "자정부터";
+"Descendre le compte" = "계정을 아래로 이동";
 "Diagnostic" = "진단";
 "Données locales de Claude Code" = "Claude Code 로컬 데이터";
 "Données partielles" = "일부 데이터";
@@ -102,6 +104,7 @@
 "Modifier…" = "편집…";
 "Modèles" = "모델";
 "Modèles nommés" = "지정 모델";
+"Monter le compte" = "계정을 위로 이동";
 "Nom" = "이름";
 "Nom du compte" = "계정 이름";
 "Nom du compte dans le trousseau" = "키체인의 계정 이름";

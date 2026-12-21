@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Pokazuj saldo kredytów subskrypcji",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Sprawdzenie salda Claude może wymagać dodatkowego zapytania do Anthropic.",
   "Solde de crédits": "Saldo kredytów",
-  "Illimité": "Bez limitu"
+  "Illimité": "Bez limitu",
+  "Activer les couleurs dans la barre des menus": "Używaj kolorów na pasku menu",
+  "Monter le compte": "Przenieś konto w górę",
+  "Descendre le compte": "Przenieś konto w dół"
 }

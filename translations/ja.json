@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "サブスクリプションのクレジット残高を表示",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Claude の残高を確認するために Anthropic への追加リクエストが必要になる場合があります。",
   "Solde de crédits": "クレジット残高",
-  "Illimité": "無制限"
+  "Illimité": "無制限",
+  "Activer les couleurs dans la barre des menus": "メニューバーで色を使用",
+  "Monter le compte": "アカウントを上に移動",
+  "Descendre le compte": "アカウントを下に移動"
 }

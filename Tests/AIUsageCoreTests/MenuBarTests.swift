@@ -180,6 +180,7 @@ import Testing
         // A settings.json without the new key still decodes and gets the default selection.
         let old = Data(#"{"claudeBinary":"","codexBinary":"","extraUsage":false,"interval":300,"language":"fr","notify100":false,"notify80":false,"perAccountMenu":false,"showPercent":true}"#.utf8)
         let decoded = try JSONDecoder().decode(Settings.self, from: old)
+        #expect(decoded.menuBarColorsEnabled)
         #expect(decoded.claudeMenuBarWindows == nil)
         #expect(decoded.claudeMenuBarSelection == def)
         var settings = Settings()

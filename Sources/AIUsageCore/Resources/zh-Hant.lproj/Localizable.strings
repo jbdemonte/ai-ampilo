@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "本機網路存取遭拒";
 "Accès refusé par le fournisseur" = "供應商拒絕存取";
 "Accès refusé par le fournisseur — pause de 6 h" = "供應商拒絕存取——暫停 6 小時";
+"Activer les couleurs dans la barre des menus" = "在選單列中使用顏色";
 "Actualisation" = "重新整理";
 "Actualiser" = "重新整理";
 "Afficher le pourcentage dans la barre" = "在選單列顯示百分比";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Claude 額外額度";
 "Cumul" = "累計";
 "Depuis minuit" = "自午夜起";
+"Descendre le compte" = "下移帳號";
 "Diagnostic" = "診斷";
 "Données locales de Claude Code" = "Claude Code 的本機資料";
 "Données partielles" = "部分資料";
@@ -102,6 +104,7 @@
 "Modifier…" = "編輯…";
 "Modèles" = "模型";
 "Modèles nommés" = "具名模型";
+"Monter le compte" = "上移帳號";
 "Nom" = "名稱";
 "Nom du compte" = "帳號名稱";
 "Nom du compte dans le trousseau" = "鑰匙圈中的帳號名稱";

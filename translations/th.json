@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "แสดงยอดเครดิตคงเหลือของการสมัครสมาชิก",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "การตรวจสอบยอดคงเหลือของ Claude อาจต้องส่งคำขอเพิ่มเติมไปยัง Anthropic",
   "Solde de crédits": "ยอดเครดิตคงเหลือ",
-  "Illimité": "ไม่จำกัด"
+  "Illimité": "ไม่จำกัด",
+  "Activer les couleurs dans la barre des menus": "ใช้สีในแถบเมนู",
+  "Monter le compte": "เลื่อนบัญชีขึ้น",
+  "Descendre le compte": "เลื่อนบัญชีลง"
 }

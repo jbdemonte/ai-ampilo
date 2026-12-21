@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Truy cập mạng cục bộ bị từ chối";
 "Accès refusé par le fournisseur" = "Nhà cung cấp từ chối truy cập";
 "Accès refusé par le fournisseur — pause de 6 h" = "Nhà cung cấp từ chối truy cập — tạm dừng 6 giờ";
+"Activer les couleurs dans la barre des menus" = "Dùng màu trên thanh menu";
 "Actualisation" = "Làm mới";
 "Actualiser" = "Làm mới";
 "Afficher le pourcentage dans la barre" = "Hiển thị phần trăm trên thanh menu";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Tín dụng bổ sung Claude";
 "Cumul" = "Tích lũy";
 "Depuis minuit" = "Từ nửa đêm";
+"Descendre le compte" = "Di chuyển tài khoản xuống";
 "Diagnostic" = "Chẩn đoán";
 "Données locales de Claude Code" = "Dữ liệu cục bộ của Claude Code";
 "Données partielles" = "Dữ liệu một phần";
@@ -102,6 +104,7 @@
 "Modifier…" = "Sửa…";
 "Modèles" = "Mô hình";
 "Modèles nommés" = "Mô hình có tên";
+"Monter le compte" = "Di chuyển tài khoản lên";
 "Nom" = "Tên";
 "Nom du compte" = "Tên tài khoản";
 "Nom du compte dans le trousseau" = "Tên tài khoản trong Chuỗi khóa";

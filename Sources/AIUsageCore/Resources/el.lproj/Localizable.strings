@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Δεν επιτρέπεται η πρόσβαση στο τοπικό δίκτυο";
 "Accès refusé par le fournisseur" = "Ο πάροχος αρνήθηκε την πρόσβαση";
 "Accès refusé par le fournisseur — pause de 6 h" = "Ο πάροχος αρνήθηκε την πρόσβαση — παύση 6 ώ.";
+"Activer les couleurs dans la barre des menus" = "Χρήση χρωμάτων στη γραμμή μενού";
 "Actualisation" = "Ανανέωση";
 "Actualiser" = "Ανανέωση";
 "Afficher le pourcentage dans la barre" = "Εμφάνιση ποσοστού στη γραμμή μενού";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Επιπλέον πιστώσεις Claude";
 "Cumul" = "Σωρευτικά";
 "Depuis minuit" = "Από τα μεσάνυχτα";
+"Descendre le compte" = "Μετακίνηση λογαριασμού προς τα κάτω";
 "Diagnostic" = "Διαγνωστικά";
 "Données locales de Claude Code" = "Τοπικά δεδομένα του Claude Code";
 "Données partielles" = "Ελλιπή δεδομένα";
@@ -102,6 +104,7 @@
 "Modifier…" = "Επεξεργασία…";
 "Modèles" = "Μοντέλα";
 "Modèles nommés" = "Κατονομασμένα μοντέλα";
+"Monter le compte" = "Μετακίνηση λογαριασμού προς τα πάνω";
 "Nom" = "Όνομα";
 "Nom du compte" = "Όνομα λογαριασμού";
 "Nom du compte dans le trousseau" = "Όνομα λογαριασμού στην Κλειδοθήκη";

@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Afișează soldul creditelor din abonamente",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Verificarea soldului Claude poate necesita o solicitare suplimentară către Anthropic.",
   "Solde de crédits": "Soldul creditelor",
-  "Illimité": "Nelimitat"
+  "Illimité": "Nelimitat",
+  "Activer les couleurs dans la barre des menus": "Folosește culori în bara de meniu",
+  "Monter le compte": "Mută contul mai sus",
+  "Descendre le compte": "Mută contul mai jos"
 }

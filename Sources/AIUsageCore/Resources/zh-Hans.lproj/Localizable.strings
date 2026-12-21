@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "本地网络访问被拒绝";
 "Accès refusé par le fournisseur" = "提供商拒绝了访问";
 "Accès refusé par le fournisseur — pause de 6 h" = "提供商拒绝了访问 — 暂停 6 小时";
+"Activer les couleurs dans la barre des menus" = "在菜单栏中使用颜色";
 "Actualisation" = "刷新";
 "Actualiser" = "刷新";
 "Afficher le pourcentage dans la barre" = "在菜单栏中显示百分比";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Claude 额外额度";
 "Cumul" = "累计";
 "Depuis minuit" = "自午夜起";
+"Descendre le compte" = "下移账户";
 "Diagnostic" = "诊断";
 "Données locales de Claude Code" = "Claude Code 本地数据";
 "Données partielles" = "部分数据";
@@ -102,6 +104,7 @@
 "Modifier…" = "编辑…";
 "Modèles" = "模型";
 "Modèles nommés" = "指定模型";
+"Monter le compte" = "上移账户";
 "Nom" = "名称";
 "Nom du compte" = "账户名称";
 "Nom du compte dans le trousseau" = "钥匙串中的账户名称";

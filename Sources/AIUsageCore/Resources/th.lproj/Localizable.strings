@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "ไม่อนุญาตให้เข้าถึงเครือข่ายท้องถิ่น";
 "Accès refusé par le fournisseur" = "ผู้ให้บริการปฏิเสธการเข้าถึง";
 "Accès refusé par le fournisseur — pause de 6 h" = "ผู้ให้บริการปฏิเสธการเข้าถึง — หยุดพัก 6 ชม.";
+"Activer les couleurs dans la barre des menus" = "ใช้สีในแถบเมนู";
 "Actualisation" = "การรีเฟรช";
 "Actualiser" = "รีเฟรช";
 "Afficher le pourcentage dans la barre" = "แสดงเปอร์เซ็นต์ในแถบเมนู";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "เครดิตเพิ่มเติมของ Claude";
 "Cumul" = "สะสม";
 "Depuis minuit" = "ตั้งแต่เที่ยงคืน";
+"Descendre le compte" = "เลื่อนบัญชีลง";
 "Diagnostic" = "การวินิจฉัย";
 "Données locales de Claude Code" = "ข้อมูลในเครื่องของ Claude Code";
 "Données partielles" = "ข้อมูลบางส่วน";
@@ -102,6 +104,7 @@
 "Modifier…" = "แก้ไข…";
 "Modèles" = "โมเดล";
 "Modèles nommés" = "โมเดลที่ระบุชื่อ";
+"Monter le compte" = "เลื่อนบัญชีขึ้น";
 "Nom" = "ชื่อ";
 "Nom du compte" = "ชื่อบัญชี";
 "Nom du compte dans le trousseau" = "ชื่อบัญชีในพวงกุญแจ";

@@ -12,6 +12,7 @@ struct MenuBarEntry {
     }
 
     let account: Account
+    private let colorsEnabled: Bool
     private(set) var choices: [Choice] = []
     /// A nil tone marks secondary text such as a separator.
     private(set) var parts: [(text: String, tone: MenuBarTone?)] = []
@@ -21,6 +22,7 @@ struct MenuBarEntry {
 
     init(account: Account, state: AccountState?, settings: AIUsageCore.Settings, now: Date) {
         self.account = account
+        colorsEnabled = settings.menuBarColorsEnabled
         let usage = state?.usage
         func choice(_ field: MenuBarField, _ title: String, enabled: Bool = true) -> Choice {
             Choice(field: field, title: title, visible: settings.showsInMenuBar(field, for: account.id), enabled: enabled)
@@ -29,9 +31,9 @@ struct MenuBarEntry {
         if account.provider.isServer {
             let stale = state?.isOK != true
             if let snapshot = usage?.server {
-                if stale || !snapshot.hasSuccess { parts = [("!", .critical)] }
+                if stale || !snapshot.hasSuccess { appendValue("!", tone: .critical) }
                 else if snapshot.sources.contains(where: { $0.state == .stale || $0.state == .error }) {
-                    parts = [("…", .warning)]
+                    appendValue("…", tone: .warning)
                 }
             } else { parts = [("—", nil)] }
             summary = serverSpokenSummary(usage, stale: stale)
@@ -46,7 +48,7 @@ struct MenuBarEntry {
             let insufficient = usage?.balanceAvailable == false
             if balance.visible {
                 let amount = usage?.balances?.first.map { formatBalance($0) } ?? "—"
-                parts = [(amount, insufficient || usage?.balances?.isEmpty == true ? .critical : .normal)]
+                appendValue(amount, tone: insufficient || usage?.balances?.isEmpty == true ? .critical : .normal)
                 summary = L("Solde") + " " + amount
             }
             if insufficient { summary = L("Solde insuffisant pour appeler l’API") }
@@ -102,7 +104,7 @@ struct MenuBarEntry {
 
     private mutating func appendValue(_ text: String, tone: MenuBarTone) {
         if !parts.isEmpty { parts.append((" - ", nil)) }
-        parts.append((text, tone))
+        parts.append((text, colorsEnabled ? tone : .normal))
     }
 
     @MainActor init(account: Account, store: UsageStore) {

@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Toegang tot lokaal netwerk geweigerd";
 "Accès refusé par le fournisseur" = "Toegang geweigerd door aanbieder";
 "Accès refusé par le fournisseur — pause de 6 h" = "Toegang geweigerd door aanbieder — 6 uur gepauzeerd";
+"Activer les couleurs dans la barre des menus" = "Kleuren gebruiken in de menubalk";
 "Actualisation" = "Vernieuwen";
 "Actualiser" = "Vernieuw";
 "Afficher le pourcentage dans la barre" = "Toon percentage in menubalk";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Extra tegoed Claude";
 "Cumul" = "Cumulatief";
 "Depuis minuit" = "Sinds middernacht";
+"Descendre le compte" = "Account omlaag verplaatsen";
 "Diagnostic" = "Diagnose";
 "Données locales de Claude Code" = "Lokale gegevens van Claude Code";
 "Données partielles" = "Onvolledige gegevens";
@@ -102,6 +104,7 @@
 "Modifier…" = "Wijzig…";
 "Modèles" = "Modellen";
 "Modèles nommés" = "Benoemde modellen";
+"Monter le compte" = "Account omhoog verplaatsen";
 "Nom" = "Naam";
 "Nom du compte" = "Accountnaam";
 "Nom du compte dans le trousseau" = "Accountnaam in sleutelhanger";

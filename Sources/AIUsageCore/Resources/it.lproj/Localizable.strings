@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Accesso alla rete locale negato";
 "Accès refusé par le fournisseur" = "Accesso negato dal fornitore";
 "Accès refusé par le fournisseur — pause de 6 h" = "Accesso negato dal fornitore — pausa di 6 h";
+"Activer les couleurs dans la barre des menus" = "Usa i colori nella barra dei menu";
 "Actualisation" = "Aggiornamento";
 "Actualiser" = "Aggiorna";
 "Afficher le pourcentage dans la barre" = "Mostra la percentuale nella barra dei menu";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Crediti aggiuntivi Claude";
 "Cumul" = "Cumulato";
 "Depuis minuit" = "Da mezzanotte";
+"Descendre le compte" = "Sposta l’account in basso";
 "Diagnostic" = "Diagnostica";
 "Données locales de Claude Code" = "Dati locali di Claude Code";
 "Données partielles" = "Dati parziali";
@@ -102,6 +104,7 @@
 "Modifier…" = "Modifica…";
 "Modèles" = "Modelli";
 "Modèles nommés" = "Modelli specifici";
+"Monter le compte" = "Sposta l’account in alto";
 "Nom" = "Nome";
 "Nom du compte" = "Nome dell’account";
 "Nom du compte dans le trousseau" = "Nome dell’account nel portachiavi";

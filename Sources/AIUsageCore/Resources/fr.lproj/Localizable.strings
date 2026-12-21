@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Accès au réseau local refusé";
 "Accès refusé par le fournisseur" = "Accès refusé par le fournisseur";
 "Accès refusé par le fournisseur — pause de 6 h" = "Accès refusé par le fournisseur — pause de 6 h";
+"Activer les couleurs dans la barre des menus" = "Activer les couleurs dans la barre des menus";
 "Actualisation" = "Actualisation";
 "Actualiser" = "Actualiser";
 "Afficher le pourcentage dans la barre" = "Afficher le pourcentage dans la barre";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Crédits supplémentaires Claude";
 "Cumul" = "Cumul";
 "Depuis minuit" = "Depuis minuit";
+"Descendre le compte" = "Descendre le compte";
 "Diagnostic" = "Diagnostic";
 "Données locales de Claude Code" = "Données locales de Claude Code";
 "Données partielles" = "Données partielles";
@@ -102,6 +104,7 @@
 "Modifier…" = "Modifier…";
 "Modèles" = "Modèles";
 "Modèles nommés" = "Modèles nommés";
+"Monter le compte" = "Monter le compte";
 "Nom" = "Nom";
 "Nom du compte" = "Nom du compte";
 "Nom du compte dans le trousseau" = "Nom du compte dans le trousseau";

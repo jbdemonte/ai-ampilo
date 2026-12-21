@@ -15,8 +15,8 @@ private final class StatusLabelHost: NSHostingView<MenuBarLabel> {
     }
 
     private let store: UsageStore
-    // nil denotes the shared button, also used when there are no enabled accounts.
-    private var items: [UUID?: NSStatusItem] = [:]
+    private var sharedItem: NSStatusItem?
+    private var accountItems: [NSStatusItem] = []
     private var sharedLabel: StatusLabelHost?
     private weak var anchor: NSStatusBarButton?
     private var popover: NSPopover?
@@ -32,33 +32,41 @@ private final class StatusLabelHost: NSHostingView<MenuBarLabel> {
     }
 
     private func syncStatusItems() {
-        let accounts = store.enabledAccounts
-        let individual = store.settings.perAccountMenu && !accounts.isEmpty
-        let ids: [UUID?] = individual ? accounts.map(\.id) : [nil]
-        for id in Array(items.keys) where !ids.contains(id) {
-            guard let item = items.removeValue(forKey: id) else { continue }
+        let accounts = store.settings.perAccountMenu ? store.enabledAccounts : []
+        while accountItems.count > accounts.count {
+            let item = accountItems.removeLast()
             if item.button === anchor { closePopover() }
-            if id == nil { sharedLabel = nil }
             NSStatusBar.system.removeStatusItem(item)
         }
-
-        if individual {
-            for account in accounts {
-                let item = statusItem(for: account.id)
-                if let button = item.button { update(button, entry: MenuBarEntry(account: account, store: store)) }
-            }
-        } else {
-            updateShared(statusItem(for: nil))
+        if accounts.isEmpty {
+            let item = sharedItem ?? makeStatusItem()
+            sharedItem = item
+            updateShared(item)
+            return
+        }
+        if let sharedItem {
+            closePopover()
+            NSStatusBar.system.removeStatusItem(sharedItem)
+            self.sharedItem = nil
+            sharedLabel = nil
+        }
+        // AppKit inserts new buttons on the left. Keep their positions and bind each
+        // button to the account now occupying that slot, including its click target.
+        for (index, account) in accounts.reversed().enumerated() {
+            if index == accountItems.count { accountItems.append(makeStatusItem()) }
+            guard let button = accountItems[index].button else { continue }
+            let id = NSUserInterfaceItemIdentifier(account.id.uuidString)
+            if button === anchor, button.identifier != id { closePopover() }
+            button.identifier = id
+            update(button, entry: MenuBarEntry(account: account, store: store))
         }
     }
 
-    private func statusItem(for id: UUID?) -> NSStatusItem {
-        if let item = items[id] { return item }
+    private func makeStatusItem() -> NSStatusItem {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         item.button?.target = self
         item.button?.action = #selector(clicked(_:))
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        items[id] = item
         return item
     }
 
@@ -108,7 +116,14 @@ private final class StatusLabelHost: NSHostingView<MenuBarLabel> {
     }
 
     @objc private func clicked(_ sender: NSStatusBarButton) {
-        guard let (id, _) = items.first(where: { $0.value.button === sender }) else { return }
+        let id: UUID?
+        if sender === sharedItem?.button {
+            id = nil
+        } else {
+            guard let raw = sender.identifier?.rawValue, let accountID = UUID(uuidString: raw),
+                  store.enabledAccounts.contains(where: { $0.id == accountID }) else { return }
+            id = accountID
+        }
         let event = NSApp.currentEvent
         let secondary = event?.type == .rightMouseUp ||
             (event?.type == .leftMouseUp && event?.modifierFlags.contains(.control) == true)

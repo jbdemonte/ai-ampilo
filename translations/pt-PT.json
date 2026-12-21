@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Mostrar o saldo de créditos das subscrições",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Consultar o saldo do Claude pode exigir um pedido adicional à Anthropic.",
   "Solde de crédits": "Saldo de créditos",
-  "Illimité": "Ilimitado"
+  "Illimité": "Ilimitado",
+  "Activer les couleurs dans la barre des menus": "Usar cores na barra de menus",
+  "Monter le compte": "Mover conta para cima",
+  "Descendre le compte": "Mover conta para baixo"
 }

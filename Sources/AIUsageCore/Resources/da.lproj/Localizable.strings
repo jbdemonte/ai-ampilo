@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Adgang til lokalnetværket afvist";
 "Accès refusé par le fournisseur" = "Adgang nægtet af udbyderen";
 "Accès refusé par le fournisseur — pause de 6 h" = "Adgang nægtet af udbyderen — pause i 6 t";
+"Activer les couleurs dans la barre des menus" = "Brug farver i menulinjen";
 "Actualisation" = "Opdatering";
 "Actualiser" = "Opdater";
 "Afficher le pourcentage dans la barre" = "Vis procent på menulinjen";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Ekstra Claude-kreditter";
 "Cumul" = "Akkumuleret";
 "Depuis minuit" = "Siden midnat";
+"Descendre le compte" = "Flyt konto ned";
 "Diagnostic" = "Diagnosticering";
 "Données locales de Claude Code" = "Lokale data fra Claude Code";
 "Données partielles" = "Delvise data";
@@ -102,6 +104,7 @@
 "Modifier…" = "Rediger…";
 "Modèles" = "Modeller";
 "Modèles nommés" = "Navngivne modeller";
+"Monter le compte" = "Flyt konto op";
 "Nom" = "Navn";
 "Nom du compte" = "Kontonavn";
 "Nom du compte dans le trousseau" = "Kontonavn i Nøglering";

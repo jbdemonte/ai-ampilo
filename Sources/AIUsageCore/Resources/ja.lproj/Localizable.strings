@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "ローカルネットワークへのアクセスが拒否されました";
 "Accès refusé par le fournisseur" = "プロバイダがアクセスを拒否しました";
 "Accès refusé par le fournisseur — pause de 6 h" = "プロバイダがアクセスを拒否 — 6時間停止中";
+"Activer les couleurs dans la barre des menus" = "メニューバーで色を使用";
 "Actualisation" = "更新";
 "Actualiser" = "更新";
 "Afficher le pourcentage dans la barre" = "メニューバーにパーセントを表示";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Claudeの追加クレジット";
 "Cumul" = "累計";
 "Depuis minuit" = "午前0時から";
+"Descendre le compte" = "アカウントを下に移動";
 "Diagnostic" = "診断";
 "Données locales de Claude Code" = "Claude Codeのローカルデータ";
 "Données partielles" = "一部のデータのみ";
@@ -102,6 +104,7 @@
 "Modifier…" = "編集…";
 "Modèles" = "モデル";
 "Modèles nommés" = "指定モデル";
+"Monter le compte" = "アカウントを上に移動";
 "Nom" = "名前";
 "Nom du compte" = "アカウント名";
 "Nom du compte dans le trousseau" = "キーチェーンでのアカウント名";

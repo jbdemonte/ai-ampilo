@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Přístup k místní síti odepřen";
 "Accès refusé par le fournisseur" = "Poskytovatel odepřel přístup";
 "Accès refusé par le fournisseur — pause de 6 h" = "Poskytovatel odepřel přístup — pauza 6 h";
+"Activer les couleurs dans la barre des menus" = "Používat barvy v řádku nabídek";
 "Actualisation" = "Aktualizace";
 "Actualiser" = "Aktualizovat";
 "Afficher le pourcentage dans la barre" = "Zobrazit procenta v řádku nabídek";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Dodatečné kredity Claude";
 "Cumul" = "Kumulativně";
 "Depuis minuit" = "Od půlnoci";
+"Descendre le compte" = "Posunout účet dolů";
 "Diagnostic" = "Diagnostika";
 "Données locales de Claude Code" = "Místní data Claude Code";
 "Données partielles" = "Neúplná data";
@@ -102,6 +104,7 @@
 "Modifier…" = "Upravit…";
 "Modèles" = "Modely";
 "Modèles nommés" = "Pojmenované modely";
+"Monter le compte" = "Posunout účet nahoru";
 "Nom" = "Název";
 "Nom du compte" = "Název účtu";
 "Nom du compte dans le trousseau" = "Název účtu v Klíčence";

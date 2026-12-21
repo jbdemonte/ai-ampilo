@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Доступ до локальної мережі заборонено";
 "Accès refusé par le fournisseur" = "Провайдер відмовив у доступі";
 "Accès refusé par le fournisseur — pause de 6 h" = "Провайдер відмовив у доступі — пауза 6 год";
+"Activer les couleurs dans la barre des menus" = "Використовувати кольори в смузі меню";
 "Actualisation" = "Оновлення";
 "Actualiser" = "Оновити";
 "Afficher le pourcentage dans la barre" = "Показувати відсоток у смузі меню";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Додаткові кредити Claude";
 "Cumul" = "Накопичувально";
 "Depuis minuit" = "Від опівночі";
+"Descendre le compte" = "Перемістити обліковий запис униз";
 "Diagnostic" = "Діагностика";
 "Données locales de Claude Code" = "Локальні дані Claude Code";
 "Données partielles" = "Неповні дані";
@@ -102,6 +104,7 @@
 "Modifier…" = "Змінити…";
 "Modèles" = "Моделі";
 "Modèles nommés" = "Іменовані моделі";
+"Monter le compte" = "Перемістити обліковий запис угору";
 "Nom" = "Назва";
 "Nom du compte" = "Назва облікового запису";
 "Nom du compte dans le trousseau" = "Назва облікового запису у В’язці";

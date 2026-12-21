@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Kredietsaldo van abonnementen tonen",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Voor het opvragen van het Claude-saldo kan een extra verzoek aan Anthropic nodig zijn.",
   "Solde de crédits": "Kredietsaldo",
-  "Illimité": "Onbeperkt"
+  "Illimité": "Onbeperkt",
+  "Activer les couleurs dans la barre des menus": "Kleuren gebruiken in de menubalk",
+  "Monter le compte": "Account omhoog verplaatsen",
+  "Descendre le compte": "Account omlaag verplaatsen"
 }

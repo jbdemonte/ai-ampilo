@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Zobrazit zůstatek kreditů předplatného",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Zjištění zůstatku u Claude může vyžadovat další požadavek na Anthropic.",
   "Solde de crédits": "Zůstatek kreditů",
-  "Illimité": "Bez omezení"
+  "Illimité": "Bez omezení",
+  "Activer les couleurs dans la barre des menus": "Používat barvy v řádku nabídek",
+  "Monter le compte": "Posunout účet nahoru",
+  "Descendre le compte": "Posunout účet dolů"
 }

@@ -47,6 +47,7 @@ struct GeneralTab: View {
                     ForEach([60, 120, 300, 600, 900, 1800], id: \.self) { seconds in Text("\(seconds / 60) min").tag(Double(seconds)) }
                 }
                 Toggle(L("Afficher le pourcentage dans la barre"), isOn: $store.settings.showPercent)
+                Toggle(L("Activer les couleurs dans la barre des menus"), isOn: $store.settings.menuBarColorsEnabled)
                 Toggle(isOn: $store.settings.subscriptionCreditsEnabled) {
                     Text(L("Afficher le solde de crédits des abonnements"))
                     if store.accounts.contains(where: { $0.provider == .claude }) {
@@ -113,6 +114,13 @@ struct AccountsTab: View {
     @Bindable var store: UsageStore
     @State private var selection: UUID?
     @State private var editing: Account?
+    private var selectedIndex: Int? { store.accounts.firstIndex { $0.id == selection } }
+
+    func moveAccounts(from source: IndexSet, to destination: Int) {
+        store.accounts.move(fromOffsets: source, toOffset: destination)
+        store.saveAccounts()
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             List(selection: $selection) {
@@ -140,7 +148,7 @@ struct AccountsTab: View {
                         Text(store.states[account.id]?.message ?? L("Connecté")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                     }.padding(.vertical, 5).tag(account.id)
                         .contextMenu { Button(L("Modifier…")) { editing = account }; Button(L("Supprimer")) { Task { await store.remove(account.id) } } }
-                }.onMove { source, destination in store.accounts.move(fromOffsets: source, toOffset: destination); store.saveAccounts() }
+                }.onMove(perform: moveAccounts)
             }.border(.quaternary)
             HStack {
                 Menu {
@@ -161,6 +169,20 @@ struct AccountsTab: View {
                         Task { await store.remove(id); if !store.accounts.contains(where: { $0.id == id }) { selection = nil } }
                     }
                 } label: { Image(systemName: "minus") }.disabled(selection == nil)
+                Button {
+                    if let index = selectedIndex, index > 0 {
+                        moveAccounts(from: IndexSet(integer: index), to: index - 1)
+                    }
+                } label: { Image(systemName: "arrow.up") }
+                .disabled((selectedIndex ?? 0) == 0)
+                .help(L("Monter le compte")).accessibilityLabel(L("Monter le compte"))
+                Button {
+                    if let index = selectedIndex, index + 1 < store.accounts.count {
+                        moveAccounts(from: IndexSet(integer: index), to: index + 2)
+                    }
+                } label: { Image(systemName: "arrow.down") }
+                .disabled((selectedIndex ?? store.accounts.count) >= store.accounts.count - 1)
+                .help(L("Descendre le compte")).accessibilityLabel(L("Descendre le compte"))
                 Spacer()
                 Button(L("Modifier…")) { editing = store.accounts.first { $0.id == selection } }.disabled(selection == nil)
             }

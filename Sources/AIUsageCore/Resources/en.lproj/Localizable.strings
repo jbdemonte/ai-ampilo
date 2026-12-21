@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Local network access denied";
 "Accès refusé par le fournisseur" = "Provider denied access";
 "Accès refusé par le fournisseur — pause de 6 h" = "Provider denied access — paused for 6 h";
+"Activer les couleurs dans la barre des menus" = "Use colors in the menu bar";
 "Actualisation" = "Refresh";
 "Actualiser" = "Refresh";
 "Afficher le pourcentage dans la barre" = "Show percentage in the menu bar";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Claude extra credits";
 "Cumul" = "Cumulative";
 "Depuis minuit" = "Since midnight";
+"Descendre le compte" = "Move account down";
 "Diagnostic" = "Diagnostics";
 "Données locales de Claude Code" = "Local data from Claude Code";
 "Données partielles" = "Partial data";
@@ -102,6 +104,7 @@
 "Modifier…" = "Edit…";
 "Modèles" = "Models";
 "Modèles nommés" = "Named models";
+"Monter le compte" = "Move account up";
 "Nom" = "Name";
 "Nom du compte" = "Account name";
 "Nom du compte dans le trousseau" = "Account name in Keychain";

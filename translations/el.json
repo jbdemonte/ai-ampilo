@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Εμφάνιση υπολοίπου πιστώσεων συνδρομών",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Ο έλεγχος του υπολοίπου του Claude ενδέχεται να απαιτεί πρόσθετο αίτημα προς την Anthropic.",
   "Solde de crédits": "Υπόλοιπο πιστώσεων",
-  "Illimité": "Χωρίς όριο"
+  "Illimité": "Χωρίς όριο",
+  "Activer les couleurs dans la barre des menus": "Χρήση χρωμάτων στη γραμμή μενού",
+  "Monter le compte": "Μετακίνηση λογαριασμού προς τα πάνω",
+  "Descendre le compte": "Μετακίνηση λογαριασμού προς τα κάτω"
 }

@@ -353,6 +353,11 @@ public struct ProviderFailure: Error, Sendable {
 public struct Settings: Codable, Equatable, Sendable {
     public var interval: TimeInterval = 300
     public var showPercent = true
+    private var showMenuBarColors: Bool?
+    public var menuBarColorsEnabled: Bool {
+        get { showMenuBarColors ?? true }
+        set { showMenuBarColors = newValue }
+    }
     public var showSubscriptionCredits: Bool?
     public var subscriptionCreditsEnabled: Bool {
         get { showSubscriptionCredits ?? true }

@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "구독 크레딧 잔액 표시",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Claude 잔액을 확인하려면 Anthropic에 추가 요청을 보내야 할 수 있습니다.",
   "Solde de crédits": "크레딧 잔액",
-  "Illimité": "무제한"
+  "Illimité": "무제한",
+  "Activer les couleurs dans la barre des menus": "메뉴 막대에 색상 사용",
+  "Monter le compte": "계정을 위로 이동",
+  "Descendre le compte": "계정을 아래로 이동"
 }

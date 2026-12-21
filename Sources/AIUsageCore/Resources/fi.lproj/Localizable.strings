@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Pääsy lähiverkkoon estetty";
 "Accès refusé par le fournisseur" = "Palveluntarjoaja esti pääsyn";
 "Accès refusé par le fournisseur — pause de 6 h" = "Palveluntarjoaja esti pääsyn — tauko 6 h";
+"Activer les couleurs dans la barre des menus" = "Käytä värejä valikkorivillä";
 "Actualisation" = "Päivitys";
 "Actualiser" = "Päivitä";
 "Afficher le pourcentage dans la barre" = "Näytä prosentti valikkorivillä";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Clauden lisäkrediitit";
 "Cumul" = "Kertymä";
 "Depuis minuit" = "Keskiyöstä lähtien";
+"Descendre le compte" = "Siirrä tiliä alaspäin";
 "Diagnostic" = "Diagnostiikka";
 "Données locales de Claude Code" = "Claude Coden paikalliset tiedot";
 "Données partielles" = "Puutteelliset tiedot";
@@ -102,6 +104,7 @@
 "Modifier…" = "Muokkaa…";
 "Modèles" = "Mallit";
 "Modèles nommés" = "Nimetyt mallit";
+"Monter le compte" = "Siirrä tiliä ylöspäin";
 "Nom" = "Nimi";
 "Nom du compte" = "Tilin nimi";
 "Nom du compte dans le trousseau" = "Tilin nimi Avainnipussa";

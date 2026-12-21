@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Lokaler Netzwerkzugriff verweigert";
 "Accès refusé par le fournisseur" = "Zugriff vom Anbieter verweigert";
 "Accès refusé par le fournisseur — pause de 6 h" = "Zugriff vom Anbieter verweigert — 6 h Pause";
+"Activer les couleurs dans la barre des menus" = "Farben in der Menüleiste verwenden";
 "Actualisation" = "Aktualisierung";
 "Actualiser" = "Aktualisieren";
 "Afficher le pourcentage dans la barre" = "Prozentwert in der Menüleiste anzeigen";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Zusätzliche Claude-Credits";
 "Cumul" = "Kumuliert";
 "Depuis minuit" = "Seit Mitternacht";
+"Descendre le compte" = "Konto nach unten verschieben";
 "Diagnostic" = "Diagnose";
 "Données locales de Claude Code" = "Lokale Daten von Claude Code";
 "Données partielles" = "Unvollständige Daten";
@@ -102,6 +104,7 @@
 "Modifier…" = "Bearbeiten…";
 "Modèles" = "Modelle";
 "Modèles nommés" = "Benannte Modelle";
+"Monter le compte" = "Konto nach oben verschieben";
 "Nom" = "Name";
 "Nom du compte" = "Accountname";
 "Nom du compte dans le trousseau" = "Accountname im Schlüsselbund";

@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "顯示訂閱的點數餘額",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "查詢 Claude 餘額時可能需要向 Anthropic 傳送額外請求。",
   "Solde de crédits": "點數餘額",
-  "Illimité": "無限制"
+  "Illimité": "無限制",
+  "Activer les couleurs dans la barre des menus": "在選單列中使用顏色",
+  "Monter le compte": "上移帳號",
+  "Descendre le compte": "下移帳號"
 }

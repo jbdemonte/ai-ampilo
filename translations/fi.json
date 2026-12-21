@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Näytä tilausten krediittisaldot",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Clauden saldon tarkistaminen voi edellyttää lisäpyyntöä Anthropicille.",
   "Solde de crédits": "Krediittisaldo",
-  "Illimité": "Rajaton"
+  "Illimité": "Rajaton",
+  "Activer les couleurs dans la barre des menus": "Käytä värejä valikkorivillä",
+  "Monter le compte": "Siirrä tiliä ylöspäin",
+  "Descendre le compte": "Siirrä tiliä alaspäin"
 }

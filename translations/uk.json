@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Показувати залишок кредитів за підписками",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Для перевірки балансу Claude може знадобитися додатковий запит до Anthropic.",
   "Solde de crédits": "Залишок кредитів",
-  "Illimité": "Без обмежень"
+  "Illimité": "Без обмежень",
+  "Activer les couleurs dans la barre des menus": "Використовувати кольори в смузі меню",
+  "Monter le compte": "Перемістити обліковий запис угору",
+  "Descendre le compte": "Перемістити обліковий запис униз"
 }

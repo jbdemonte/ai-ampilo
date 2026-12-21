@@ -17,6 +17,62 @@ import Testing
         return MenuBarEntry(account: account, state: .ok(reading), settings: settings, now: Date())
     }
 
+    @Test(arguments: [false, true])
+    func colorsChangeOnlyTheMenuBarTones(perAccount: Bool) {
+        var settings = Settings()
+        settings.perAccountMenu = perAccount
+        let critical = UsageWindow(id: week.id, label: week.label, percent: 99)
+        func reading() -> MenuBarEntry { entry(claude, settings, [critical, fable], .money(money)) }
+        let original = reading()
+        #expect(original.parts.map(\.tone) == [.critical, nil, .warning, nil, .normal])
+        settings.menuBarColorsEnabled = false
+        let withoutColors = reading()
+        #expect(withoutColors.parts.map(\.tone) == [.normal, nil, .normal, nil, .normal])
+        #expect(withoutColors.parts.map(\.text) == original.parts.map(\.text))
+        #expect(withoutColors.individualHelp == original.individualHelp)
+        #expect(withoutColors.summary == original.summary)
+        settings.menuBarColorsEnabled = true
+        #expect(reading().parts.map(\.tone) == original.parts.map(\.tone))
+    }
+
+    @Test func monochromeKeepsServerMarkersAndInsufficientBalanceWarnings() {
+        var settings = Settings()
+        settings.menuBarColorsEnabled = false
+        let deepSeek = Account(provider: .deepseek)
+        let funds = AccountUsage(accountId: deepSeek.id, windows: [], source: "fixture", balances: [money], balanceAvailable: false)
+        let balance = MenuBarEntry(account: deepSeek, state: .ok(funds), settings: settings, now: Date())
+        #expect(balance.parts.first?.tone == .normal)
+        #expect(balance.summary == L("Solde insuffisant pour appeler l’API"))
+        let server = Account(provider: .server)
+        let failed = ServerSourceSnapshot(kind: .metrics, state: .error)
+        let ok = ServerSourceSnapshot(kind: .models, state: .success)
+        for (sources, marker) in [([failed], "!"), ([ok, failed], "…")] {
+            let usage = AccountUsage(accountId: server.id, windows: [], source: "fixture", server: .init(sources: sources))
+            let result = MenuBarEntry(account: server, state: .ok(usage), settings: settings, now: Date())
+            #expect(result.parts.first?.text == marker)
+            #expect(result.parts.first?.tone == .normal)
+        }
+    }
+
+    @MainActor @Test func movingAccountsPreservesDisplayChoicesOnRestart() throws {
+        let paths = AppPaths(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let disabled = Account(provider: .gemini, enabled: false)
+        try paths.write([claude, codex, disabled], to: "accounts.json")
+        let store = UsageStore(paths: paths)
+        store.settings.menuBarColorsEnabled = false
+        store.settings.setMenuBarVisibility(false, of: .credits, for: codex.id)
+        AccountsTab(store: store).moveAccounts(from: IndexSet(integer: 1), to: 0)
+        #expect(MenuBarLabel(store: store).entries.map(\.account.id) == [codex.id, claude.id])
+        let restarted = UsageStore(paths: paths)
+        #expect(restarted.accounts.map(\.id) == [codex.id, claude.id, disabled.id])
+        #expect(!restarted.settings.menuBarColorsEnabled)
+        #expect(!restarted.settings.showsInMenuBar(.credits, for: codex.id))
+        #expect(restarted.settings.showsInMenuBar(.credits, for: claude.id))
+        AccountsTab(store: restarted).moveAccounts(from: IndexSet(integer: 0), to: 2)
+        #expect(restarted.enabledAccounts.map(\.id) == [claude.id, codex.id])
+    }
+
     @Test func hideAndRestoreOneOfTwoCodexBalances() throws {
         let second = Account(provider: .codex, label: "Work")
         var settings = Settings()

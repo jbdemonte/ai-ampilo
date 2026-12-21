@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Acces refuzat la rețeaua locală";
 "Accès refusé par le fournisseur" = "Acces refuzat de furnizor";
 "Accès refusé par le fournisseur — pause de 6 h" = "Acces refuzat de furnizor — pauză de 6 h";
+"Activer les couleurs dans la barre des menus" = "Folosește culori în bara de meniu";
 "Actualisation" = "Actualizare";
 "Actualiser" = "Actualizează";
 "Afficher le pourcentage dans la barre" = "Afișează procentul în bara de meniu";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Credite suplimentare Claude";
 "Cumul" = "Cumulat";
 "Depuis minuit" = "De la miezul nopții";
+"Descendre le compte" = "Mută contul mai jos";
 "Diagnostic" = "Diagnosticare";
 "Données locales de Claude Code" = "Date locale Claude Code";
 "Données partielles" = "Date parțiale";
@@ -102,6 +104,7 @@
 "Modifier…" = "Editează…";
 "Modèles" = "Modele";
 "Modèles nommés" = "Modele denumite";
+"Monter le compte" = "Mută contul mai sus";
 "Nom" = "Nume";
 "Nom du compte" = "Nume cont";
 "Nom du compte dans le trousseau" = "Numele contului în portchei";

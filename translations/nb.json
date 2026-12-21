@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Vis kredittsaldo for abonnementer",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Det kan være nødvendig med en ekstra forespørsel til Anthropic for å sjekke Claude-saldoen.",
   "Solde de crédits": "Kredittsaldo",
-  "Illimité": "Ubegrenset"
+  "Illimité": "Ubegrenset",
+  "Activer les couleurs dans la barre des menus": "Bruk farger i menylinjen",
+  "Monter le compte": "Flytt konto opp",
+  "Descendre le compte": "Flytt konto ned"
 }

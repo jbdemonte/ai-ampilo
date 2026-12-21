@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Tampilkan saldo kredit langganan",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Pemeriksaan saldo Claude mungkin memerlukan permintaan tambahan ke Anthropic.",
   "Solde de crédits": "Saldo kredit",
-  "Illimité": "Tanpa batas"
+  "Illimité": "Tanpa batas",
+  "Activer les couleurs dans la barre des menus": "Gunakan warna di bar menu",
+  "Monter le compte": "Pindahkan akun ke atas",
+  "Descendre le compte": "Pindahkan akun ke bawah"
 }

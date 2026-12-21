@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Доступ к локальной сети запрещён";
 "Accès refusé par le fournisseur" = "Провайдер отказал в доступе";
 "Accès refusé par le fournisseur — pause de 6 h" = "Провайдер отказал в доступе — пауза 6 ч";
+"Activer les couleurs dans la barre des menus" = "Использовать цвета в строке меню";
 "Actualisation" = "Обновление";
 "Actualiser" = "Обновить";
 "Afficher le pourcentage dans la barre" = "Показывать процент в строке меню";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Дополнительные кредиты Claude";
 "Cumul" = "Накопительно";
 "Depuis minuit" = "С полуночи";
+"Descendre le compte" = "Переместить учётную запись вниз";
 "Diagnostic" = "Диагностика";
 "Données locales de Claude Code" = "Локальные данные Claude Code";
 "Données partielles" = "Неполные данные";
@@ -102,6 +104,7 @@
 "Modifier…" = "Изменить…";
 "Modèles" = "Модели";
 "Modèles nommés" = "Именованные модели";
+"Monter le compte" = "Переместить учётную запись вверх";
 "Nom" = "Название";
 "Nom du compte" = "Имя учётной записи";
 "Nom du compte dans le trousseau" = "Имя учётной записи в Связке ключей";

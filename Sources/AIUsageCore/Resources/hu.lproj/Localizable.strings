@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Helyi hálózati hozzáférés megtagadva";
 "Accès refusé par le fournisseur" = "A szolgáltató megtagadta a hozzáférést";
 "Accès refusé par le fournisseur — pause de 6 h" = "A szolgáltató megtagadta a hozzáférést — 6 óra szünet";
+"Activer les couleurs dans la barre des menus" = "Színek használata a menüsoron";
 "Actualisation" = "Frissítés";
 "Actualiser" = "Frissítés";
 "Afficher le pourcentage dans la barre" = "Százalék megjelenítése a menüsoron";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Claude extra kreditek";
 "Cumul" = "Összesített";
 "Depuis minuit" = "Éjfél óta";
+"Descendre le compte" = "Fiók mozgatása lefelé";
 "Diagnostic" = "Diagnosztika";
 "Données locales de Claude Code" = "A Claude Code helyi adatai";
 "Données partielles" = "Hiányos adatok";
@@ -102,6 +104,7 @@
 "Modifier…" = "Szerkesztés…";
 "Modèles" = "Modellek";
 "Modèles nommés" = "Megnevezett modellek";
+"Monter le compte" = "Fiók mozgatása felfelé";
 "Nom" = "Név";
 "Nom du compte" = "Fiók neve";
 "Nom du compte dans le trousseau" = "Fióknév a kulcskarikában";

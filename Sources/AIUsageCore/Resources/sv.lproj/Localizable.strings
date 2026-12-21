@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Åtkomst till lokalt nätverk nekad";
 "Accès refusé par le fournisseur" = "Leverantören nekade åtkomst";
 "Accès refusé par le fournisseur — pause de 6 h" = "Leverantören nekade åtkomst — pausad i 6 h";
+"Activer les couleurs dans la barre des menus" = "Använd färger i menyraden";
 "Actualisation" = "Uppdatering";
 "Actualiser" = "Uppdatera";
 "Afficher le pourcentage dans la barre" = "Visa procent i menyraden";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Extra Claude-krediter";
 "Cumul" = "Kumulativt";
 "Depuis minuit" = "Sedan midnatt";
+"Descendre le compte" = "Flytta kontot nedåt";
 "Diagnostic" = "Diagnostik";
 "Données locales de Claude Code" = "Lokala data från Claude Code";
 "Données partielles" = "Ofullständiga data";
@@ -102,6 +104,7 @@
 "Modifier…" = "Redigera…";
 "Modèles" = "Modeller";
 "Modèles nommés" = "Namngivna modeller";
+"Monter le compte" = "Flytta kontot uppåt";
 "Nom" = "Namn";
 "Nom du compte" = "Kontonamn";
 "Nom du compte dans le trousseau" = "Kontonamn i nyckelringen";

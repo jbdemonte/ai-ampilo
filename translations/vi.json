@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Hiển thị số dư tín dụng của các gói đăng ký",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Việc kiểm tra số dư Claude có thể cần gửi thêm một yêu cầu đến Anthropic.",
   "Solde de crédits": "Số dư tín dụng",
-  "Illimité": "Không giới hạn"
+  "Illimité": "Không giới hạn",
+  "Activer les couleurs dans la barre des menus": "Dùng màu trên thanh menu",
+  "Monter le compte": "Di chuyển tài khoản lên",
+  "Descendre le compte": "Di chuyển tài khoản xuống"
 }

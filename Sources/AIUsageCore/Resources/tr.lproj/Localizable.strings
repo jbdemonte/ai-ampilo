@@ -7,6 +7,7 @@
 "Accès au réseau local refusé" = "Yerel ağ erişimi reddedildi";
 "Accès refusé par le fournisseur" = "Sağlayıcı erişimi reddetti";
 "Accès refusé par le fournisseur — pause de 6 h" = "Sağlayıcı erişimi reddetti — 6 sa duraklatıldı";
+"Activer les couleurs dans la barre des menus" = "Menü çubuğunda renkleri kullan";
 "Actualisation" = "Yenileme";
 "Actualiser" = "Yenile";
 "Afficher le pourcentage dans la barre" = "Yüzdeyi menü çubuğunda göster";
@@ -50,6 +51,7 @@
 "Crédits supplémentaires Claude" = "Claude ek kredileri";
 "Cumul" = "Kümülatif";
 "Depuis minuit" = "Gece yarısından beri";
+"Descendre le compte" = "Hesabı aşağı taşı";
 "Diagnostic" = "Tanılama";
 "Données locales de Claude Code" = "Claude Code yerel verileri";
 "Données partielles" = "Kısmi veriler";
@@ -102,6 +104,7 @@
 "Modifier…" = "Düzenle…";
 "Modèles" = "Modeller";
 "Modèles nommés" = "Adlandırılmış modeller";
+"Monter le compte" = "Hesabı yukarı taşı";
 "Nom" = "Ad";
 "Nom du compte" = "Hesap adı";
 "Nom du compte dans le trousseau" = "Anahtar Zinciri’ndeki hesap adı";

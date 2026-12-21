@@ -188,5 +188,8 @@
   "Afficher le solde de crédits des abonnements": "Aboneliklerin kredi bakiyesini göster",
   "Le solde Claude peut nécessiter une requête supplémentaire auprès d’Anthropic.": "Claude bakiyesini kontrol etmek için Anthropic’e ek bir istek gönderilmesi gerekebilir.",
   "Solde de crédits": "Kredi bakiyesi",
-  "Illimité": "Sınırsız"
+  "Illimité": "Sınırsız",
+  "Activer les couleurs dans la barre des menus": "Menü çubuğunda renkleri kullan",
+  "Monter le compte": "Hesabı yukarı taşı",
+  "Descendre le compte": "Hesabı aşağı taşı"
 }
