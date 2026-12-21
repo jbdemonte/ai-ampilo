@@ -363,6 +363,7 @@ struct HistoryPreset {
         }
         .padding(16)
         .frame(minWidth: 620, minHeight: 440)
+        .withoutFocusRings()
         .task(id: loadKey) { await load() }
         .task(id: computeKey) { await compute() }
         .task(id: busyCount > 0) { await trackBusy() }
