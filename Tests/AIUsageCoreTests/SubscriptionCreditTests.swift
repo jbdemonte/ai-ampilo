@@ -19,8 +19,8 @@ private func decodeCreditFixture<T: Decodable>(_ type: T.Type, _ json: String) t
         #expect(settings.showSubscriptionCredits == nil)
         #expect(settings.subscriptionCreditsEnabled)
         let usage = AccountUsage(accountId: UUID(), windows: [week, scoped], source: "fixture", subscriptionCredits: .money(money))
-        func menu(_ usage: AccountUsage) -> SubscriptionMenu {
-            SubscriptionMenu(usage: usage, provider: .claude, settings: settings, now: Date())
+        func menu(_ usage: AccountUsage) -> MenuBarEntry {
+            MenuBarEntry(account: Account(id: usage.accountId, provider: .claude), state: .ok(usage), settings: settings, now: Date())
         }
         let initial = menu(usage)
         #expect(initial.parts.map(\.text).joined() == "31% - 7% · " + formatBalance(money))
@@ -56,8 +56,8 @@ private func decodeCreditFixture<T: Decodable>(_ type: T.Type, _ json: String) t
         #expect(SubscriptionCredits.money(money).formatted(language: "fr") == formatBalance(money, language: "fr"))
         #expect(SubscriptionCredits.unlimited.formatted(language: "en") == "Unlimited")
         var usage = AccountUsage(accountId: UUID(), windows: [], source: "fixture", subscriptionCredits: .count(0))
-        func menu(_ usage: AccountUsage) -> SubscriptionMenu {
-            SubscriptionMenu(usage: usage, provider: .codex, settings: Settings(), now: Date())
+        func menu(_ usage: AccountUsage) -> MenuBarEntry {
+            MenuBarEntry(account: Account(id: usage.accountId, provider: .codex), state: .ok(usage), settings: Settings(), now: Date())
         }
         #expect(menu(usage).parts.map(\.text) == ["0 cr"])
         #expect(menu(usage).summary == L("Solde de crédits") + " 0")

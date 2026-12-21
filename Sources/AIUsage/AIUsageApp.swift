@@ -1,16 +1,14 @@
 import SwiftUI
 import AppKit
 import Darwin
-import Observation
 import AIUsageCore
 
 @main struct AIUsageApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     var body: some Scene {
-        MenuBarExtra(isInserted: Binding(get: { !delegate.store.settings.perAccountMenu || delegate.store.enabledAccounts.isEmpty }, set: { _ in })) {
-            PopoverView(store: delegate.store).id(delegate.store.settings.language)
-        } label: { MenuBarLabel(store: delegate.store) }
-        .menuBarExtraStyle(.window)
+        // A Settings-only app opens its window at launch. Keep the menu-bar scene
+        // for the SwiftUI lifecycle, with all visible buttons managed by AppKit.
+        MenuBarExtra(isInserted: .constant(false)) { EmptyView() } label: { EmptyView() }
         Settings {
             SettingsView(store: delegate.store).id(delegate.store.settings.language)
                 .background(SettingsWindowActivation())
@@ -19,14 +17,15 @@ import AIUsageCore
 }
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     let store = UsageStore()
-    private var statusItems: [UUID: NSStatusItem] = [:]
-    private var popovers: [UUID: NSPopover] = [:]
+    private lazy var menuBar = MenuBarController(store: store)
     private var terminating = false
     private var terminationReady = false
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
+        // Make cached readings and settings accessible while startup requests are pending.
+        menuBar.start()
         Task {
-            await store.start(); observe(); syncStatusItems()
+            await store.start()
             if CommandLine.arguments.contains("--render-context") {
                 do { try await DemoScreenshots.capture(store: store) }
                 catch {
@@ -41,83 +40,6 @@ import AIUsageCore
                 Darwin.exit(EXIT_SUCCESS)
             }
         }
-    }
-    private func observe() {
-        withObservationTracking {
-            _ = store.settings; _ = store.accounts; _ = store.states; _ = store.now
-        } onChange: { [weak self] in
-            Task { @MainActor [weak self] in self?.syncStatusItems(); self?.observe() }
-        }
-    }
-    private func syncStatusItems() {
-        let visible = store.settings.perAccountMenu ? store.enabledAccounts : []
-        for id in Array(statusItems.keys) where !visible.contains(where: { $0.id == id }) {
-            if let item = statusItems.removeValue(forKey: id) { NSStatusBar.system.removeStatusItem(item) }
-            popovers.removeValue(forKey: id)?.close()
-        }
-        for account in visible {
-            let item = statusItems[account.id] ?? NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            item.button?.image = NSImage(systemSymbolName: account.provider.symbol, accessibilityDescription: account.provider.title)
-            item.button?.image?.isTemplate = true; item.button?.imagePosition = .imageLeading
-            let usage = store.states[account.id]?.usage
-            let title = NSMutableAttributedString(string: " " + account.label, attributes: [.foregroundColor: NSColor.labelColor])
-            // Computed before the showPercent block: the tooltip and the accessibility value use it even when percentages are hidden.
-            let menu = SubscriptionMenu(usage: usage, provider: account.provider, settings: store.settings, now: store.now)
-            if account.provider.isServer {
-                // No fictitious percentage for a server: the name plus a stale or error marker.
-                if let snapshot = usage?.server {
-                    if store.states[account.id]?.isOK != true || !snapshot.hasSuccess {
-                        title.append(NSAttributedString(string: " !", attributes: [.foregroundColor: NSColor.systemRed]))
-                    } else if snapshot.sources.contains(where: { $0.state == .stale || $0.state == .error }) {
-                        title.append(NSAttributedString(string: " …", attributes: [.foregroundColor: NSColor.systemOrange]))
-                    }
-                } else { title.append(NSAttributedString(string: " —")) }
-            } else if store.settings.showPercent {
-                if let balances = usage?.balances {
-                    if let first = balances.first {
-                        let color: NSColor = usage?.balanceAvailable == false ? .systemRed : .labelColor
-                        title.append(NSAttributedString(string: " " + formatBalance(first), attributes: [.foregroundColor: color]))
-                    } else {
-                        title.append(NSAttributedString(string: " —", attributes: [.foregroundColor: NSColor.systemRed]))
-                    }
-                } else {
-                    title.append(NSAttributedString(string: " "))
-                    for part in menu.parts {
-                        let color: NSColor = switch part.tone {
-                        case .critical: .systemRed
-                        case .warning: .systemOrange
-                        case .normal: .labelColor
-                        case nil: .secondaryLabelColor
-                        }
-                        title.append(NSAttributedString(string: part.text, attributes: [.foregroundColor: color]))
-                    }
-                }
-            }
-            item.button?.attributedTitle = title
-            if account.provider.isServer {
-                let serverSummary = serverSpokenSummary(usage, stale: store.states[account.id]?.isOK != true)
-                item.button?.toolTip = account.displayName + " — " + serverSummary
-                item.button?.setAccessibilityValue(serverSummary)
-            } else if account.provider.usesAPIKey {
-                let summary = balanceSummary(usage)
-                item.button?.toolTip = account.displayName + " — " + summary
-                item.button?.setAccessibilityValue(summary)
-            } else {
-                item.button?.toolTip = account.displayName + " — " + menu.individualHelp
-                item.button?.setAccessibilityValue(menu.individualValue)
-            }
-            item.button?.target = self; item.button?.action = #selector(toggleAccount(_:))
-            item.button?.identifier = NSUserInterfaceItemIdentifier(account.id.uuidString)
-            statusItems[account.id] = item
-        }
-    }
-    @objc private func toggleAccount(_ sender: NSStatusBarButton) {
-        guard let raw = sender.identifier?.rawValue, let id = UUID(uuidString: raw) else { return }
-        let popover = popovers[id] ?? NSPopover(); popovers[id] = popover
-        if popover.isShown { popover.close(); return }
-        popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: PopoverView(store: store, only: id))
-        popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if terminationReady { return .terminateNow }

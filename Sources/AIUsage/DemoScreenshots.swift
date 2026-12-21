@@ -35,9 +35,8 @@ import AIUsageCore
         let item = NSStatusBar.system.statusItem(withLength: 390)
         defer { NSStatusBar.system.removeStatusItem(item) }
         guard let button = item.button else { throw CocoaError(.coderInvalidValue) }
-        button.title = store.enabledAccounts.compactMap { account in
-            let values = store.states[account.id]?.usage?.menuBarValues(provider: account.provider, claudeWindows: store.settings.claudeMenuBarWindowsShown, at: store.now) ?? []
-            return values.isEmpty ? nil : values.map(\.text).joined(separator: " - ")
+        button.title = MenuBarLabel(store: store).entries.compactMap { entry in
+            entry.parts.isEmpty ? nil : entry.parts.map(\.text).joined()
         }.joined(separator: "  |  ")
         button.font = .monospacedDigitSystemFont(ofSize: 14, weight: .medium)
         try await Task.sleep(for: .milliseconds(600))

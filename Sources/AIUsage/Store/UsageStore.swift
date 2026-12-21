@@ -16,7 +16,7 @@ enum ServerTestFailure: Error {
     var states: [UUID: AccountState] = [:]
     var lastRefresh: Date?
     var now = Date()
-    var settings = Settings() { didSet { if ready { settingsChanged() } } }
+    var settings = Settings() { didSet { if ready, settings != oldValue { settingsChanged(from: oldValue) } } }
     var storageError: String?
     var online = true
     var binaryPaths: [Provider: String] = [:]
@@ -162,10 +162,11 @@ enum ServerTestFailure: Error {
             }
         }
     }
-    private func settingsChanged() {
-        applyLanguage()
+    private func settingsChanged(from previous: Settings) {
+        if settings.language != previous.language { applyLanguage() }
         do { try paths.write(settings, to: "settings.json") } catch { storageError = ErrorKind.storage.message }
-        Task { await schedule() }
+        // A display change must not postpone the next scheduled reading.
+        if settings.interval != previous.interval { Task { await schedule() } }
     }
     private var isDemo: Bool {
         ["--demo", "--render-demo", "--render-context"].contains(where: ProcessInfo.processInfo.arguments.contains)
@@ -511,6 +512,7 @@ enum ServerTestFailure: Error {
         do { try paths.write(remaining, to: "accounts.json") }
         catch { storageError = ErrorKind.storage.message; saveCache(); return }
         accounts = remaining
+        settings.resetMenuBarVisibility(for: id)
         knownIdentities[id] = nil; memory.purge(id); deferred[id] = nil; manualDeferred[id] = nil
         if !isDemo {
             do { try history.remove(id) } catch { storageError = ErrorKind.storage.message }

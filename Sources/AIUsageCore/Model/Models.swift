@@ -245,7 +245,8 @@ public struct AccountUsage: Codable, Hashable, Sendable {
                     return MenuBarValue(text: (unconfirmed ? "≈" : "") + "\(Int(remaining.rounded()))%",
                                         remaining: remaining, label: window.displayLabel(),
                                         unconfirmed: unconfirmed, blocked: blocked,
-                                        tone: Self.menuBarTone(remaining: remaining, blocked: blocked))
+                                        tone: Self.menuBarTone(remaining: remaining, blocked: blocked),
+                                        windowID: window.id)
                 }
             }
         }
@@ -271,6 +272,21 @@ public struct MenuBarValue: Hashable, Sendable {
     public var unconfirmed: Bool   // a reset time passed without a new value
     public var blocked: Bool
     public var tone: MenuBarTone   // critical if blocked or remaining <= 5, warning if remaining <= 20, else normal
+    public var windowID: String? = nil
+}
+
+/// Local display preferences follow a field even when its label or value changes.
+public enum MenuBarField: Hashable, Sendable {
+    case minimum, window(String), credits, balance
+
+    fileprivate var key: String {
+        switch self {
+        case .minimum: "minimum"
+        case .window(let id): "window:" + id
+        case .credits: "credits"
+        case .balance: "balance"
+        }
+    }
 }
 public enum AccountState: Hashable, Sendable {
     case renewing(AccountUsage?), renewalPending(AccountUsage?), permissionRequired
@@ -348,6 +364,28 @@ public struct Settings: Codable, Equatable, Sendable {
     public var notify80 = false
     public var notify100 = false
     public var perAccountMenu = false
+    private var hiddenMenuBarValues: [String: [String]]?
+
+    public func showsInMenuBar(_ field: MenuBarField, for account: UUID) -> Bool {
+        hiddenMenuBarValues?[account.uuidString]?.contains(field.key) != true
+    }
+
+    public mutating func setMenuBarVisibility(_ visible: Bool, of field: MenuBarField, for account: UUID) {
+        var hidden = Set(hiddenMenuBarValues?[account.uuidString] ?? [])
+        if visible { hidden.remove(field.key) } else { hidden.insert(field.key) }
+        if hidden.isEmpty {
+            resetMenuBarVisibility(for: account)
+        } else {
+            if hiddenMenuBarValues == nil { hiddenMenuBarValues = [:] }
+            hiddenMenuBarValues?[account.uuidString] = hidden.sorted()
+        }
+    }
+
+    public mutating func resetMenuBarVisibility(for account: UUID) {
+        hiddenMenuBarValues?[account.uuidString] = nil
+        if hiddenMenuBarValues?.isEmpty == true { hiddenMenuBarValues = nil }
+    }
+
     public var extraUsage = false
     public var language = AppLanguage.systemSetting
     public var claudeBinary = ""

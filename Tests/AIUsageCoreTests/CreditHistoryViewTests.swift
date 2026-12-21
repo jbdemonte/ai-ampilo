@@ -86,6 +86,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: paths.root) }
         var settings = Settings()
         settings.subscriptionCreditsEnabled = enabled
+        settings.setMenuBarVisibility(false, of: .credits, for: codex.id)
         settings.codexBinary = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("scripts/fake-codex.py").path
         try paths.write(settings, to: "settings.json")
@@ -93,6 +94,8 @@ import Testing
         let store = UsageStore(paths: paths)
         await store.refresh(.manual)
         #expect(store.states[codex.id]?.usage?.subscriptionCredits == .count(250.75))
+        #expect(store.settings.visibleCredits(store.states[codex.id]?.usage) == (enabled ? .count(250.75) : nil))
+        #expect(MenuBarEntry(account: codex, store: store).choices.last?.visible == false)
         let samples = await store.history(for: codex.id, since: .distantPast)
         #expect(samples.count == 1)
         #expect(samples.first?.windows.count == 3)
