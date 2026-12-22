@@ -34,8 +34,9 @@ public struct APIKeyAccountCoordinator {
             }
         case .keychainItem:
             _ = try KeychainAPIKeyStore.target(for: account)
-            // Switching deletes the key typed earlier and its history: a mistyped name must fail before that.
-            if previous?.apiKeySource == .stored { _ = try await keys.read(account: account) }
+            // A new reference drops the history, and any key typed earlier: a mistyped name must fail before that.
+            if let previous, previous.apiKeySource != .keychainItem || previous.apiKeychainService != account.apiKeychainService
+                || previous.apiKeychainAccount != account.apiKeychainAccount { _ = try await keys.read(account: account) }
         }
 
         if let previous, key != nil || previous.apiKeySource != source ||

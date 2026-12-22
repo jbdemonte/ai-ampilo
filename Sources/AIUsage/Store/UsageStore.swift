@@ -125,8 +125,7 @@ enum ServerTestFailure: Error {
         if isDemo { loadDemo(); return }
         await detectBinaries()
         if accounts.isEmpty && storageError == nil && !FileManager.default.fileExists(atPath: paths.file("accounts.json").path) {
-            accounts = Provider.allCases.filter { $0.automaticallyAdded && binaryPaths[$0] != nil }.map { Account(provider: $0, label: L("Perso")) }
-            saveAccounts()
+            commitAccounts(Provider.allCases.filter { $0.automaticallyAdded && binaryPaths[$0] != nil }.map { Account(provider: $0, label: L("Perso")) })
         }
         let monitor = NWPathMonitor(); self.monitor = monitor
         monitor.pathUpdateHandler = { [weak self] path in
@@ -210,6 +209,11 @@ enum ServerTestFailure: Error {
         }
     }
     private func refreshOne(_ account: Account, reason: RefreshReason) async {
+        if active[account.id] != nil, reason == .wake || reason == .network {
+            // The running reading started before: its failure must not delay the next one.
+            await engine.connectivityRestored(account)
+            return
+        }
         guard active[account.id] == nil, renewals[account.id] == nil, !stopping,
               !editingAPIKeys.contains(account.id), accounts.contains(account) else { return }
         let settings = settings
@@ -289,12 +293,15 @@ enum ServerTestFailure: Error {
             guard let self else { return }
             let result = await engine.renew(account: account, settings: settings)
             renewals[account.id] = nil
+            // The renewal is over even if no reading follows, for example offline or once disabled.
+            defer {
+                if active[account.id] == nil, renewals[account.id] == nil, case .renewing(let usage) = states[account.id] {
+                    states[account.id] = .renewalPending(usage)
+                }
+            }
             guard !Task.isCancelled, !stopping, accounts.contains(where: { $0.id == account.id && $0.enabled }) else { return }
             switch result {
-            case .succeeded:
-                await refresh(.renewed, only: account.id)
-                // The new reading may not start, for example offline: the renewal itself is over.
-                if active[account.id] == nil, case .renewing(let usage) = states[account.id] { states[account.id] = .renewalPending(usage) }
+            case .succeeded: await refresh(.renewed, only: account.id)
             case .deferred: states[account.id] = .renewalPending(states[account.id]?.usage)
             case .failed:
                 states[account.id] = .tokenInvalid(states[account.id]?.usage)
@@ -355,7 +362,7 @@ enum ServerTestFailure: Error {
         let id = account.id
         guard !isDemo, editingAPIKeys.insert(id).inserted else { throw ErrorKind.storage }
         defer { editingAPIKeys.remove(id) }
-        let previous = accounts.first { $0.id == id }
+        let previous = accounts.first { $0.id == id }, previousState = states[id]
         // The history is set aside while the key changes, then dropped on success or put back on rollback.
         var staged = false, keyUncertain = false
         let cleanedUp: Bool
@@ -364,7 +371,10 @@ enum ServerTestFailure: Error {
         } catch {
             // Balances of an unknown key must not continue the previous curve.
             if staged, keyUncertain { history.discardStaged(id) }
-            else if staged { history.restoreStaged(id); historyRevision += 1 }
+            else if staged {
+                history.restoreStaged(id); historyRevision += 1
+                states[id] = previousState; saveCache()
+            }
             throw error
         }
         if staged { history.discardStaged(id) }
@@ -534,9 +544,8 @@ enum ServerTestFailure: Error {
         }
         saveCache()
     }
-    func saveAccounts() { commitAccounts(accounts) }
     /// Publishes a list only once it is saved: the next launch must find what is on screen.
-    @discardableResult private func commitAccounts(_ latest: [Account]) -> Bool {
+    @discardableResult func commitAccounts(_ latest: [Account]) -> Bool {
         do { try writeAccounts(latest); accounts = latest; return true }
         catch { storageError = ErrorKind.storage.message; return false }
     }
@@ -667,25 +676,33 @@ enum ServerTestFailure: Error {
             self?.alertTask = nil
         }
     }
-    private func sendAlerts(for id: UUID) async {
+    /// The next quota to announce, from the current reading and settings. A failure after that
+    /// reading does not cancel the alert.
+    private func nextAlert(for id: UUID, excluding failed: Set<NotificationKey> = []) -> (title: String, window: UsageWindow, crossed: [NotificationKey])? {
         let thresholds: [Int] = (settings.notify80 ? [80] : []) + (settings.notify100 ? [100] : [])
-        guard !thresholds.isEmpty, let account = accounts.first(where: { $0.id == id && $0.enabled }),
-              case .ok(let usage) = states[id] else { return }
-        let keys = memory.candidates(usage: usage, thresholds: thresholds, now: Date())
-        guard !keys.isEmpty else { return }
+        guard !stopping, !thresholds.isEmpty, let account = accounts.first(where: { $0.id == id && $0.enabled }),
+              let usage = states[id]?.usage else { return nil }
+        let keys = memory.candidates(usage: usage, thresholds: thresholds, now: Date()).filter { !failed.contains($0) }
+        for window in usage.windows {
+            let crossed = keys.filter { $0.windowId == window.id }
+            if !crossed.isEmpty { return (Redaction.redact(account.displayName), window, crossed) }
+        }
+        return nil
+    }
+    private func sendAlerts(for id: UUID) async {
+        guard nextAlert(for: id) != nil else { return }
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
-        for window in usage.windows {
+        // Read again after each wait: the quota, the account or the settings may have changed.
+        var failed: Set<NotificationKey> = []
+        while let alert = nextAlert(for: id, excluding: failed), let key = alert.crossed.max(by: { $0.threshold < $1.threshold }) {
             // One message per quota, with the value read: 99 % used crosses the 80 % threshold too.
-            let crossed = keys.filter { $0.windowId == window.id }
-            guard let key = crossed.max(by: { $0.threshold < $1.threshold }), !stopping,
-                  accounts.contains(where: { $0.id == id && $0.enabled }) else { continue }
-            let content = UNMutableNotificationContent(); content.title = Redaction.redact(account.displayName)
-            content.body = window.displayLabel() + " — \(Int(window.remainingPercent(at: Date()).rounded())) % " + L("restants")
-            do {
-                try await center.add(UNNotificationRequest(identifier: "\(key.accountId):\(key.windowId):\(key.cycle):\(key.threshold)", content: content, trigger: nil))
-                crossed.forEach { memory.mark($0) }
-            } catch {}
+            let content = UNMutableNotificationContent(); content.title = alert.title
+            content.body = alert.window.displayLabel() + " — \(Int(alert.window.remainingPercent(at: Date()).rounded())) % " + L("restants")
+            // Marked first: quitting while macOS accepts the alert must not send it again at next launch.
+            alert.crossed.forEach { memory.mark($0) }
+            do { try await center.add(UNNotificationRequest(identifier: "\(key.accountId):\(key.windowId):\(key.cycle):\(key.threshold)", content: content, trigger: nil)) }
+            catch { failed.formUnion(alert.crossed); memory.sent.subtract(alert.crossed) }
         }
         if !stopping { saveCache() }
     }
@@ -749,14 +766,16 @@ enum ServerTestFailure: Error {
     func toggleStatusline(_ account: Account, enabled: Bool) {
         // The demo accounts point at the real Claude Code folder.
         guard !isDemo else { return }
+        let installation = StatuslineInstallation(paths: paths)
+        func apply(_ enabled: Bool) throws {
+            guard enabled else { return try installation.uninstall(account: account) }
+            guard let helper = Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("aiusage-cli") else { throw ErrorKind.process }
+            try installation.install(account: account, helper: helper)
+        }
         do {
-            let installation = StatuslineInstallation(paths: paths)
-            if enabled {
-                guard let helper = Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("aiusage-cli") else { throw ErrorKind.process }
-                try installation.install(account: account, helper: helper)
-            } else { try installation.uninstall(account: account) }
+            try apply(enabled)
             var updated = account; updated.statuslineEnabled = enabled
-            if !update(updated), enabled { try installation.uninstall(account: account) }
+            if !update(updated) { try apply(!enabled) }
             watchStatuslines()
         } catch { storageError = L("Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante.") }
     }

@@ -62,12 +62,23 @@ public final class ProcessSession: @unchecked Sendable {
         // Capture only in memory; never interpolate stderr into errors or logs.
         try drain(errors.fileHandleForReading, into: &errorBuffer)
     }
-    /// For short messages. A process that stopped reading its input fails the read at once: a blocking
-    /// write would ignore every time limit.
-    public func send(_ data: Data) throws {
+    /// Never blocks: a process that stopped reading its input would otherwise ignore every time limit.
+    public func send(_ data: Data, until deadline: AwakeClock.Instant) async throws {
         guard !closed else { throw ErrorKind.process }
-        let written = data.withUnsafeBytes { Darwin.write(input.fileHandleForWriting.fileDescriptor, $0.baseAddress, $0.count) }
-        guard written == data.count else { throw ErrorKind.process }
+        var sent = 0
+        while sent < data.count {
+            try Task.checkCancellation()
+            let (count, code) = data.withUnsafeBytes { bytes in
+                let count = Darwin.write(input.fileHandleForWriting.fileDescriptor, bytes.baseAddress!.advanced(by: sent), data.count - sent)
+                return (count, errno)
+            }
+            if count > 0 { sent += count; continue }
+            guard count < 0, code == EAGAIN || code == EINTR else { throw ErrorKind.process }
+            // The process may itself be waiting for room in its output before reading again.
+            try pump()
+            if AwakeClock.now >= deadline { throw ErrorKind.timeout }
+            try await Task.sleep(for: .milliseconds(15))
+        }
     }
     public func nextLine(until deadline: AwakeClock.Instant) async throws -> Data {
         while true {

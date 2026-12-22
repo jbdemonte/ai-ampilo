@@ -28,7 +28,7 @@ private actor HeldBalance: HTTPClient {
 /// One value per Keychain target, like the real store.
 private actor KeyBox: APIKeyStoring {
     private(set) var items: [String: String] = [:]
-    private func name(_ account: Account) -> String { account.apiKeySource == .stored ? account.id.uuidString : account.apiKeychainService ?? "" }
+    private func name(_ account: Account) -> String { account.apiKeySource == .stored ? account.id.uuidString : "\(account.apiKeychainService ?? "")/\(account.apiKeychainAccount ?? "")" }
     func read(account: Account) throws -> String {
         guard let key = items[name(account)] else { throw ErrorKind.keyMissing }
         return key
@@ -50,7 +50,7 @@ private actor KeyBox: APIKeyStoring {
         #expect(store.storageError != nil)
         await #expect(throws: ErrorKind.storage) { try await store.saveAPIKeyAccount(account(), apiKey: "test-key") }
         #expect(throws: ErrorKind.storage) { try store.add(Account(provider: .codex)) }
-        store.saveAccounts(); store.saveCache()
+        #expect(!store.commitAccounts([account()])); store.saveCache()
         #expect(store.accounts.isEmpty)
         #expect(try Data(contentsOf: paths.file("accounts.json")) == original)
         #expect(try Data(contentsOf: paths.file("cache.json")) == cache)
@@ -94,6 +94,32 @@ private actor KeyBox: APIKeyStoring {
         #expect(store.accounts == [account])
     }
 
+    @Test func missingReplacementKeepsTheKeychainItemInUse() async throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let keys = KeyBox(), store = UsageStore(paths: paths, apiKeys: keys, http: FixedBalance())
+        var account = account()
+        account.apiKeySource = .keychainItem; account.apiKeychainService = "deepseek"; account.apiKeychainAccount = "me"
+        await keys.save("test-key", for: account)
+        try await store.saveAPIKeyAccount(account, apiKey: nil)
+        await store.refresh(.account, only: account.id)
+        var mistyped = account; mistyped.apiKeychainAccount = "mee"
+        await #expect(throws: ErrorKind.keyMissing) { try await store.saveAPIKeyAccount(mistyped, apiKey: nil) }
+        #expect(HistoryStore(paths: paths).samples(for: account.id, since: .distantPast).count == 1)
+        #expect(store.accounts == [account] && store.states[account.id]?.isOK == true)
+    }
+
+    @Test func rolledBackKeyKeepsTheBalanceOnScreenAndInTheCache() async throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance()), account = account()
+        try await store.saveAPIKeyAccount(account, apiKey: "test-key")
+        await store.refresh(.account, only: account.id)
+        try FileManager.default.removeItem(at: paths.file("accounts.json"))
+        try FileManager.default.createDirectory(at: paths.file("accounts.json"), withIntermediateDirectories: false)
+        await #expect(throws: ErrorKind.storage) { try await store.saveAPIKeyAccount(account, apiKey: "test-other") }
+        #expect(store.states[account.id]?.usage?.balances?.first?.amount == 5)
+        #expect(try paths.read(CacheDocument.self, from: "cache.json")?.accounts.first?.balances?.first?.amount == 5)
+    }
+
     @Test func renamingDuringAReadingKeepsItsResult() async throws {
         defer { try? FileManager.default.removeItem(at: paths.root) }
         let http = HeldBalance(), store = UsageStore(paths: paths, apiKeys: KeyBox(), http: http), account = account()
@@ -124,12 +150,32 @@ private actor KeyBox: APIKeyStoring {
         #expect(delay > 0 && delay <= 120)
     }
 
-    @Test func processThatStopsReadingCannotBlockTheCaller() throws {
+    @Test func cancellationNeverHidesAPauseAskedByTheProvider() {
+        #expect(UsageEngine.failure(ErrorKind.network, cancelled: true).kind == .cancelled)
+        #expect(UsageEngine.failure(ErrorKind.network, cancelled: false).kind == .network)
+        #expect(UsageEngine.failure(ProviderFailure(.rateLimited, retryAfter: 900), cancelled: true).retryAfter == 900)
+        #expect(UsageEngine.failure(ErrorKind.policy, cancelled: true).kind == .policy)
+    }
+
+    @Test func processThatStopsReadingFailsAtTheDeadline() async throws {
         let session = try ProcessSession(executable: "/bin/sleep", arguments: ["20"], environment: [:])
         defer { session.close() }
         let start = Date()
-        #expect(throws: ErrorKind.process) { for _ in 0..<1000 { try session.send(Data(repeating: 65, count: 1024)) } }
+        await #expect(throws: ErrorKind.timeout) {
+            try await session.send(Data(repeating: 65, count: 1_000_000), until: .now.advanced(by: .milliseconds(300)))
+        }
         #expect(Date().timeIntervalSince(start) < 5)
+    }
+
+    @Test func processThatReadsLateStillReceivesEverything() async throws {
+        // It first fills its own output, then reads: neither side may wait for the other forever.
+        let script = "import sys,time; sys.stdout.write('x'*200000+'\\n'); sys.stdout.flush(); time.sleep(0.3); print(len(sys.stdin.readline())); sys.stdout.flush()"
+        let session = try ProcessSession(executable: "/usr/bin/python3", arguments: ["-c", script], environment: [:])
+        defer { session.close() }
+        let deadline = AwakeClock.now.advanced(by: .seconds(20))
+        try await session.send(Data(repeating: 65, count: 300_000) + Data([10]), until: deadline)
+        #expect(try await session.nextLine(until: deadline).count == 200_000)
+        #expect(try await session.nextLine(until: deadline) == Data("300001".utf8))
     }
 
     @Test func serverPauseStartsBeforeTheSlowSourceAnswers() async throws {

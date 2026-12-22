@@ -70,11 +70,13 @@ public actor UsageEngine {
             return .failure(failure)
         }
     }
-    /// A read stopped on purpose is not a failure of the provider, whatever the transport reports:
-    /// it must not delay the next one.
-    private static func failure(_ error: any Error) -> ProviderFailure {
-        if Task.isCancelled { return ProviderFailure(.cancelled) }
-        return error as? ProviderFailure ?? ProviderFailure(error as? ErrorKind ?? .process)
+    /// The Mac woke or came back online while this account was being read.
+    public func connectivityRestored(_ account: Account) async { await gate(account).connectivityRestored() }
+    /// A read stopped on purpose is not a failure of the provider, whatever the transport reports: it
+    /// must not delay the next one. A pause the provider already asked for still applies.
+    static func failure(_ error: any Error, cancelled: Bool = Task.isCancelled) -> ProviderFailure {
+        let failure = error as? ProviderFailure ?? ProviderFailure(error as? ErrorKind ?? .process)
+        return cancelled && failure.kind != .rateLimited && failure.kind != .policy ? ProviderFailure(.cancelled) : failure
     }
     /// Server accounts: a shared-origin 429 pause is checked before the account's own gate, so a
     /// paused origin skips without consuming the account's rate window. The 45 s backstop stays.

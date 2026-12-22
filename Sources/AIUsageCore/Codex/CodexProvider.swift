@@ -78,7 +78,7 @@ public actor CodexRPCClient {
         self.session = session
         defer { session.close(); self.session = nil }
         let _: EmptyResult = try await request("initialize", params: #"{"clientInfo":{"name":"ai-usage-widget","title":"AI Usage Widget","version":"1.1.0"}}"#)
-        try session.send(Data(#"{"method":"initialized"}"#.utf8) + Data([10]))
+        try await session.send(Data(#"{"method":"initialized"}"#.utf8) + Data([10]), until: .now.advanced(by: .seconds(requestTimeout)))
         let accountResult: CodexAccountResponse = try await request("account/read", params: #"{"refreshToken":false}"#)
         guard let info = accountResult.account else { throw ProviderFailure(.needsLogin) }
         let identity = ProviderIdentity(email: info.email)
@@ -101,8 +101,8 @@ public actor CodexRPCClient {
     private func request<T: Decodable & Sendable>(_ method: String, params: String) async throws -> T {
         guard let session else { throw ErrorKind.process }
         let id = nextID; nextID += 1
-        try session.send(Data("{\"method\":\"\(method)\",\"id\":\(id),\"params\":\(params)}\n".utf8))
         let deadline = AwakeClock.now.advanced(by: .seconds(requestTimeout))
+        try await session.send(Data("{\"method\":\"\(method)\",\"id\":\(id),\"params\":\(params)}\n".utf8), until: deadline)
         while true {
             let line = try await session.nextLine(until: deadline)
             // Inspect only the envelope first: unsolicited messages may have unrelated payload shapes.

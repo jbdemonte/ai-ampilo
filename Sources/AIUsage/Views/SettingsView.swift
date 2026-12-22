@@ -117,8 +117,9 @@ struct AccountsTab: View {
     private var selectedIndex: Int? { store.accounts.firstIndex { $0.id == selection } }
 
     func moveAccounts(from source: IndexSet, to destination: Int) {
-        store.accounts.move(fromOffsets: source, toOffset: destination)
-        store.saveAccounts()
+        var latest = store.accounts
+        latest.move(fromOffsets: source, toOffset: destination)
+        store.commitAccounts(latest)
     }
 
     var body: some View {

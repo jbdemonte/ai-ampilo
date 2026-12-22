@@ -8,6 +8,10 @@ public actor RateGate {
     private var failures = 0
     /// The last failure may only reflect a sleeping or offline Mac, not a refusal by the provider.
     private var connectivityFailure = false
+    /// The Mac woke or came back online while a reading was running.
+    private var restoredDuringRead = false
+    /// A CLI that needs the network often just exits without it, hence `.process`.
+    private static let connectivityErrors: Set<ErrorKind> = [.network, .timeout, .process]
     private var busy = false
     private var retryCredit = false
     private let minimum: TimeInterval
@@ -26,11 +30,8 @@ public actor RateGate {
     func applyPolicyPause() { hardUntil = max(hardUntil, now().addingTimeInterval(21600)) }
     public func begin(_ reason: RefreshReason) -> Bool {
         let date = now()
-        if reason == .wake || reason == .network, connectivityFailure {
-            // Failures from before the Mac woke or came back online say nothing about now. Clear them
-            // even when the minimum interval refuses this read, so the next scheduled one runs.
-            connectivityFailure = false; failures = 0; softUntil = .distantPast
-        }
+        // Even when the minimum interval refuses this read, so that the next scheduled one runs.
+        if reason == .wake || reason == .network { connectivityRestored() }
         guard !busy, date >= hardUntil else { return false }
         let exception = reason == .renewed && retryCredit
         guard exception || lastStart.map({ date.timeIntervalSince($0) >= minimum }) ?? true else { return false }
@@ -38,15 +39,25 @@ public actor RateGate {
         busy = true; lastStart = date; retryCredit = false
         return true
     }
+    /// Failures from before the Mac woke or came back online say nothing about now.
+    func connectivityRestored() {
+        restoredDuringRead = busy
+        guard connectivityFailure else { return }
+        connectivityFailure = false; failures = 0; softUntil = .distantPast
+    }
     public func finish(error: ProviderFailure? = nil, interval: TimeInterval) {
         busy = false
+        let startedBeforeRestore = restoredDuringRead
+        restoredDuringRead = false
         guard let error else { failures = 0; softUntil = .distantPast; connectivityFailure = false; return }
         switch error.kind {
         case .rateLimited: hardUntil = now().addingTimeInterval(max(600, error.retryAfter ?? 600) * (1 + jitter() * 0.1))
         case .policy: applyPolicyPause()
         case .network, .server, .timeout, .process, .accessDenied:
+            let connectivity = Self.connectivityErrors.contains(error.kind)
+            guard !(connectivity && startedBeforeRestore) else { return }
             failures += 1
-            connectivityFailure = [.network, .timeout, .process].contains(error.kind)
+            connectivityFailure = connectivity
             softUntil = now().addingTimeInterval(Backoff.delay(interval: interval, failures: failures, jitter: jitter()))
         default: break
         }

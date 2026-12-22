@@ -11,20 +11,20 @@ final class QuotaRPC: @unchecked Sendable {
         self.framing = framing
     }
     func close() { process.close() }
-    private func send(_ data: Data) throws {
-        if framing == .contentLength { try process.send(Data("Content-Length: \(data.count)\r\n\r\n".utf8) + data) }
-        else { try process.send(data + Data([10])) }
+    private func send(_ data: Data, until deadline: AwakeClock.Instant) async throws {
+        let message = framing == .contentLength ? Data("Content-Length: \(data.count)\r\n\r\n".utf8) + data : data + Data([10])
+        try await process.send(message, until: deadline)
     }
     func request(_ method: String, params: String = "{}", timeout: TimeInterval = 15) async throws -> Data {
         sequence += 1; let id = sequence
-        try send(Data("{\"jsonrpc\":\"2.0\",\"id\":\(id),\"method\":\"\(method)\",\"params\":\(params)}".utf8))
         let deadline = AwakeClock.now.advanced(by: .seconds(timeout))
+        try await send(Data("{\"jsonrpc\":\"2.0\",\"id\":\(id),\"method\":\"\(method)\",\"params\":\(params)}".utf8), until: deadline)
         while true {
             let data = try await framing == .lines ? process.nextLine(until: deadline) : process.nextFramedMessage(until: deadline)
             guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw ErrorKind.malformed }
             // Refuse reverse RPCs (filesystem, tools, permission requests); this client only reads quotas.
             if object["method"] != nil, let requestID = object["id"] {
-                try send(JSONSerialization.data(withJSONObject: ["jsonrpc": "2.0", "id": requestID, "error": ["code": -32601, "message": "Read-only quota client"]]))
+                try await send(JSONSerialization.data(withJSONObject: ["jsonrpc": "2.0", "id": requestID, "error": ["code": -32601, "message": "Read-only quota client"]]), until: deadline)
                 continue
             }
             guard object["id"] as? Int == id else { continue }

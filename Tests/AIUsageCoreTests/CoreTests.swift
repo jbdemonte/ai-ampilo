@@ -193,6 +193,19 @@ final class TestClock: @unchecked Sendable {
         #expect(await gate.begin(.manual)); await gate.finish(error: .init(.rateLimited, retryAfter: 900), interval: 300)
         clock.advance(600); #expect(await gate.begin(reason) == false)
     }
+    @Test(arguments: [RefreshReason.wake, .network]) func restoreDuringAReadingForgivesItsFailure(reason: RefreshReason) async {
+        let clock = TestClock(), gate = RateGate(provider: .claude, now: { clock.now() }, jitter: { 0.5 })
+        #expect(await gate.begin(.scheduled))
+        #expect(await gate.begin(reason) == false)
+        await gate.finish(error: .init(.timeout), interval: 300)
+        clock.advance(120); #expect(await gate.begin(.scheduled))
+        // Only that reading is forgiven, and a refusal by the provider never is.
+        await gate.finish(error: .init(.timeout), interval: 300)
+        clock.advance(120); #expect(await gate.begin(.scheduled) == false)
+        clock.advance(600); #expect(await gate.begin(.scheduled)); #expect(await gate.begin(reason) == false)
+        await gate.finish(error: .init(.server), interval: 300)
+        clock.advance(120); #expect(await gate.begin(.scheduled) == false)
+    }
     @Test func backoffIsBounded() { #expect(Backoff.delay(interval: 300, failures: 100, jitter: 0.5) == 3600) }
 }
 @Suite struct NotificationTests {
