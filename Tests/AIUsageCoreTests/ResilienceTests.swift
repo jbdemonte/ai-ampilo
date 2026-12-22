@@ -90,16 +90,14 @@ private actor KeyBox: APIKeyStoring {
         #expect(store.accounts.isEmpty && store.storageError != nil && !store.recoverStoredData())
         store.settings.notify80.toggle(); store.saveCache()
         #expect(!store.commitAccounts([]))
-        // Only the accounts open first: the cache still must not be replaced.
-        try setMode(0o600, ["accounts.json"])
-        #expect(!store.recoverStoredData() && store.accounts == [account])
-        store.saveCache()
-        // The credit preference, last values and sent alerts are still unknown: no reading yet.
-        await store.refresh(.manual)
-        #expect(store.states.isEmpty)
         // Values the user may have hidden wait for the settings.
-        try setMode(0o600, ["cache.json"])
-        #expect(!store.recoverStoredData() && store.areSettingsUnread && store.states.isEmpty)
+        try setMode(0o600, ["accounts.json", "cache.json"])
+        #expect(!store.recoverStoredData() && store.areSettingsUnread && store.accounts.isEmpty && store.states.isEmpty)
+        // Only the cache is still closed: it must not be replaced, and no reading starts without it.
+        try setMode(0o000, ["cache.json"]); try setMode(0o600, ["settings.json"])
+        #expect(!store.recoverStoredData() && store.accounts == [account])
+        store.saveCache(); await store.refresh(.manual)
+        #expect(store.states.isEmpty)
         try setMode(0o600, names)
         #expect(try names.map { try Data(contentsOf: paths.file($0)) } == saved)
         #expect(store.recoverStoredData() && store.storageError == nil)

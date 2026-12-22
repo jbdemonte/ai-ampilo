@@ -63,6 +63,7 @@ enum ServerTestFailure: Error {
     var areSettingsUnread: Bool { unread.contains(.settings) }
     @ObservationIgnored private var unlockObserver: NSObjectProtocol?
     @ObservationIgnored private var recoveryTask: Task<Void, Never>?
+    @ObservationIgnored private var detectionTask: Task<Void, Never>?
     @ObservationIgnored private var stopping = false
     @ObservationIgnored private var statuslineSource: DispatchSourceFileSystemObject?
     @ObservationIgnored private var statuslineDates: [UUID: Date] = [:]
@@ -104,7 +105,9 @@ enum ServerTestFailure: Error {
             ready = true
             applyLanguage()
         }
-        if pending.contains(.accounts) {
+        // Nothing is shown before the settings that may hide it: accounts wait for them, and the
+        // cache, which means nothing alone, waits for its accounts.
+        if pending.contains(.accounts), !unread.contains(.settings) {
             accounts = read([Account].self, .accounts) ?? []
             for account in accounts {
                 do {
@@ -117,8 +120,7 @@ enum ServerTestFailure: Error {
                 }
             }
         }
-        // The cache waits for its accounts, and for the settings that say which values to hide.
-        if pending.contains(.cache), unread.isDisjoint(with: [.accounts, .settings]), let cache = read(CacheDocument.self, .cache) {
+        if pending.contains(.cache), !unread.contains(.accounts), let cache = read(CacheDocument.self, .cache) {
             memory.sent.formUnion(cache.notifications.sent)
             memory.reconnect.merge(cache.notifications.reconnect) { max($0, $1) }
             for item in cache.accounts where states[item.accountId] == nil && accounts.contains(where: { $0.id == item.accountId }) {
@@ -172,7 +174,13 @@ enum ServerTestFailure: Error {
         unlockObserver = DistributedNotificationCenter.default().addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in self?.resumeAfterUnlock() }
         }
-        await detectBinaries()
+        // The settings may name other CLIs: without them, detection waits for the unlock.
+        if !areSettingsUnread {
+            let detection = Task { await detectBinaries() }
+            detectionTask = detection
+            await detection.value
+        }
+        guard !stopping else { return }
         if accounts.isEmpty && storageError == nil && !FileManager.default.fileExists(atPath: paths.file("accounts.json").path) {
             commitAccounts(Provider.allCases.filter { $0.automaticallyAdded && binaryPaths[$0] != nil }.map { Account(provider: $0, label: L("Perso")) })
         }
@@ -776,7 +784,7 @@ enum ServerTestFailure: Error {
         do { try await center.add(.init(identifier: "reconnect:\(account.id)", content: content, trigger: nil)); memory.reconnect[account.id] = Date() } catch {}
     }
     func stop() async {
-        stopping = true; clockTask?.cancel(); wakeTask?.cancel(); alertTask?.cancel(); recoveryTask?.cancel(); monitor?.cancel(); statuslineSource?.cancel()
+        stopping = true; clockTask?.cancel(); wakeTask?.cancel(); alertTask?.cancel(); recoveryTask?.cancel(); detectionTask?.cancel(); monitor?.cancel(); statuslineSource?.cancel()
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
         if let unlockObserver { DistributedNotificationCenter.default().removeObserver(unlockObserver) }
         for task in serverTestTasks.values { task.cancel() }
@@ -786,7 +794,7 @@ enum ServerTestFailure: Error {
         await scheduler.stop(); await engine.stop()
         for task in reads { _ = await task.value }
         for task in jobs { await task.value }
-        await recoveryTask?.value
+        await recoveryTask?.value; await detectionTask?.value
         saveCache()
         await ProcessCleanup.wait()
     }
