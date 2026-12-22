@@ -637,6 +637,8 @@ enum ServerTestFailure: Error {
     func clearCache() {
         let wasLastUnread = unread == [.cache]
         unread.remove(.cache)
+        // Nothing is left to read: the error only stays if the save below fails.
+        if wasLastUnread, storageError == ErrorKind.storage.message { storageError = nil }
         states.removeAll(); knownIdentities.removeAll(); memory = .init(); saveCache()
         if wasLastUnread { resume() } else { Task { await refresh(.manual) } }
     }

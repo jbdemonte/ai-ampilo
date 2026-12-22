@@ -110,6 +110,18 @@ private actor KeyBox: APIKeyStoring {
         #expect(store.states[account.id]?.isOK == true)
     }
 
+    @Test func resettingALockedCacheEndsTheError() async throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        try paths.write([Account](), to: "accounts.json"); try paths.write(CacheDocument(), to: "cache.json")
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: paths.file("cache.json").path)
+        let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance())
+        #expect(store.storageError != nil)
+        store.clearCache()
+        #expect(store.storageError == nil && !store.recoverStoredData())
+        #expect(try paths.read(CacheDocument.self, from: "cache.json") != nil)
+        await store.stop()
+    }
+
     @Test func closedDataFolderIsNotAnEmptyOne() async throws {
         defer {
             try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: paths.root.path)
