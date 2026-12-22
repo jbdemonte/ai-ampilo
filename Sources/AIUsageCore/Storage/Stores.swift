@@ -13,12 +13,22 @@ public struct AppPaths: Sendable {
     public func write<T: Encodable>(_ value: T, to name: String) throws {
         try prepare()
         let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(value).write(to: file(name), options: [.atomic, .completeFileProtectionUnlessOpen])
-        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file(name).path)
+        try save(encoder.encode(value), to: file(name))
+    }
+    /// Readable while the Mac is locked, like the history: an app launched behind a locked screen would
+    /// otherwise find its own accounts unreadable.
+    private func save(_ data: Data, to url: URL) throws {
+        try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
     public func read<T: Decodable>(_ type: T.Type, from name: String) throws -> T? {
-        guard FileManager.default.fileExists(atPath: file(name).path) else { return nil }
-        return try JSONDecoder().decode(type, from: Data(contentsOf: file(name)))
+        let url = file(name)
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        let data = try Data(contentsOf: url), value = try JSONDecoder().decode(type, from: data)
+        // Written by an earlier version with a class that locks with the screen: rewrite it as it is.
+        let protection = (try? FileManager.default.attributesOfItem(atPath: url.path)[.protectionKey]) as? FileProtectionType
+        if protection == .completeUnlessOpen || protection == .complete { try? save(data, to: url) }
+        return value
     }
     public func validate(_ account: Account, among accounts: [Account]) throws {
         guard account.provider.supportsConfigDirectory || account.configDirMode == .cliDefault else { throw ErrorKind.invalidConfig }
@@ -81,14 +91,22 @@ public struct NotificationMemory: Codable, Sendable {
     public var reconnect: [UUID: Date] = [:]
     public init() {}
     public mutating func purge(_ id: UUID) { sent = sent.filter { $0.accountId != id }; reconnect[id] = nil }
+    /// The windows an alert can be about: reset still ahead, and one per id. Windows that share an id
+    /// share its alert, so the most consumed one decides, then the one that resets last; otherwise
+    /// each would rearm the alert of the other at every reading.
+    public static func alertWindows(_ windows: [UsageWindow], now: Date) -> [UsageWindow] {
+        var result: [UsageWindow] = []
+        for window in windows where !window.unconfirmedReset(at: now) {
+            guard let index = result.firstIndex(where: { $0.id == window.id }) else { result.append(window); continue }
+            let kept = result[index]
+            if (window.percent, window.resetsAt ?? .distantPast) > (kept.percent, kept.resetsAt ?? .distantPast) { result[index] = window }
+        }
+        return result
+    }
     public mutating func candidates(usage: AccountUsage, thresholds: [Int], now: Date) -> [NotificationKey] {
         var result: [NotificationKey] = []
-        for window in usage.windows {
-            // Local decay is a presentation only estimate: never rearm or emit notifications from it.
-            guard !window.unconfirmedReset(at: now) else { continue }
-            // Windows that share an id also share its alert: the most consumed one decides, or the
-            // other would rearm it at every reading.
-            guard !usage.windows.contains(where: { $0.id == window.id && $0.percent > window.percent }) else { continue }
+        // Local decay is a presentation only estimate: never rearm or emit notifications from it.
+        for window in Self.alertWindows(usage.windows, now: now) {
             for threshold in thresholds {
                 let prior = sent.first { $0.accountId == usage.accountId && $0.windowId == window.id && $0.threshold == threshold }
                 var cycle = window.resetsAt.map { Int64($0.timeIntervalSince1970) } ?? prior?.cycle ?? Int64(now.timeIntervalSince1970 / 86400)
@@ -99,7 +117,7 @@ public struct NotificationMemory: Codable, Sendable {
                       (key.cycle != cycle || window.percent < Double(threshold - 10)))
                 }
                 let key = NotificationKey(accountId: usage.accountId, windowId: window.id, cycle: cycle, threshold: threshold)
-                if window.percent >= Double(threshold), !sent.contains(key), !result.contains(key) { result.append(key) }
+                if window.percent >= Double(threshold), !sent.contains(key) { result.append(key) }
             }
         }
         return result

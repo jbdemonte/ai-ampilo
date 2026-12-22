@@ -685,9 +685,10 @@ enum ServerTestFailure: Error {
         let thresholds: [Int] = (settings.notify80 ? [80] : []) + (settings.notify100 ? [100] : [])
         guard !stopping, !thresholds.isEmpty, let account = accounts.first(where: { $0.id == id && $0.enabled }),
               let usage = states[id]?.usage else { return nil }
-        let keys = memory.candidates(usage: usage, thresholds: thresholds, now: Date()).filter { !handled.contains($0) }
+        let now = Date()
+        let keys = memory.candidates(usage: usage, thresholds: thresholds, now: now).filter { !handled.contains($0) }
         guard let id = keys.first?.windowId,
-              let window = usage.windows.filter({ $0.id == id }).max(by: { $0.percent < $1.percent }) else { return nil }
+              let window = NotificationMemory.alertWindows(usage.windows, now: now).first(where: { $0.id == id }) else { return nil }
         return (Redaction.redact(account.displayName), window, keys.filter { $0.windowId == id })
     }
     private func sendAlerts(for id: UUID) async {

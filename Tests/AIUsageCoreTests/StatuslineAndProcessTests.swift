@@ -39,6 +39,25 @@ import Testing
         let retained = try JSONSerialization.jsonObject(with: Data(contentsOf: settingsURL)) as! [String: Any]
         #expect((retained["statusLine"] as? [String: Any])?["command"] as? String == "printf 'user changed this'")
     }
+    @Test func lostBackupNeitherChainsTheWidgetToItselfNorLeavesItActive() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let paths = AppPaths(root: root), config = root.appendingPathComponent("config"), helper = URL(fileURLWithPath: "/usr/bin/true")
+        let account = Account(provider: .claude, configDirMode: .custom, configDir: config), installation = StatuslineInstallation(paths: paths)
+        let settingsURL = config.appendingPathComponent("settings.json"), backup = config.appendingPathComponent(".aiusage-statusline-backup.json")
+        func command() throws -> String? {
+            let settings = try JSONSerialization.jsonObject(with: Data(contentsOf: settingsURL)) as? [String: Any]
+            return (settings?["statusLine"] as? [String: Any])?["command"] as? String
+        }
+        try installation.install(account: account, helper: helper)
+        let script = try #require(FileManager.default.contentsOfDirectory(atPath: paths.file("bin").path).first { $0.hasSuffix(".sh") })
+        try FileManager.default.removeItem(at: backup)
+        try installation.install(account: account, helper: helper)
+        #expect(try !String(contentsOf: paths.file("bin/" + script), encoding: .utf8).contains(script))
+        try FileManager.default.removeItem(at: backup)
+        try installation.uninstall(account: account)
+        #expect(try command() == nil)
+    }
 }
 @Suite struct ProcessTests {
     @Test func largeInputAndOutputDoNotDeadlock() async throws {

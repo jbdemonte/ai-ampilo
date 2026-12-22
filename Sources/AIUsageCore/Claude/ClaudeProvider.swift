@@ -172,16 +172,7 @@ public actor ClaudeProvider: UsageProvider {
         var request = usageRequest
         request.url = URL(string: "https://api.anthropic.com/api/oauth/organizations/\(org.uuidString.lowercased())/prepaid/credits")
         request.timeoutInterval = timeout
-        let response = await withTaskGroup(of: HTTPResult?.self) { group in
-            group.addTask { [http, request] in
-                guard !Task.isCancelled else { return nil }
-                return try? await http.get(request)
-            }
-            group.addTask { try? await Task.sleep(until: deadline, clock: .suspending); return nil }
-            defer { group.cancelAll() }
-            return await group.next() ?? nil
-        }
-        guard let response else { return nil }
+        guard let response = try? await UsageEngine.limited(until: deadline, { [http, request] in try await http.get(request) }) else { return nil }
         switch response.status {
         case 200:
             let prepaid = try? JSONDecoder().decode(ClaudePrepaidResponse.self, from: response.data)

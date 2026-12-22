@@ -56,6 +56,21 @@ private actor KeyBox: APIKeyStoring {
         #expect(try Data(contentsOf: paths.file("cache.json")) == cache)
     }
 
+    @Test func savedFilesStayReadableBehindALockedScreen() throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        func protection(_ name: String) throws -> FileProtectionType? {
+            try FileManager.default.attributesOfItem(atPath: paths.file(name).path)[.protectionKey] as? FileProtectionType
+        }
+        try paths.write(["kept"], to: "new.json")
+        #expect(try protection("new.json") == .completeUntilFirstUserAuthentication)
+        #expect(try paths.read([String].self, from: "new.json") == ["kept"])
+        // A file of an earlier version: it can only be converted once the screen is unlocked.
+        try Data(#"["kept"]"#.utf8).write(to: paths.file("old.json"), options: .completeFileProtectionUnlessOpen)
+        guard (try? Data(contentsOf: paths.file("old.json"))) != nil else { return }
+        #expect(try paths.read([String].self, from: "old.json") == ["kept"])
+        #expect(try protection("old.json") == .completeUntilFirstUserAuthentication)
+    }
+
     @Test func changeThatCannotBeSavedIsNotShown() async throws {
         defer { try? FileManager.default.removeItem(at: paths.root) }
         let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance()), account = account()
@@ -261,6 +276,18 @@ private actor KeyBox: APIKeyStoring {
         let keys = memory.candidates(usage: usage, thresholds: [80], now: Date())
         #expect(keys.count == 1); keys.forEach { memory.mark($0) }
         #expect(memory.candidates(usage: usage, thresholds: [80], now: Date()).isEmpty)
+        // Equally consumed with different resets, in any order: still one alert.
+        let now = Date()
+        func pair(_ first: TimeInterval, _ second: TimeInterval, _ percent: Double = 100) -> AccountUsage {
+            .init(accountId: usage.accountId, windows: [
+                .init(id: "q", label: "Q", percent: 100, resetsAt: now.addingTimeInterval(first)),
+                .init(id: "q", label: "Q", percent: percent, resetsAt: now.addingTimeInterval(second))], source: "test")
+        }
+        memory.candidates(usage: pair(3600, 7200), thresholds: [80], now: now).forEach { memory.mark($0) }
+        #expect(memory.candidates(usage: pair(3600, 7200), thresholds: [80], now: now).isEmpty)
+        #expect(memory.candidates(usage: pair(7200, 3600), thresholds: [80], now: now).isEmpty)
+        // An expired window does not silence the other one.
+        #expect(memory.candidates(usage: pair(-1, 90000, 85), thresholds: [80], now: now).count == 1)
     }
 
     @Test func impossibleResetDateIsDropped() {
