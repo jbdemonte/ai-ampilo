@@ -362,12 +362,13 @@ enum ServerTestFailure: Error {
         let id = account.id
         guard !isDemo, editingAPIKeys.insert(id).inserted else { throw ErrorKind.storage }
         defer { editingAPIKeys.remove(id) }
-        let previous = accounts.first { $0.id == id }, previousState = states[id]
+        let previous = accounts.first { $0.id == id }
+        var previousState: AccountState?
         // The history is set aside while the key changes, then dropped on success or put back on rollback.
         var staged = false, keyUncertain = false
         let cleanedUp: Bool
         do {
-            cleanedUp = try await saveAPIKey(account, apiKey: apiKey, previous: previous) { staged = true } rollbackFailed: { keyUncertain = true }
+            cleanedUp = try await saveAPIKey(account, apiKey: apiKey, previous: previous) { staged = true; previousState = $0 } rollbackFailed: { keyUncertain = true }
         } catch {
             // Balances of an unknown key must not continue the previous curve.
             if staged, keyUncertain { history.discardStaged(id) }
@@ -380,12 +381,14 @@ enum ServerTestFailure: Error {
         if staged { history.discardStaged(id) }
         if !cleanedUp { storageError = L("Impossible de supprimer la clé du trousseau") }
     }
-    private func saveAPIKey(_ account: Account, apiKey: String?, previous: Account?, staged: () -> Void,
+    private func saveAPIKey(_ account: Account, apiKey: String?, previous: Account?, staged: (AccountState?) -> Void,
                             rollbackFailed: () -> Void) async throws -> Bool {
         let id = account.id
         return try await apiAccountCoordinator.save(account, apiKey: apiKey, previous: previous) {
+            // Read now: a reading may have ended while the Keychain was answering.
+            let state = states[id]
             try invalidateAPIUsage(id)
-            staged()
+            staged(state)
         } rollbackFailed: {
             rollbackFailed()
         } commit: { updated in
@@ -404,7 +407,7 @@ enum ServerTestFailure: Error {
         // Abort the edit if the previous balance would survive a restart.
         try writeCache(excluding: id)
         if !isDemo {
-            try history.stage(id)
+            do { try history.stage(id) } catch { saveCache(); throw error }
             historyRevision += 1
         }
         active.removeValue(forKey: id)?.cancel()
@@ -678,31 +681,31 @@ enum ServerTestFailure: Error {
     }
     /// The next quota to announce, from the current reading and settings. A failure after that
     /// reading does not cancel the alert.
-    private func nextAlert(for id: UUID, excluding failed: Set<NotificationKey> = []) -> (title: String, window: UsageWindow, crossed: [NotificationKey])? {
+    private func nextAlert(for id: UUID, excluding handled: Set<NotificationKey> = []) -> (title: String, window: UsageWindow, crossed: [NotificationKey])? {
         let thresholds: [Int] = (settings.notify80 ? [80] : []) + (settings.notify100 ? [100] : [])
         guard !stopping, !thresholds.isEmpty, let account = accounts.first(where: { $0.id == id && $0.enabled }),
               let usage = states[id]?.usage else { return nil }
-        let keys = memory.candidates(usage: usage, thresholds: thresholds, now: Date()).filter { !failed.contains($0) }
-        for window in usage.windows {
-            let crossed = keys.filter { $0.windowId == window.id }
-            if !crossed.isEmpty { return (Redaction.redact(account.displayName), window, crossed) }
-        }
-        return nil
+        let keys = memory.candidates(usage: usage, thresholds: thresholds, now: Date()).filter { !handled.contains($0) }
+        guard let id = keys.first?.windowId,
+              let window = usage.windows.filter({ $0.id == id }).max(by: { $0.percent < $1.percent }) else { return nil }
+        return (Redaction.redact(account.displayName), window, keys.filter { $0.windowId == id })
     }
     private func sendAlerts(for id: UUID) async {
         guard nextAlert(for: id) != nil else { return }
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
         // Read again after each wait: the quota, the account or the settings may have changed.
-        var failed: Set<NotificationKey> = []
-        while let alert = nextAlert(for: id, excluding: failed), let key = alert.crossed.max(by: { $0.threshold < $1.threshold }) {
+        // Each alert is tried once per pass, whatever its outcome.
+        var handled: Set<NotificationKey> = []
+        while let alert = nextAlert(for: id, excluding: handled), let key = alert.crossed.max(by: { $0.threshold < $1.threshold }) {
             // One message per quota, with the value read: 99 % used crosses the 80 % threshold too.
             let content = UNMutableNotificationContent(); content.title = alert.title
             content.body = alert.window.displayLabel() + " — \(Int(alert.window.remainingPercent(at: Date()).rounded())) % " + L("restants")
             // Marked first: quitting while macOS accepts the alert must not send it again at next launch.
             alert.crossed.forEach { memory.mark($0) }
+            handled.formUnion(alert.crossed)
             do { try await center.add(UNNotificationRequest(identifier: "\(key.accountId):\(key.windowId):\(key.cycle):\(key.threshold)", content: content, trigger: nil)) }
-            catch { failed.formUnion(alert.crossed); memory.sent.subtract(alert.crossed) }
+            catch { memory.sent.subtract(alert.crossed) }
         }
         if !stopping { saveCache() }
     }
@@ -767,15 +770,17 @@ enum ServerTestFailure: Error {
         // The demo accounts point at the real Claude Code folder.
         guard !isDemo else { return }
         let installation = StatuslineInstallation(paths: paths)
-        func apply(_ enabled: Bool) throws {
-            guard enabled else { return try installation.uninstall(account: account) }
-            guard let helper = Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("aiusage-cli") else { throw ErrorKind.process }
-            try installation.install(account: account, helper: helper)
-        }
+        var updated = account; updated.statuslineEnabled = enabled
         do {
-            try apply(enabled)
-            var updated = account; updated.statuslineEnabled = enabled
-            if !update(updated) { try apply(!enabled) }
+            if enabled {
+                guard let helper = Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("aiusage-cli") else { throw ErrorKind.process }
+                try installation.install(account: account, helper: helper)
+                if !update(updated) { try installation.uninstall(account: account) }
+            } else {
+                // Saved first: uninstalling cannot be undone without touching the user's own changes.
+                guard update(updated) else { return }
+                do { try installation.uninstall(account: account) } catch { update(account); throw error }
+            }
             watchStatuslines()
         } catch { storageError = L("Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante.") }
     }

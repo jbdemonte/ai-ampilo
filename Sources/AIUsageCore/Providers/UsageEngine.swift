@@ -49,18 +49,13 @@ public actor UsageEngine {
             case .claude: claude; case .codex: codex; case .gemini: gemini; case .grok: grok; case .copilot: copilot; case .cursor: cursor; case .deepseek: deepseek; case .server: server
             }
             let deadline = AwakeClock.now + .seconds(45)
-            let usage = try await withThrowingTaskGroup(of: AccountUsage.self) { group in
-                group.addTask { [claude] in
-                    if account.provider == .claude, settings.subscriptionCreditsEnabled {
-                        let credits = ClaudeProvider.CreditRequest(gate: gate, deadline: deadline, stillEnabled: creditsStillEnabled)
-                        return try await claude.fetch(account: account, binary: binary, includeExtras: settings.extraUsage,
-                                                      forceIdentity: reason == .account, credits: credits)
-                    }
-                    return try await provider.fetch(account: account, binary: binary, includeExtras: settings.extraUsage, forceIdentity: reason == .account)
+            let usage = try await Self.limited(until: deadline) { [claude] in
+                if account.provider == .claude, settings.subscriptionCreditsEnabled {
+                    let credits = ClaudeProvider.CreditRequest(gate: gate, deadline: deadline, stillEnabled: creditsStillEnabled)
+                    return try await claude.fetch(account: account, binary: binary, includeExtras: settings.extraUsage,
+                                                  forceIdentity: reason == .account, credits: credits)
                 }
-                group.addTask { try await Task.sleep(until: deadline, clock: .suspending); throw ErrorKind.timeout }
-                defer { group.cancelAll() }
-                return try await group.next()!
+                return try await provider.fetch(account: account, binary: binary, includeExtras: settings.extraUsage, forceIdentity: reason == .account)
             }
             await gate.finish(interval: settings.interval); Log.refresh(account: account, windows: usage.windows.count)
             return .success(usage)
@@ -72,6 +67,20 @@ public actor UsageEngine {
     }
     /// The Mac woke or came back online while this account was being read.
     public func connectivityRestored(_ account: Account) async { await gate(account).connectivityRestored() }
+    /// The answer of `read`, or a timeout. Once cancelled, only `read` decides: its answer may carry a
+    /// pause asked by the provider, which the interrupted timer must not hide.
+    static func limited<T: Sendable>(until deadline: AwakeClock.Instant, _ read: @escaping @Sendable () async throws -> T) async throws -> T {
+        try await withThrowingTaskGroup(of: T?.self) { group in
+            group.addTask { try await read() }
+            group.addTask {
+                do { try await Task.sleep(until: deadline, clock: .suspending) } catch { return nil }
+                throw ErrorKind.timeout
+            }
+            defer { group.cancelAll() }
+            while let answer = try await group.next() { if let answer { return answer } }
+            throw CancellationError()
+        }
+    }
     /// A read stopped on purpose is not a failure of the provider, whatever the transport reports: it
     /// must not delay the next one. A pause the provider already asked for still applies.
     static func failure(_ error: any Error, cancelled: Bool = Task.isCancelled) -> ProviderFailure {
@@ -92,11 +101,8 @@ public actor UsageEngine {
             return .skipped(await gate.remaining(for: retryReason))
         }
         do {
-            let result = try await withThrowingTaskGroup(of: ServerFetchResult.self) { group in
-                group.addTask { try await self.server.fetchResult(account: account) }
-                group.addTask { try await Task.sleep(for: .seconds(ServerProvider.budget), clock: .suspending); throw ErrorKind.timeout }
-                defer { group.cancelAll() }
-                return try await group.next()!
+            let result = try await Self.limited(until: .now + .seconds(ServerProvider.budget)) { [server] in
+                try await server.fetchResult(account: account)
             }
             if let limitation = result.limitation {
                 await gate.applyLimitation(retryAfter: limitation.retryAfter)

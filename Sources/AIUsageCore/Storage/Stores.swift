@@ -86,6 +86,9 @@ public struct NotificationMemory: Codable, Sendable {
         for window in usage.windows {
             // Local decay is a presentation only estimate: never rearm or emit notifications from it.
             guard !window.unconfirmedReset(at: now) else { continue }
+            // Windows that share an id also share its alert: the most consumed one decides, or the
+            // other would rearm it at every reading.
+            guard !usage.windows.contains(where: { $0.id == window.id && $0.percent > window.percent }) else { continue }
             for threshold in thresholds {
                 let prior = sent.first { $0.accountId == usage.accountId && $0.windowId == window.id && $0.threshold == threshold }
                 var cycle = window.resetsAt.map { Int64($0.timeIntervalSince1970) } ?? prior?.cycle ?? Int64(now.timeIntervalSince1970 / 86400)
@@ -96,7 +99,7 @@ public struct NotificationMemory: Codable, Sendable {
                       (key.cycle != cycle || window.percent < Double(threshold - 10)))
                 }
                 let key = NotificationKey(accountId: usage.accountId, windowId: window.id, cycle: cycle, threshold: threshold)
-                if window.percent >= Double(threshold), !sent.contains(key) { result.append(key) }
+                if window.percent >= Double(threshold), !sent.contains(key), !result.contains(key) { result.append(key) }
             }
         }
         return result

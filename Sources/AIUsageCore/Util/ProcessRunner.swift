@@ -68,6 +68,7 @@ public final class ProcessSession: @unchecked Sendable {
         var sent = 0
         while sent < data.count {
             try Task.checkCancellation()
+            if AwakeClock.now >= deadline { throw ErrorKind.timeout }
             let (count, code) = data.withUnsafeBytes { bytes in
                 let count = Darwin.write(input.fileHandleForWriting.fileDescriptor, bytes.baseAddress!.advanced(by: sent), data.count - sent)
                 return (count, errno)
@@ -76,7 +77,6 @@ public final class ProcessSession: @unchecked Sendable {
             guard count < 0, code == EAGAIN || code == EINTR else { throw ErrorKind.process }
             // The process may itself be waiting for room in its output before reading again.
             try pump()
-            if AwakeClock.now >= deadline { throw ErrorKind.timeout }
             try await Task.sleep(for: .milliseconds(15))
         }
     }

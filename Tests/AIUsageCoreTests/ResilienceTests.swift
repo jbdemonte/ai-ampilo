@@ -120,6 +120,21 @@ private actor KeyBox: APIKeyStoring {
         #expect(try paths.read(CacheDocument.self, from: "cache.json")?.accounts.first?.balances?.first?.amount == 5)
     }
 
+    @Test func historyThatCannotBeSetAsideKeepsTheCache() async throws {
+        let folder = paths.file("history").path
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder)
+            try? FileManager.default.removeItem(at: paths.root)
+        }
+        let keys = KeyBox(), store = UsageStore(paths: paths, apiKeys: keys, http: FixedBalance()), account = account()
+        try await store.saveAPIKeyAccount(account, apiKey: "test-key")
+        await store.refresh(.account, only: account.id)
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder)
+        await #expect(throws: (any Error).self) { try await store.saveAPIKeyAccount(account, apiKey: "test-other") }
+        #expect(try await keys.read(account: account) == "test-key")
+        #expect(try paths.read(CacheDocument.self, from: "cache.json")?.accounts.first?.balances?.first?.amount == 5)
+    }
+
     @Test func renamingDuringAReadingKeepsItsResult() async throws {
         defer { try? FileManager.default.removeItem(at: paths.root) }
         let http = HeldBalance(), store = UsageStore(paths: paths, apiKeys: KeyBox(), http: http), account = account()
@@ -155,6 +170,23 @@ private actor KeyBox: APIKeyStoring {
         #expect(UsageEngine.failure(ErrorKind.network, cancelled: false).kind == .network)
         #expect(UsageEngine.failure(ProviderFailure(.rateLimited, retryAfter: 900), cancelled: true).retryAfter == 900)
         #expect(UsageEngine.failure(ErrorKind.policy, cancelled: true).kind == .policy)
+    }
+
+    @Test func refusalReceivedAfterCancellationIsKept() async throws {
+        let reading = Task {
+            try await UsageEngine.limited(until: .now + .seconds(30)) { () async throws -> Int in
+                // The timer stops first; the provider's answer arrives a little later.
+                while !Task.isCancelled { await Task.yield() }
+                await Task.detached { try? await Task.sleep(for: .milliseconds(50)) }.value
+                throw ProviderFailure(.rateLimited, retryAfter: 900)
+            }
+        }
+        reading.cancel()
+        do { _ = try await reading.value; Issue.record("Expected a refusal") }
+        catch { #expect((error as? ProviderFailure)?.retryAfter == 900) }
+        await #expect(throws: ErrorKind.timeout) {
+            try await UsageEngine.limited(until: .now + .milliseconds(20)) { try await Task.sleep(for: .seconds(30)) }
+        }
     }
 
     @Test func processThatStopsReadingFailsAtTheDeadline() async throws {
@@ -220,6 +252,15 @@ private actor KeyBox: APIKeyStoring {
         memory.candidates(usage: usage(reset: 7200), thresholds: [80], now: now).forEach { memory.mark($0) }
         for shift in [-59.0, 45, 60] { #expect(memory.candidates(usage: usage(reset: 7200 + shift), thresholds: [80], now: now).isEmpty) }
         #expect(memory.candidates(usage: usage(reset: 7200 + 86400), thresholds: [80], now: now).count == 1)
+    }
+
+    @Test func windowsSharingAnIdentifierAlertOnce() {
+        var memory = NotificationMemory()
+        let windows = [20.0, 85, 85].map { UsageWindow(id: "claude:weekly_scoped::", label: "Q", percent: $0) }
+        let usage = AccountUsage(accountId: UUID(), windows: windows, source: "test")
+        let keys = memory.candidates(usage: usage, thresholds: [80], now: Date())
+        #expect(keys.count == 1); keys.forEach { memory.mark($0) }
+        #expect(memory.candidates(usage: usage, thresholds: [80], now: Date()).isEmpty)
     }
 
     @Test func impossibleResetDateIsDropped() {
