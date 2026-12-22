@@ -73,9 +73,9 @@ private actor KeyBox: APIKeyStoring {
 
     @Test func filesLockedAtLaunchAreKeptThenTakenOver() async throws {
         defer { try? FileManager.default.removeItem(at: paths.root) }
-        let account = account(), names = ["settings.json", "accounts.json", "cache.json"]
+        let keys = KeyBox(), account = account(), names = ["settings.json", "accounts.json", "cache.json"]
         do {
-            let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance())
+            let store = UsageStore(paths: paths, apiKeys: keys, http: FixedBalance())
             store.settings.interval = 900
             try await store.saveAPIKeyAccount(account, apiKey: "test-key")
             await store.refresh(.account, only: account.id)
@@ -86,14 +86,17 @@ private actor KeyBox: APIKeyStoring {
         let saved = try names.map { try Data(contentsOf: paths.file($0)) }
         // Like a locked screen: the files are there and cannot be opened.
         try setMode(0o000, names)
-        let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance())
+        let store = UsageStore(paths: paths, apiKeys: keys, http: FixedBalance())
         #expect(store.accounts.isEmpty && store.storageError != nil && !store.recoverStoredData())
         store.settings.notify80.toggle(); store.saveCache()
         #expect(!store.commitAccounts([]))
         // Only the accounts open first: the cache still must not be replaced.
         try setMode(0o600, ["accounts.json"])
-        #expect(store.recoverStoredData() && store.accounts == [account])
+        #expect(!store.recoverStoredData() && store.accounts == [account])
         store.saveCache()
+        // The credit preference, last values and sent alerts are still unknown: no reading yet.
+        await store.refresh(.manual)
+        #expect(store.states.isEmpty)
         try setMode(0o600, names)
         #expect(try names.map { try Data(contentsOf: paths.file($0)) } == saved)
         #expect(store.recoverStoredData() && store.storageError == nil)
@@ -101,6 +104,23 @@ private actor KeyBox: APIKeyStoring {
         #expect(store.states[account.id]?.usage?.balances?.first?.amount == 5)
         store.saveCache()
         #expect(store.storageError == nil && !store.recoverStoredData())
+        await store.refresh(.manual)
+        #expect(store.states[account.id]?.isOK == true)
+    }
+
+    @Test func closedDataFolderIsNotAnEmptyOne() async throws {
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: paths.root.path)
+            try? FileManager.default.removeItem(at: paths.root)
+        }
+        try paths.write([account()], to: "accounts.json")
+        #expect(try paths.read([Account].self, from: "missing.json") == nil)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: paths.root.path)
+        let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance())
+        #expect(store.storageError != nil)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: paths.root.path)
+        #expect(!store.commitAccounts([]))
+        #expect(store.recoverStoredData() && store.accounts.count == 1)
     }
 
     @Test func changeThatCannotBeSavedIsNotShown() async throws {

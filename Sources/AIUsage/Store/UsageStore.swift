@@ -57,7 +57,10 @@ enum ServerTestFailure: Error {
     private enum StoredFile: String, CaseIterable { case settings = "settings.json", accounts = "accounts.json", cache = "cache.json" }
     /// Files not read yet, for example because the screen is locked. Writing one would erase what this
     /// app never saw, and lost accounts would then lose their history: each stays as it is until read.
+    /// Meanwhile nothing is refreshed: the settings, last values and sent alerts are still unknown.
     @ObservationIgnored private var unread = Set(StoredFile.allCases)
+    @ObservationIgnored private var unlockObserver: NSObjectProtocol?
+    @ObservationIgnored private var recoveryTask: Task<Void, Never>?
     @ObservationIgnored private var stopping = false
     @ObservationIgnored private var statuslineSource: DispatchSourceFileSystemObject?
     @ObservationIgnored private var statuslineDates: [UUID: Date] = [:]
@@ -124,16 +127,20 @@ enum ServerTestFailure: Error {
         if failed { storageError = ErrorKind.storage.message }
         else if unread.isEmpty, storageError == ErrorKind.storage.message { storageError = nil }
     }
-    /// Takes over the files that were locked at launch, without waiting for the next one.
-    /// Returns whether at least one was read.
-    @discardableResult func recoverStoredData() -> Bool {
+    /// Reads again the files that were locked at launch. Returns true once, when the last one is read.
+    func recoverStoredData() -> Bool {
         guard !unread.isEmpty, !stopping else { return false }
-        let before = unread, interval = settings.interval
         loadStoredData()
-        guard unread != before else { return false }
-        if settings.interval != interval { Task { await schedule() } }
+        return unread.isEmpty
+    }
+    private func resumeAfterUnlock() {
+        guard recoverStoredData() else { return }
         watchStatuslines()
-        return true
+        recoveryTask = Task { [weak self] in
+            await self?.detectBinaries()
+            await self?.schedule()
+            await self?.refresh(.scheduled)
+        }
     }
     /// Retention and orphan cleanup, at launch then daily, whether or not refreshes succeed.
     /// A missing or unreadable accounts.json is not a list of accounts: nothing is deleted from it.
@@ -182,13 +189,15 @@ enum ServerTestFailure: Error {
                 }
             }
         }
+        // At once, before anyone can change a setting that is not loaded yet. The clock below is the fallback.
+        unlockObserver = DistributedNotificationCenter.default().addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.resumeAfterUnlock() }
+        }
         clockTask = Task { [weak self] in
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(30)) } catch { return }
                 self?.now = Date()
-                if self?.recoverStoredData() == true {
-                    Task { [weak self] in await self?.detectBinaries(); await self?.refresh(.scheduled) }
-                }
+                self?.resumeAfterUnlock()
                 self?.maintainHistoryIfDue()
             }
         }
@@ -237,7 +246,7 @@ enum ServerTestFailure: Error {
         await scheduler.start(interval: settings.interval) { [weak self] in await self?.refresh(.scheduled) }
     }
     func refresh(_ reason: RefreshReason, only id: UUID? = nil) async {
-        guard !stopping, !isDemo else { return }
+        guard !stopping, !isDemo, unread.isEmpty else { return }
         var targets = enabledAccounts.filter { id == nil || $0.id == id }
         if !online, reason != .manual, reason != .account {
             // A loopback server is readable without a satisfied path; scheduled and wake refreshes
@@ -762,8 +771,9 @@ enum ServerTestFailure: Error {
         do { try await center.add(.init(identifier: "reconnect:\(account.id)", content: content, trigger: nil)); memory.reconnect[account.id] = Date() } catch {}
     }
     func stop() async {
-        stopping = true; clockTask?.cancel(); wakeTask?.cancel(); alertTask?.cancel(); monitor?.cancel(); statuslineSource?.cancel()
+        stopping = true; clockTask?.cancel(); wakeTask?.cancel(); alertTask?.cancel(); recoveryTask?.cancel(); monitor?.cancel(); statuslineSource?.cancel()
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
+        if let unlockObserver { DistributedNotificationCenter.default().removeObserver(unlockObserver) }
         for task in serverTestTasks.values { task.cancel() }
         let reads = Array(active.values), jobs = Array(renewals.values)
         for task in reads { task.cancel() }
@@ -771,6 +781,7 @@ enum ServerTestFailure: Error {
         await scheduler.stop(); await engine.stop()
         for task in reads { _ = await task.value }
         for task in jobs { await task.value }
+        await recoveryTask?.value
         saveCache()
         await ProcessCleanup.wait()
     }
@@ -809,6 +820,9 @@ enum ServerTestFailure: Error {
         now = created
         lastRefresh = created
     }
+    private static var statuslineHelper: URL? {
+        Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("aiusage-cli")
+    }
     func toggleStatusline(_ account: Account, enabled: Bool) {
         // The demo accounts point at the real Claude Code folder.
         guard !isDemo else { return }
@@ -816,7 +830,7 @@ enum ServerTestFailure: Error {
         var updated = account; updated.statuslineEnabled = enabled
         do {
             if enabled {
-                guard let helper = Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("aiusage-cli") else { throw ErrorKind.process }
+                guard let helper = Self.statuslineHelper else { throw ErrorKind.process }
                 try installation.install(account: account, helper: helper)
                 if !update(updated) { try installation.uninstall(account: account) }
             } else {
@@ -830,6 +844,7 @@ enum ServerTestFailure: Error {
     private func watchStatuslines() {
         statuslineSource?.cancel(); statuslineSource = nil
         guard accounts.contains(where: { $0.statuslineEnabled == true }) else { return }
+        if let helper = Self.statuslineHelper { try? StatuslineInstallation(paths: paths).updateHelper(from: helper) }
         let directory = paths.file("statusline")
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let fd = open(directory.path, O_EVTONLY)

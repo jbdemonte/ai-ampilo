@@ -51,6 +51,25 @@ public struct StatuslineInstallation: Sendable {
     private func isInstalled(_ statusline: Any?, account: Account) -> Bool {
         (statusline as? [String: Any])?["command"] as? String == LoginCommand.quote(scriptURL(account: account).path)
     }
+    private var localHelper: URL { paths.file("bin/aiusage-cli") }
+    /// Installed scripts run a copy of the helper: an app update has to bring it along.
+    public func updateHelper(from helper: URL) throws {
+        guard !FileManager.default.contentsEqual(atPath: helper.path, andPath: localHelper.path) else { return }
+        // The helper has a SwiftPM resource bundle for localized quota labels.
+        if let resources = Bundle.main.resourceURL?.appendingPathComponent("AIUsage_AIUsageCore.bundle"), FileManager.default.fileExists(atPath: resources.path) {
+            try replace(paths.file("bin/AIUsage_AIUsageCore.bundle"), with: resources)
+        }
+        try replace(localHelper, with: helper)
+    }
+    /// Claude Code may run the helper at any moment: it never finds a missing or partial file.
+    private func replace(_ destination: URL, with source: URL) throws {
+        let fm = FileManager.default
+        let copy = destination.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+        defer { try? fm.removeItem(at: copy) }
+        try fm.copyItem(at: source, to: copy)
+        if fm.fileExists(atPath: destination.path) { _ = try fm.replaceItemAt(destination, withItemAt: copy) }
+        else { try fm.moveItem(at: copy, to: destination) }
+    }
     public func install(account: Account, helper: URL) throws {
         let fm = FileManager.default
         let settingsURL = account.resolvedConfigDir.appendingPathComponent("settings.json")
@@ -63,15 +82,7 @@ public struct StatuslineInstallation: Sendable {
         try fm.createDirectory(at: paths.file("statusline"), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         try fm.createDirectory(at: paths.file("bin"), withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         try fm.createDirectory(at: account.resolvedConfigDir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        let localHelper = paths.file("bin/aiusage-cli")
-        if fm.fileExists(atPath: localHelper.path) { try fm.removeItem(at: localHelper) }
-        try fm.copyItem(at: helper, to: localHelper)
-        // The helper has a SwiftPM resource bundle for localized quota labels.
-        if let resources = Bundle.main.resourceURL?.appendingPathComponent("AIUsage_AIUsageCore.bundle"), fm.fileExists(atPath: resources.path) {
-            let destination = paths.file("bin/AIUsage_AIUsageCore.bundle")
-            if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
-            try fm.copyItem(at: resources, to: destination)
-        }
+        try updateHelper(from: helper)
         let previous = (old as? [String: Any])?["command"] as? String ?? ""
         let script = scriptURL(account: account)
         let command = LoginCommand.quote(localHelper.path) + " --capture-statusline " + LoginCommand.quote(outputURL(account: account).path) + " " + LoginCommand.quote(previous)

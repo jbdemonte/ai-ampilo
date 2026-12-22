@@ -23,8 +23,10 @@ public struct AppPaths: Sendable {
     }
     public func read<T: Decodable>(_ type: T.Type, from name: String) throws -> T? {
         let url = file(name)
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        let data = try Data(contentsOf: url), value = try JSONDecoder().decode(type, from: data)
+        let data: Data
+        // Only a missing file is an absence: `fileExists` also says no when the folder cannot be opened.
+        do { data = try Data(contentsOf: url) } catch CocoaError.fileReadNoSuchFile { return nil }
+        let value = try JSONDecoder().decode(type, from: data)
         // Written by an earlier version with a class that locks with the screen: rewrite it as it is.
         let protection = (try? FileManager.default.attributesOfItem(atPath: url.path)[.protectionKey]) as? FileProtectionType
         if protection == .completeUnlessOpen || protection == .complete { try? save(data, to: url) }

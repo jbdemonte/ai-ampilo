@@ -58,6 +58,18 @@ import Testing
         try installation.uninstall(account: account)
         #expect(try command() == nil)
     }
+    @Test func appUpdateReplacesTheInstalledHelper() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let paths = AppPaths(root: root), installed = paths.file("bin/aiusage-cli").path
+        let account = Account(provider: .claude, configDirMode: .custom, configDir: root.appendingPathComponent("config"))
+        let installation = StatuslineInstallation(paths: paths)
+        try installation.install(account: account, helper: URL(fileURLWithPath: "/usr/bin/true"))
+        try installation.updateHelper(from: URL(fileURLWithPath: "/usr/bin/false"))
+        #expect(FileManager.default.contentsEqual(atPath: installed, andPath: "/usr/bin/false"))
+        #expect(FileManager.default.isExecutableFile(atPath: installed))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: paths.file("bin").path).count == 2)
+    }
 }
 @Suite struct ProcessTests {
     @Test func largeInputAndOutputDoNotDeadlock() async throws {
