@@ -97,6 +97,9 @@ private actor KeyBox: APIKeyStoring {
         // The credit preference, last values and sent alerts are still unknown: no reading yet.
         await store.refresh(.manual)
         #expect(store.states.isEmpty)
+        // Values the user may have hidden wait for the settings.
+        try setMode(0o600, ["cache.json"])
+        #expect(!store.recoverStoredData() && store.areSettingsUnread && store.states.isEmpty)
         try setMode(0o600, names)
         #expect(try names.map { try Data(contentsOf: paths.file($0)) } == saved)
         #expect(store.recoverStoredData() && store.storageError == nil)

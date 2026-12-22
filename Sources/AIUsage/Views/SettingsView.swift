@@ -29,11 +29,17 @@ struct SettingsWindowActivation: NSViewRepresentable {
 struct SettingsView: View {
     @Bindable var store: UsageStore
     var body: some View {
+        VStack {
+            if store.areSettingsUnread { Text(ErrorKind.storage.message).font(.caption).foregroundStyle(.red) }
+            tabs.disabled(store.areSettingsUnread)
+        }.padding(16).frame(width: 610, height: 530).withoutFocusRings()
+    }
+    private var tabs: some View {
         TabView {
             GeneralTab(store: store).tabItem { Label(L("Général"), systemImage: "gearshape") }
             AccountsTab(store: store).tabItem { Label(L("Comptes"), systemImage: "person.2") }
             AdvancedTab(store: store).tabItem { Label(L("Avancé"), systemImage: "slider.horizontal.3") }
-        }.padding(16).frame(width: 610, height: 530).withoutFocusRings()
+        }
     }
 }
 struct GeneralTab: View {

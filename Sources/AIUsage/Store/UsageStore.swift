@@ -58,7 +58,9 @@ enum ServerTestFailure: Error {
     /// Files not read yet, for example because the screen is locked. Writing one would erase what this
     /// app never saw, and lost accounts would then lose their history: each stays as it is until read.
     /// Meanwhile nothing is refreshed: the settings, last values and sent alerts are still unknown.
-    @ObservationIgnored private var unread = Set(StoredFile.allCases)
+    private var unread = Set(StoredFile.allCases)
+    /// The settings on screen are defaults, not the saved ones: changing them would be lost.
+    var areSettingsUnread: Bool { unread.contains(.settings) }
     @ObservationIgnored private var unlockObserver: NSObjectProtocol?
     @ObservationIgnored private var recoveryTask: Task<Void, Never>?
     @ObservationIgnored private var stopping = false
@@ -115,8 +117,8 @@ enum ServerTestFailure: Error {
                 }
             }
         }
-        // The cache means nothing without its accounts: it waits for them.
-        if pending.contains(.cache), !unread.contains(.accounts), let cache = read(CacheDocument.self, .cache) {
+        // The cache waits for its accounts, and for the settings that say which values to hide.
+        if pending.contains(.cache), unread.isDisjoint(with: [.accounts, .settings]), let cache = read(CacheDocument.self, .cache) {
             memory.sent.formUnion(cache.notifications.sent)
             memory.reconnect.merge(cache.notifications.reconnect) { max($0, $1) }
             for item in cache.accounts where states[item.accountId] == nil && accounts.contains(where: { $0.id == item.accountId }) {
@@ -138,6 +140,7 @@ enum ServerTestFailure: Error {
         watchStatuslines()
         recoveryTask = Task { [weak self] in
             await self?.detectBinaries()
+            guard !Task.isCancelled else { return }
             await self?.schedule()
             await self?.refresh(.scheduled)
         }
@@ -165,6 +168,10 @@ enum ServerTestFailure: Error {
 
     func start() async {
         if isDemo { loadDemo(); return }
+        // Files locked at launch are read as soon as the screen is unlocked. The clock below is the fallback.
+        unlockObserver = DistributedNotificationCenter.default().addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.resumeAfterUnlock() }
+        }
         await detectBinaries()
         if accounts.isEmpty && storageError == nil && !FileManager.default.fileExists(atPath: paths.file("accounts.json").path) {
             commitAccounts(Provider.allCases.filter { $0.automaticallyAdded && binaryPaths[$0] != nil }.map { Account(provider: $0, label: L("Perso")) })
@@ -189,10 +196,6 @@ enum ServerTestFailure: Error {
                 }
             }
         }
-        // At once, before anyone can change a setting that is not loaded yet. The clock below is the fallback.
-        unlockObserver = DistributedNotificationCenter.default().addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor [weak self] in self?.resumeAfterUnlock() }
-        }
         clockTask = Task { [weak self] in
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(30)) } catch { return }
@@ -207,6 +210,7 @@ enum ServerTestFailure: Error {
     }
     func detectBinaries() async {
         for provider in Provider.allCases where provider.requiresBinary {
+            guard !Task.isCancelled, !stopping else { return }
             let path = await BinaryLocator().locate(provider, override: settings.binaryOverride(provider))
             binaryPaths[provider] = path
             if let path, let result = try? await ProcessRunner().run(path, arguments: ["--version"], timeout: 5) {
@@ -243,6 +247,7 @@ enum ServerTestFailure: Error {
         }
     }
     private func schedule() async {
+        guard !stopping else { return }
         await scheduler.start(interval: settings.interval) { [weak self] in await self?.refresh(.scheduled) }
     }
     func refresh(_ reason: RefreshReason, only id: UUID? = nil) async {

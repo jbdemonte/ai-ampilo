@@ -54,8 +54,7 @@ public struct StatuslineInstallation: Sendable {
     private var localHelper: URL { paths.file("bin/aiusage-cli") }
     /// Installed scripts run a copy of the helper: an app update has to bring it along.
     public func updateHelper(from helper: URL) throws {
-        guard !FileManager.default.contentsEqual(atPath: helper.path, andPath: localHelper.path) else { return }
-        // The helper has a SwiftPM resource bundle for localized quota labels.
+        // The helper has a SwiftPM resource bundle for localized quota labels, and stops without it.
         if let resources = Bundle.main.resourceURL?.appendingPathComponent("AIUsage_AIUsageCore.bundle"), FileManager.default.fileExists(atPath: resources.path) {
             try replace(paths.file("bin/AIUsage_AIUsageCore.bundle"), with: resources)
         }
@@ -64,6 +63,7 @@ public struct StatuslineInstallation: Sendable {
     /// Claude Code may run the helper at any moment: it never finds a missing or partial file.
     private func replace(_ destination: URL, with source: URL) throws {
         let fm = FileManager.default
+        guard !fm.contentsEqual(atPath: source.path, andPath: destination.path) else { return }
         let copy = destination.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
         defer { try? fm.removeItem(at: copy) }
         try fm.copyItem(at: source, to: copy)
