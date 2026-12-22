@@ -63,6 +63,8 @@ enum ServerTestFailure: Error {
     var areSettingsUnread: Bool { unread.contains(.settings) }
     /// The list is empty because it is not loaded, not because there is no account.
     var areAccountsUnread: Bool { unread.contains(.accounts) }
+    /// `storageError` comes from a failed read. Its text cannot tell: the language may change meanwhile.
+    @ObservationIgnored private var showsReadError = false
     @ObservationIgnored private var unlockObserver: NSObjectProtocol?
     @ObservationIgnored private var recoveryTask: Task<Void, Never>?
     @ObservationIgnored private var detectionTask: Task<Void, Never>?
@@ -130,8 +132,11 @@ enum ServerTestFailure: Error {
                 knownIdentities[item.accountId] = knownIdentities[item.accountId] ?? item.hashedIdentity
             }
         }
-        if failed { storageError = ErrorKind.storage.message }
-        else if unread.isEmpty, storageError == ErrorKind.storage.message { storageError = nil }
+        if failed { storageError = ErrorKind.storage.message; showsReadError = true }
+        else if unread.isEmpty { clearReadError() }
+    }
+    private func clearReadError() {
+        if showsReadError { storageError = nil; showsReadError = false }
     }
     /// Reads again the files that were locked at launch. Returns true once, when the last one is read.
     func recoverStoredData() -> Bool {
@@ -638,7 +643,7 @@ enum ServerTestFailure: Error {
         let wasLastUnread = unread == [.cache]
         unread.remove(.cache)
         // Nothing is left to read: the error only stays if the save below fails.
-        if wasLastUnread, storageError == ErrorKind.storage.message { storageError = nil }
+        if wasLastUnread { clearReadError() }
         states.removeAll(); knownIdentities.removeAll(); memory = .init(); saveCache()
         if wasLastUnread { resume() } else { Task { await refresh(.manual) } }
     }

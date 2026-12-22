@@ -116,6 +116,7 @@ private actor KeyBox: APIKeyStoring {
         try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: paths.file("cache.json").path)
         let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance())
         #expect(store.storageError != nil)
+        store.storageError = "The same error, shown in another language"
         store.clearCache()
         #expect(store.storageError == nil && !store.recoverStoredData())
         #expect(try paths.read(CacheDocument.self, from: "cache.json") != nil)
