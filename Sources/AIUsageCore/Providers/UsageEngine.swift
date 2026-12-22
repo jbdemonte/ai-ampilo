@@ -48,7 +48,7 @@ public actor UsageEngine {
             let provider: any UsageProvider = switch account.provider {
             case .claude: claude; case .codex: codex; case .gemini: gemini; case .grok: grok; case .copilot: copilot; case .cursor: cursor; case .deepseek: deepseek; case .server: server
             }
-            let deadline = ContinuousClock.now + .seconds(45)
+            let deadline = AwakeClock.now + .seconds(45)
             let usage = try await withThrowingTaskGroup(of: AccountUsage.self) { group in
                 group.addTask { [claude] in
                     if account.provider == .claude, settings.subscriptionCreditsEnabled {
@@ -58,7 +58,7 @@ public actor UsageEngine {
                     }
                     return try await provider.fetch(account: account, binary: binary, includeExtras: settings.extraUsage, forceIdentity: reason == .account)
                 }
-                group.addTask { try await Task.sleep(until: deadline, clock: .continuous); throw ErrorKind.timeout }
+                group.addTask { try await Task.sleep(until: deadline, clock: .suspending); throw ErrorKind.timeout }
                 defer { group.cancelAll() }
                 return try await group.next()!
             }
@@ -86,7 +86,7 @@ public actor UsageEngine {
         do {
             let result = try await withThrowingTaskGroup(of: ServerFetchResult.self) { group in
                 group.addTask { try await self.server.fetchResult(account: account) }
-                group.addTask { try await Task.sleep(for: .seconds(ServerProvider.budget)); throw ErrorKind.timeout }
+                group.addTask { try await Task.sleep(for: .seconds(ServerProvider.budget), clock: .suspending); throw ErrorKind.timeout }
                 defer { group.cancelAll() }
                 return try await group.next()!
             }

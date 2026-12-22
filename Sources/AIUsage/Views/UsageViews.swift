@@ -100,21 +100,27 @@ struct AccountSection: View {
             }
             if let message = state?.message { Text(message).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             if store.connecting.contains(account.id) { Text(L("Terminez la connexion dans le Terminal, puis cliquez sur Vérifier.")).font(.caption).foregroundStyle(.secondary) }
-            if showsActions, let state, state.offersReconnect || store.connecting.contains(account.id) {
+            if showsActions, let state, state.offersCheck || store.connecting.contains(account.id) {
                 HStack {
                     if !account.provider.requiresBinary {
-                        Button(L("Vérifier")) { Task { await store.refresh(.account, only: account.id) } }
+                        checkButton
                     } else if case .cliMissing(let provider) = state, let installURL = provider.installURL {
                         Link(L("Installer…"), destination: installURL)
                     } else if case .cliMissing = state {
                         // No known installation page for this provider: nothing to offer.
                     } else {
-                        Button(L("Reconnecter…")) { Task { await store.login(account) } }
-                        Button(L("Vérifier")) { Task { await store.refresh(.account, only: account.id) } }
+                        if state.offersReconnect || store.connecting.contains(account.id) {
+                            Button(L("Reconnecter…")) { Task { await store.login(account) } }
+                        }
+                        checkButton
                     }
                 }.controlSize(.small)
             }
         }
+    }
+    /// A click asks for a reading now: like Refresh, it does not wait for the backoff to end.
+    private var checkButton: some View {
+        Button(L("Vérifier")) { Task { await store.refresh(.manual, only: account.id) } }
     }
     private func plan(_ identity: AccountIdentity?) -> String {
         if identity?.tier?.contains("20x") == true { return "Max 20x" }
@@ -269,11 +275,14 @@ struct PopoverView: View {
             }.padding(16)
             Divider()
             VStack(spacing: 8) {
-                HStack {
-                    Button { Task { await store.refresh(.manual, only: only) } } label: { Label(L("Actualiser"), systemImage: "arrow.clockwise") }
-                        .keyboardShortcut("r").disabled(store.isRefreshing)
-                    if let until = accounts.compactMap({ store.manualDeferred[$0.id] }).max() {
-                        DeferredRefreshLabel(until: until).font(.caption2)
+                HStack(alignment: .top) {
+                    // The delay goes below: next to the button it pushes History onto two lines.
+                    VStack(alignment: .leading, spacing: 2) {
+                        Button { Task { await store.refresh(.manual, only: only) } } label: { Label(L("Actualiser"), systemImage: "arrow.clockwise") }
+                            .keyboardShortcut("r").disabled(store.isRefreshing)
+                        if let until = accounts.compactMap({ store.manualDeferred[$0.id] }).max() {
+                            DeferredRefreshLabel(until: until).font(.caption2)
+                        }
                     }
                     Spacer()
                     if !store.enabledAccounts.isEmpty {

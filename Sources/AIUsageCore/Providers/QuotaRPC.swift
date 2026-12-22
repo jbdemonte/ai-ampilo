@@ -18,10 +18,9 @@ final class QuotaRPC: @unchecked Sendable {
     func request(_ method: String, params: String = "{}", timeout: TimeInterval = 15) async throws -> Data {
         sequence += 1; let id = sequence
         try send(Data("{\"jsonrpc\":\"2.0\",\"id\":\(id),\"method\":\"\(method)\",\"params\":\(params)}".utf8))
-        let deadline = Date().addingTimeInterval(timeout)
+        let deadline = AwakeClock.now.advanced(by: .seconds(timeout))
         while true {
-            let remaining = max(0, deadline.timeIntervalSinceNow)
-            let data = try await framing == .lines ? process.nextLine(timeout: remaining) : process.nextFramedMessage(timeout: remaining)
+            let data = try await framing == .lines ? process.nextLine(until: deadline) : process.nextFramedMessage(until: deadline)
             guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw ErrorKind.malformed }
             // Refuse reverse RPCs (filesystem, tools, permission requests); this client only reads quotas.
             if object["method"] != nil, let requestID = object["id"] {

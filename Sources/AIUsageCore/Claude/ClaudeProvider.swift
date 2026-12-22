@@ -84,7 +84,7 @@ public struct ClaudeAuthStatus: Decodable, Sendable {
 public actor ClaudeProvider: UsageProvider {
     struct CreditRequest: Sendable {
         let gate: RateGate
-        let deadline: ContinuousClock.Instant
+        let deadline: AwakeClock.Instant
         let stillEnabled: @Sendable () async -> Bool
     }
     private var creditDenials: [ProviderIdentity: Date] = [:]
@@ -142,6 +142,8 @@ public actor ClaudeProvider: UsageProvider {
             default: throw ErrorKind.malformed
             }
             guard let response = try? JSONDecoder().decode(ClaudeUsageResponse.self, from: result.data) else { throw ErrorKind.malformed }
+            // Date the quotas now: the Mac may sleep for hours during the optional credit request.
+            let fetchedAt = Date()
             var balance: Balance?
             if let credits, let identity, await credits.stillEnabled(), !Task.isCancelled {
                 balance = response.creditBalance
@@ -150,7 +152,7 @@ public actor ClaudeProvider: UsageProvider {
                 }
             }
             return .init(accountId: id, identity: .init(email: identity?.email, plan: credential.subscriptionType, tier: credential.rateLimitTier),
-                         windows: ClaudeUsageMapper.map(response, includeExtras: includeExtras), source: "claude-oauth-usage",
+                         windows: ClaudeUsageMapper.map(response, includeExtras: includeExtras), fetchedAt: fetchedAt, source: "claude-oauth-usage",
                          providerIdentity: identity ?? .init(), subscriptionCredits: balance.map(SubscriptionCredits.money))
         } catch {
             if let error = error as? ProviderFailure { throw error }
@@ -163,8 +165,8 @@ public actor ClaudeProvider: UsageProvider {
         guard let org = identity.orgId.flatMap(UUID.init(uuidString:)),
               (creditDenials[identity.hashed] ?? .distantPast) <= Date() else { return nil }
         // Leave time to return the quotas before the engine's deadline, even on a slow connection.
-        let deadline = min(credits.deadline - .milliseconds(500), ContinuousClock.now + .seconds(5))
-        let remaining = (deadline - ContinuousClock.now).components
+        let deadline = min(credits.deadline - .milliseconds(500), AwakeClock.now + .seconds(5))
+        let remaining = (deadline - AwakeClock.now).components
         let timeout = Double(remaining.seconds) + Double(remaining.attoseconds) / 1e18
         guard timeout > 0, !Task.isCancelled else { return nil }
         var request = usageRequest
@@ -175,7 +177,7 @@ public actor ClaudeProvider: UsageProvider {
                 guard !Task.isCancelled else { return nil }
                 return try? await http.get(request)
             }
-            group.addTask { try? await Task.sleep(until: deadline, clock: .continuous); return nil }
+            group.addTask { try? await Task.sleep(until: deadline, clock: .suspending); return nil }
             defer { group.cancelAll() }
             return await group.next() ?? nil
         }

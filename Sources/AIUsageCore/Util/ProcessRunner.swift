@@ -25,6 +25,10 @@ public struct ProcessRunner: ProcessRunning {
     }
 }
 
+/// Every time limit in the app counts awake time only. A Mac wakes for a couple of seconds at a time
+/// overnight: a limit that ran during sleep would expire a request that never had time to answer.
+public typealias AwakeClock = SuspendingClock
+
 /// Confined to one async caller. All pipe reads are nonblocking, including stderr, to avoid deadlocks.
 public final class ProcessSession: @unchecked Sendable {
     private let process = Process()
@@ -61,20 +65,18 @@ public final class ProcessSession: @unchecked Sendable {
     public func send(_ data: Data) throws {
         do { try input.fileHandleForWriting.write(contentsOf: data) } catch { throw ErrorKind.process }
     }
-    public func nextLine(timeout: TimeInterval) async throws -> Data {
-        let deadline = ContinuousClock.now.advanced(by: .seconds(timeout))
+    public func nextLine(until deadline: AwakeClock.Instant) async throws -> Data {
         while true {
             try Task.checkCancellation(); try pump()
             if let end = buffer.firstIndex(of: 10) {
                 let line = Data(buffer[..<end]); buffer.removeSubrange(...end)
                 if !line.isEmpty { return line }
             } else if !process.isRunning { throw ErrorKind.process }
-            if ContinuousClock.now >= deadline { throw ErrorKind.timeout }
+            if AwakeClock.now >= deadline { throw ErrorKind.timeout }
             try await Task.sleep(for: .milliseconds(15))
         }
     }
-    public func nextFramedMessage(timeout: TimeInterval) async throws -> Data {
-        let deadline = ContinuousClock.now.advanced(by: .seconds(timeout))
+    public func nextFramedMessage(until deadline: AwakeClock.Instant) async throws -> Data {
         let separator = Data("\r\n\r\n".utf8)
         while true {
             try Task.checkCancellation(); try pump()
@@ -90,14 +92,14 @@ public final class ProcessSession: @unchecked Sendable {
                 }
             } else if buffer.count > 8192 { throw ErrorKind.malformed }
             if !process.isRunning { throw ErrorKind.process }
-            if ContinuousClock.now >= deadline { throw ErrorKind.timeout }
+            if AwakeClock.now >= deadline { throw ErrorKind.timeout }
             try await Task.sleep(for: .milliseconds(15))
         }
     }
     public func collect(timeout: TimeInterval, input data: Data = Data()) async throws -> ProcessResult {
         var sent = 0, inputClosed = false
         _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETFL, O_NONBLOCK)
-        let deadline = ContinuousClock.now.advanced(by: .seconds(timeout))
+        let deadline = AwakeClock.now.advanced(by: .seconds(timeout))
         while process.isRunning {
             try Task.checkCancellation(); try pump()
             if !inputClosed {
@@ -110,7 +112,7 @@ public final class ProcessSession: @unchecked Sendable {
                 }
                 if sent == data.count { try? input.fileHandleForWriting.close(); inputClosed = true }
             }
-            if ContinuousClock.now >= deadline { throw ErrorKind.timeout }
+            if AwakeClock.now >= deadline { throw ErrorKind.timeout }
             try await Task.sleep(for: .milliseconds(20))
         }
         try pump()

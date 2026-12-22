@@ -62,6 +62,9 @@ private actor ControlledRenewal: CredentialRenewing {
             #expect(state.message != AccountState.tokenInvalid(nil).message)
         }
         #expect(AccountState.tokenInvalid(usage).offersReconnect)
+        // A timeout leaves the session valid: offer to check again, not to sign in.
+        let stale = AccountState.stale(usage, reason: ErrorKind.timeout.message)
+        #expect(stale.offersCheck && !stale.offersReconnect)
     }
     @Test func onlyDocumentedClaude403CreatesHardPolicyPause() async {
         let documented = Data(#"{"error":{"message":"This credential is only authorized for use with Claude Code"}}"#.utf8)

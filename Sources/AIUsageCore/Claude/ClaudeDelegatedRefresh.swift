@@ -28,10 +28,10 @@ public struct PTYRunner: PTYRunning {
             let n = data.withUnsafeBytes { Darwin.write(fd, $0.baseAddress, $0.count) }
             if n != data.count { throw ErrorKind.process }
         }
-        let start = ContinuousClock.now
+        let start = AwakeClock.now
         var bytes = [UInt8](repeating: 0, count: 8192), text = "", sent = false
-        var sentAt = ContinuousClock.now
-        while ContinuousClock.now - start < .seconds(55) {
+        var sentAt = AwakeClock.now
+        while AwakeClock.now - start < .seconds(55) {
             try Task.checkCancellation()
             let n = Darwin.read(fd, &bytes, bytes.count)
             if n > 0 { text += String(decoding: bytes.prefix(n), as: UTF8.self); text = String(text.suffix(32768)) }
@@ -39,8 +39,8 @@ public struct PTYRunner: PTYRunning {
             if !sent && (plain.contains("❯") || plain.contains("\n> ")) {
                 try writeCommand("/status\r"); sent = true; sentAt = .now
             }
-            if !sent && ContinuousClock.now - start > .seconds(20) { throw ErrorKind.timeout }
-            if sent && ContinuousClock.now - sentAt >= .seconds(10) {
+            if !sent && AwakeClock.now - start > .seconds(20) { throw ErrorKind.timeout }
+            if sent && AwakeClock.now - sentAt >= .seconds(10) {
                 try writeCommand("/exit\r")
                 try await Task.sleep(for: .seconds(5)); return
             }

@@ -14,7 +14,8 @@ public enum Log {
     private static let logger = Logger(subsystem: "com.jbd.AIUsage", category: "refresh")
     private static let historyLogger = Logger(subsystem: "com.jbd.AIUsage", category: "history")
     public static func refresh(account: Account, error: ErrorKind? = nil, windows: Int = 0) {
-        logger.info("provider=\(account.provider.rawValue, privacy: .public) account=\(account.id.uuidString, privacy: .public) result=\(error?.rawValue ?? "ok", privacy: .public) windows=\(windows)")
+        // macOS drops info messages within minutes: failures must still be there when someone looks.
+        logger.log(level: error == nil ? .info : .default, "provider=\(account.provider.rawValue, privacy: .public) account=\(account.id.uuidString, privacy: .public) result=\(error?.rawValue ?? "ok", privacy: .public) windows=\(windows)")
     }
     /// Fixed operation description: never a path or a line content.
     public static func history(_ message: String) {

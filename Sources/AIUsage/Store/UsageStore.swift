@@ -736,6 +736,8 @@ enum ServerTestFailure: Error {
             statuslineDates[account.id] = snapshot.fetchedAt
             let merged = snapshot.merging(into: usage)
             if case .ok = states[account.id] { states[account.id] = .ok(merged) }
+            // Local data does not repair a refused session: keep asking to reconnect.
+            else if case .tokenInvalid = states[account.id] { states[account.id] = .tokenInvalid(merged) }
             else { states[account.id] = .stale(merged, reason: L("Données locales de Claude Code")) }
         }
         saveCache()

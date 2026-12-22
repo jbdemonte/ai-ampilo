@@ -21,6 +21,7 @@ private actor CreditHTTP: HTTPClient {
     let status: Int, usageStatus: Int
     let delay: Duration
     var paths: [String] = []
+    var creditsRequested: Date?
     init(usage: String = creditUsage, body: String = prepaid, status: Int = 200, usageStatus: Int = 200, delay: Duration = .zero) {
         self.usage = usage; self.body = body; self.status = status; self.usageStatus = usageStatus; self.delay = delay
     }
@@ -32,6 +33,7 @@ private actor CreditHTTP: HTTPClient {
         #expect(request.httpMethod == "GET")
         if path == "/api/oauth/usage" { return HTTPResult(data: Data(usage.utf8), status: usageStatus) }
         #expect(request.timeoutInterval > 0 && request.timeoutInterval <= 5)
+        creditsRequested = Date()
         if delay > .zero { try await Task.sleep(for: delay) }
         return HTTPResult(data: Data(body.utf8), status: status, retryAfter: "900")
     }
@@ -192,6 +194,13 @@ private actor CreditHTTP: HTTPClient {
         #expect(usage.subscriptionCredits == nil)
         #expect(delay > (status == 429 ? 890 : 21590))
         #expect(await http.paths.count == 2)
+    }
+
+    @Test func quotasKeepTheirOwnDateDuringTheCreditRequest() async throws {
+        let http = CreditHTTP(delay: .milliseconds(300))
+        let usage = try await read(provider(http))
+        #expect(usage.subscriptionCredits == expected)
+        #expect(usage.fetchedAt <= (try #require(await http.creditsRequested)))
     }
 
     @Test func failingOrSlowComplementKeepsQuotas() async throws {

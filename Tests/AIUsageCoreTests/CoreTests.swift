@@ -171,6 +171,28 @@ final class TestClock: @unchecked Sendable {
         await gate.finish(error: .init(.policy), interval: 300); clock.advance(600)
         #expect(await gate.begin(.manual) == false)
     }
+    @Test(arguments: [RefreshReason.wake, .network]) func wakingClearsConnectivityBackoffOnly(reason: RefreshReason) async {
+        // One night of brief wake-ups: every read expires and the backoff reaches an hour.
+        let clock = TestClock(), gate = RateGate(provider: .claude, now: { clock.now() }, jitter: { 0.5 })
+        for _ in 0..<5 {
+            #expect(await gate.begin(.scheduled)); await gate.finish(error: .init(.timeout), interval: 300)
+            clock.advance(3600)
+        }
+        #expect(await gate.begin(.scheduled)); await gate.finish(error: .init(.timeout), interval: 300)
+        clock.advance(120); #expect(await gate.begin(.scheduled) == false)
+        #expect(await gate.begin(reason))
+        // The count starts over: one more failure waits ten minutes, not an hour.
+        await gate.finish(error: .init(.timeout), interval: 300)
+        #expect(await gate.remaining(for: .scheduled) == 600)
+        // Refused by the minimum interval, the wake still lets the next scheduled read run.
+        clock.advance(30); #expect(await gate.begin(reason) == false)
+        clock.advance(90); #expect(await gate.begin(.scheduled))
+        // A refusal by the provider is not cleared.
+        await gate.finish(error: .init(.server), interval: 300)
+        clock.advance(120); #expect(await gate.begin(reason) == false)
+        #expect(await gate.begin(.manual)); await gate.finish(error: .init(.rateLimited, retryAfter: 900), interval: 300)
+        clock.advance(600); #expect(await gate.begin(reason) == false)
+    }
     @Test func backoffIsBounded() { #expect(Backoff.delay(interval: 300, failures: 100, jitter: 0.5) == 3600) }
 }
 @Suite struct NotificationTests {

@@ -307,8 +307,13 @@ public enum AccountState: Hashable, Sendable {
         }
     }
     public var isRenewing: Bool { if case .renewing = self { true } else { false } }
-    public var offersReconnect: Bool {
+    /// The last reading failed for a reason that another attempt may solve.
+    public var offersCheck: Bool {
         switch self { case .ok, .renewing, .renewalPending, .permissionRequired: false; default: true }
+    }
+    /// Old values after a timeout, an outage or a restart: the session itself was not refused.
+    public var offersReconnect: Bool {
+        if case .stale = self { false } else { offersCheck }
     }
     public var isOK: Bool { if case .ok = self { true } else { false } }
     public var category: String {

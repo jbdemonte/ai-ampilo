@@ -6,6 +6,8 @@ public actor RateGate {
     private var hardUntil = Date.distantPast
     private var softUntil = Date.distantPast
     private var failures = 0
+    /// The last failure may only reflect a sleeping or offline Mac, not a refusal by the provider.
+    private var connectivityFailure = false
     private var busy = false
     private var retryCredit = false
     private let minimum: TimeInterval
@@ -24,6 +26,11 @@ public actor RateGate {
     func applyPolicyPause() { hardUntil = max(hardUntil, now().addingTimeInterval(21600)) }
     public func begin(_ reason: RefreshReason) -> Bool {
         let date = now()
+        if reason == .wake || reason == .network, connectivityFailure {
+            // Failures from before the Mac woke or came back online say nothing about now. Clear them
+            // even when the minimum interval refuses this read, so the next scheduled one runs.
+            connectivityFailure = false; failures = 0; softUntil = .distantPast
+        }
         guard !busy, date >= hardUntil else { return false }
         let exception = reason == .renewed && retryCredit
         guard exception || lastStart.map({ date.timeIntervalSince($0) >= minimum }) ?? true else { return false }
@@ -33,6 +40,7 @@ public actor RateGate {
     }
     public func finish(error: ProviderFailure? = nil, interval: TimeInterval) {
         busy = false
+        connectivityFailure = error.map { [.network, .timeout, .process].contains($0.kind) } ?? false
         guard let error else { failures = 0; softUntil = .distantPast; return }
         switch error.kind {
         case .rateLimited: hardUntil = now().addingTimeInterval(max(600, error.retryAfter ?? 600) * (1 + jitter() * 0.1))

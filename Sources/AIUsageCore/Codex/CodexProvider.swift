@@ -102,9 +102,9 @@ public actor CodexRPCClient {
         guard let session else { throw ErrorKind.process }
         let id = nextID; nextID += 1
         try session.send(Data("{\"method\":\"\(method)\",\"id\":\(id),\"params\":\(params)}\n".utf8))
-        let deadline = Date().addingTimeInterval(requestTimeout)
+        let deadline = AwakeClock.now.advanced(by: .seconds(requestTimeout))
         while true {
-            let line = try await session.nextLine(timeout: max(0, deadline.timeIntervalSinceNow))
+            let line = try await session.nextLine(until: deadline)
             // Inspect only the envelope first: unsolicited messages may have unrelated payload shapes.
             guard let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any] else { throw ErrorKind.malformed }
             guard object["id"] as? Int == id else { continue }

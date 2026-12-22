@@ -69,10 +69,10 @@ public struct GeminiTerminalReader: GeminiQuotaReading {
             let bytes = Data(command.utf8)
             guard bytes.withUnsafeBytes({ Darwin.write(fd, $0.baseAddress, $0.count) }) == bytes.count else { throw ErrorKind.process }
         }
-        let start = ContinuousClock.now
+        let start = AwakeClock.now
         var bytes = [UInt8](repeating: 0, count: 16384), output = "", stage = 0
-        var sentAt = ContinuousClock.now
-        while ContinuousClock.now - start < .seconds(35) {
+        var sentAt = AwakeClock.now
+        while AwakeClock.now - start < .seconds(35) {
             try Task.checkCancellation()
             let n = Darwin.read(fd, &bytes, bytes.count)
             if n > 0 { output += String(decoding: bytes.prefix(n), as: UTF8.self) }
@@ -83,9 +83,9 @@ public struct GeminiTerminalReader: GeminiQuotaReading {
                 if text.contains("Type your message") || text.contains("Type your prompt") || text.range(of: #"(?m)^\s*>\s*$"#, options: .regularExpression) != nil {
                     try send("/stats\r"); stage = 1; sentAt = .now; output = ""
                 }
-            } else if stage == 1, ContinuousClock.now - sentAt > .seconds(3) {
+            } else if stage == 1, AwakeClock.now - sentAt > .seconds(3) {
                 try send("/stats model\r"); stage = 2; sentAt = .now
-            } else if stage == 2, ContinuousClock.now - sentAt > .seconds(2), (try? GeminiQuotaParser.map(text)) != nil {
+            } else if stage == 2, AwakeClock.now - sentAt > .seconds(2), (try? GeminiQuotaParser.map(text)) != nil {
                 return text
             }
             if n == 0 { throw ErrorKind.quotaUnavailable }
