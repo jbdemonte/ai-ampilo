@@ -71,6 +71,38 @@ private actor KeyBox: APIKeyStoring {
         #expect(try protection("old.json") == .completeUntilFirstUserAuthentication)
     }
 
+    @Test func filesLockedAtLaunchAreKeptThenTakenOver() async throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let account = account(), names = ["settings.json", "accounts.json", "cache.json"]
+        do {
+            let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance())
+            store.settings.interval = 900
+            try await store.saveAPIKeyAccount(account, apiKey: "test-key")
+            await store.refresh(.account, only: account.id)
+        }
+        func setMode(_ mode: Int, _ names: [String]) throws {
+            for name in names { try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: paths.file(name).path) }
+        }
+        let saved = try names.map { try Data(contentsOf: paths.file($0)) }
+        // Like a locked screen: the files are there and cannot be opened.
+        try setMode(0o000, names)
+        let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance())
+        #expect(store.accounts.isEmpty && store.storageError != nil && !store.recoverStoredData())
+        store.settings.notify80.toggle(); store.saveCache()
+        #expect(!store.commitAccounts([]))
+        // Only the accounts open first: the cache still must not be replaced.
+        try setMode(0o600, ["accounts.json"])
+        #expect(store.recoverStoredData() && store.accounts == [account])
+        store.saveCache()
+        try setMode(0o600, names)
+        #expect(try names.map { try Data(contentsOf: paths.file($0)) } == saved)
+        #expect(store.recoverStoredData() && store.storageError == nil)
+        #expect(store.settings.interval == 900)
+        #expect(store.states[account.id]?.usage?.balances?.first?.amount == 5)
+        store.saveCache()
+        #expect(store.storageError == nil && !store.recoverStoredData())
+    }
+
     @Test func changeThatCannotBeSavedIsNotShown() async throws {
         defer { try? FileManager.default.removeItem(at: paths.root) }
         let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance()), account = account()
@@ -286,6 +318,14 @@ private actor KeyBox: APIKeyStoring {
         memory.candidates(usage: pair(3600, 7200), thresholds: [80], now: now).forEach { memory.mark($0) }
         #expect(memory.candidates(usage: pair(3600, 7200), thresholds: [80], now: now).isEmpty)
         #expect(memory.candidates(usage: pair(7200, 3600), thresholds: [80], now: now).isEmpty)
+        // Either window may take the lead between two readings.
+        func lead(_ first: Double, _ second: Double) -> AccountUsage {
+            var usage = pair(20000, 40000, second); usage.windows[0].percent = first; return usage
+        }
+        for (first, second, alerts) in [(85.0, 84.0, 1), (85, 86, 1), (87, 86, 0), (87, 88, 0)] {
+            let keys = memory.candidates(usage: lead(first, second), thresholds: [80], now: now)
+            #expect(keys.count == alerts); keys.forEach { memory.mark($0) }
+        }
         // An expired window does not silence the other one.
         #expect(memory.candidates(usage: pair(-1, 90000, 85), thresholds: [80], now: now).count == 1)
     }

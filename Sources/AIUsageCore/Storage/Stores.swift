@@ -108,14 +108,14 @@ public struct NotificationMemory: Codable, Sendable {
         // Local decay is a presentation only estimate: never rearm or emit notifications from it.
         for window in Self.alertWindows(usage.windows, now: now) {
             for threshold in thresholds {
-                let prior = sent.first { $0.accountId == usage.accountId && $0.windowId == window.id && $0.threshold == threshold }
-                var cycle = window.resetsAt.map { Int64($0.timeIntervalSince1970) } ?? prior?.cycle ?? Int64(now.timeIntervalSince1970 / 86400)
+                let prior = sent.filter { $0.accountId == usage.accountId && $0.windowId == window.id && $0.threshold == threshold }
+                var cycle = window.resetsAt.map { Int64($0.timeIntervalSince1970) } ?? prior.map(\.cycle).max() ?? Int64(now.timeIntervalSince1970 / 86400)
                 // A reset computed from a rounded "resets in 2h 10m" moves a little at every reading.
-                if let prior, abs(prior.cycle - cycle) <= 300 { cycle = prior.cycle }
-                sent = sent.filter { key in
-                    !(key.accountId == usage.accountId && key.windowId == window.id && key.threshold == threshold &&
-                      (key.cycle != cycle || window.percent < Double(threshold - 10)))
-                }
+                if let same = prior.first(where: { abs($0.cycle - cycle) <= 300 }) { cycle = same.cycle }
+                // A cycle that has not ended stays known: of two windows with one id, either may lead.
+                sent.subtract(prior.filter {
+                    window.percent < Double(threshold - 10) || ($0.cycle != cycle && $0.cycle <= Int64(now.timeIntervalSince1970))
+                })
                 let key = NotificationKey(accountId: usage.accountId, windowId: window.id, cycle: cycle, threshold: threshold)
                 if window.percent >= Double(threshold), !sent.contains(key) { result.append(key) }
             }

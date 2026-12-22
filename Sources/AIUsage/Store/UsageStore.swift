@@ -54,9 +54,10 @@ enum ServerTestFailure: Error {
     /// Accounts whose latest reading may cross an alert threshold, checked one at a time.
     @ObservationIgnored private var alertQueue: [UUID] = []
     @ObservationIgnored private var alertTask: Task<Void, Never>?
-    /// accounts.json exists but could not be read. Writing would erase accounts this app never saw,
-    /// then maintenance would erase their history: nothing is saved until a launch can read it.
-    @ObservationIgnored private var accountsUnreadable = false
+    private enum StoredFile: String, CaseIterable { case settings = "settings.json", accounts = "accounts.json", cache = "cache.json" }
+    /// Files not read yet, for example because the screen is locked. Writing one would erase what this
+    /// app never saw, and lost accounts would then lose their history: each stays as it is until read.
+    @ObservationIgnored private var unread = Set(StoredFile.allCases)
     @ObservationIgnored private var stopping = false
     @ObservationIgnored private var statuslineSource: DispatchSourceFileSystemObject?
     @ObservationIgnored private var statuslineDates: [UUID: Date] = [:]
@@ -71,34 +72,68 @@ enum ServerTestFailure: Error {
         self.history = HistoryStore(paths: paths)
         self.engine = UsageEngine(deepseek: DeepSeekProvider(keys: apiKeys, http: http), server: server)
         self.apiAccountCoordinator = APIKeyAccountCoordinator(keys: apiKeys)
+        loadStoredData()
+        maintainHistoryIfDue()
+    }
+    /// Reads the files not read yet: all of them at launch, then those that were locked.
+    private func loadStoredData() {
+        let pending = unread
+        var failed = false
+        func read<T: Decodable>(_ type: T.Type, _ file: StoredFile) -> T? {
+            do {
+                let value = try paths.read(type, from: file.rawValue)
+                unread.remove(file)
+                return value
+            } catch {
+                failed = true
+                // Damaged settings or cache can be replaced. Accounts cannot: they may come from a newer version.
+                if error is DecodingError, file != .accounts { unread.remove(file) }
+                return nil
+            }
+        }
         // The language comes first and on its own: an unreadable accounts or cache file
         // must not discard the saved choice, and every text below is already translated.
-        var failed = false
-        do { settings = try paths.read(Settings.self, from: "settings.json") ?? .init() } catch { failed = true }
-        applyLanguage()
-        do {
-            do { accounts = try paths.read([Account].self, from: "accounts.json") ?? [] }
-            catch { accountsUnreadable = true; throw error }
+        if pending.contains(.settings) {
+            ready = false
+            if let saved = read(Settings.self, .settings) { settings = saved }
+            ready = true
+            applyLanguage()
+        }
+        if pending.contains(.accounts) {
+            accounts = read([Account].self, .accounts) ?? []
             for account in accounts {
                 do {
                     try paths.validate(account, among: accounts)
                     if account.provider.isServer, account.server?.bearer == true {
                         _ = try ServerKeychainStore().target(for: account)
                     }
-                } catch where account.provider.isServer {
-                    states[account.id] = .error(L("Configuration invalide"), nil)
+                } catch {
+                    if account.provider.isServer { states[account.id] = .error(L("Configuration invalide"), nil) } else { failed = true }
                 }
             }
-            let cache = try paths.read(CacheDocument.self, from: "cache.json") ?? .init()
-            memory = cache.notifications
+        }
+        // The cache means nothing without its accounts: it waits for them.
+        if pending.contains(.cache), !unread.contains(.accounts), let cache = read(CacheDocument.self, .cache) {
+            memory.sent.formUnion(cache.notifications.sent)
+            memory.reconnect.merge(cache.notifications.reconnect) { max($0, $1) }
             for item in cache.accounts where states[item.accountId] == nil && accounts.contains(where: { $0.id == item.accountId }) {
                 states[item.accountId] = .stale(item.restored, reason: item.server == nil ? L("Identité non vérifiée") : L("Obsolète"))
-                knownIdentities[item.accountId] = item.hashedIdentity
+                knownIdentities[item.accountId] = knownIdentities[item.accountId] ?? item.hashedIdentity
             }
-        } catch { failed = true }
+        }
         if failed { storageError = ErrorKind.storage.message }
-        ready = true
-        maintainHistoryIfDue()
+        else if unread.isEmpty, storageError == ErrorKind.storage.message { storageError = nil }
+    }
+    /// Takes over the files that were locked at launch, without waiting for the next one.
+    /// Returns whether at least one was read.
+    @discardableResult func recoverStoredData() -> Bool {
+        guard !unread.isEmpty, !stopping else { return false }
+        let before = unread, interval = settings.interval
+        loadStoredData()
+        guard unread != before else { return false }
+        if settings.interval != interval { Task { await schedule() } }
+        watchStatuslines()
+        return true
     }
     /// Retention and orphan cleanup, at launch then daily, whether or not refreshes succeed.
     /// A missing or unreadable accounts.json is not a list of accounts: nothing is deleted from it.
@@ -151,6 +186,9 @@ enum ServerTestFailure: Error {
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(30)) } catch { return }
                 self?.now = Date()
+                if self?.recoverStoredData() == true {
+                    Task { [weak self] in await self?.detectBinaries(); await self?.refresh(.scheduled) }
+                }
                 self?.maintainHistoryIfDue()
             }
         }
@@ -170,7 +208,10 @@ enum ServerTestFailure: Error {
     }
     private func settingsChanged(from previous: Settings) {
         if settings.language != previous.language { applyLanguage() }
-        do { try paths.write(settings, to: "settings.json") } catch { storageError = ErrorKind.storage.message }
+        do {
+            guard !unread.contains(.settings) else { throw ErrorKind.storage }
+            try paths.write(settings, to: "settings.json")
+        } catch { storageError = ErrorKind.storage.message }
         // A display change must not postpone the next scheduled reading.
         if settings.interval != previous.interval { Task { await schedule() } }
     }
@@ -553,11 +594,11 @@ enum ServerTestFailure: Error {
         catch { storageError = ErrorKind.storage.message; return false }
     }
     private func writeAccounts(_ latest: [Account]) throws {
-        guard !accountsUnreadable else { throw ErrorKind.storage }
+        guard !unread.contains(.accounts) else { throw ErrorKind.storage }
         try paths.write(latest, to: "accounts.json")
     }
     private func writeCache(excluding id: UUID? = nil) throws {
-        guard !accountsUnreadable else { throw ErrorKind.storage }
+        guard unread.isDisjoint(with: [.accounts, .cache]) else { throw ErrorKind.storage }
         let cached = accounts.filter { $0.id != id && !removingStoredKeys.contains($0.id) }.compactMap { account in
             states[account.id]?.usage.map { CachedAccountUsage($0, knownIdentity: knownIdentities[account.id]) }
         }
@@ -567,6 +608,7 @@ enum ServerTestFailure: Error {
         do { try writeCache() } catch { storageError = ErrorKind.storage.message }
     }
     func clearCache() {
+        unread.remove(.cache)
         states.removeAll(); knownIdentities.removeAll(); memory = .init(); saveCache()
         Task { await refresh(.manual) }
     }

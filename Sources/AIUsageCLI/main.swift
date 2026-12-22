@@ -11,9 +11,11 @@ import AIUsageCore
                 let encoder = JSONEncoder()
                 try? encoder.encode(snapshot).write(to: URL(fileURLWithPath: args[2]), options: .atomic)
             }
-            if args.count >= 4, !args[3].isEmpty {
+            // The chained command may lead back here, for example an edited copy of the widget's own: stop there.
+            var environment = ProcessInfo.processInfo.environment
+            if args.count >= 4, !args[3].isEmpty, environment.updateValue("1", forKey: "AIUSAGE_STATUSLINE_CHAINED") == nil {
                 do {
-                    let session = try ProcessSession(executable: "/bin/sh", arguments: ["-c", args[3]], environment: ProcessInfo.processInfo.environment)
+                    let session = try ProcessSession(executable: "/bin/sh", arguments: ["-c", args[3]], environment: environment)
                     defer { session.close() }
                     let result = try await session.collect(timeout: 10, input: data)
                     try FileHandle.standardOutput.write(contentsOf: result.stdout)
