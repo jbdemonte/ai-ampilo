@@ -61,6 +61,8 @@ enum ServerTestFailure: Error {
     private var unread = Set(StoredFile.allCases)
     /// The settings on screen are defaults, not the saved ones: changing them would be lost.
     var areSettingsUnread: Bool { unread.contains(.settings) }
+    /// The list is empty because it is not loaded, not because there is no account.
+    var areAccountsUnread: Bool { unread.contains(.accounts) }
     @ObservationIgnored private var unlockObserver: NSObjectProtocol?
     @ObservationIgnored private var recoveryTask: Task<Void, Never>?
     @ObservationIgnored private var detectionTask: Task<Void, Never>?
@@ -138,7 +140,10 @@ enum ServerTestFailure: Error {
         return unread.isEmpty
     }
     private func resumeAfterUnlock() {
-        guard recoverStoredData() else { return }
+        if recoverStoredData() { resume() }
+    }
+    /// What launch could not do before the last file was read.
+    private func resume() {
         watchStatuslines()
         recoveryTask = Task { [weak self] in
             await self?.detectBinaries()
@@ -630,9 +635,10 @@ enum ServerTestFailure: Error {
         do { try writeCache() } catch { storageError = ErrorKind.storage.message }
     }
     func clearCache() {
+        let wasLastUnread = unread == [.cache]
         unread.remove(.cache)
         states.removeAll(); knownIdentities.removeAll(); memory = .init(); saveCache()
-        Task { await refresh(.manual) }
+        if wasLastUnread { resume() } else { Task { await refresh(.manual) } }
     }
     func history(for account: UUID, since: Date) async -> [HistorySample] {
         if isDemo { return demoHistory(account).filter { $0.t >= since } }

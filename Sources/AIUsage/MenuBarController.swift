@@ -168,7 +168,7 @@ private final class StatusLabelHost: NSHostingView<MenuBarLabel> {
             }
         }
         if menu.items.isEmpty {
-            menu.addItem(withTitle: L("Ajoutez un compte dans les réglages."), action: nil, keyEquivalent: "").isEnabled = false
+            menu.addItem(withTitle: store.areAccountsUnread ? ErrorKind.storage.message : L("Ajoutez un compte dans les réglages."), action: nil, keyEquivalent: "").isEnabled = false
         }
         return menu
     }

@@ -93,6 +93,7 @@ private actor KeyBox: APIKeyStoring {
         // Values the user may have hidden wait for the settings.
         try setMode(0o600, ["accounts.json", "cache.json"])
         #expect(!store.recoverStoredData() && store.areSettingsUnread && store.accounts.isEmpty && store.states.isEmpty)
+        #expect(store.areAccountsUnread)
         // Only the cache is still closed: it must not be replaced, and no reading starts without it.
         try setMode(0o000, ["cache.json"]); try setMode(0o600, ["settings.json"])
         #expect(!store.recoverStoredData() && store.accounts == [account])

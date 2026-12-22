@@ -260,7 +260,7 @@ struct PopoverView: View {
                 if accounts.contains(where: { $0.provider.requiresBinary }) {
                     Text(L("Quota restant")).font(.caption).foregroundStyle(.secondary)
                 }
-                if store.enabledAccounts.isEmpty {
+                if store.enabledAccounts.isEmpty, !store.areAccountsUnread {
                     Image(systemName: "gauge.with.dots.needle.33percent").font(.largeTitle).foregroundStyle(.secondary)
                     Text(L("Vos quotas, en un coup d’œil")).font(.headline)
                     Text(L("Ajoutez un compte dans les réglages.")).foregroundStyle(.secondary).font(.callout)
