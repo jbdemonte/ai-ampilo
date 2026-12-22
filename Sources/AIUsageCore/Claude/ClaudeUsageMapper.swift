@@ -101,6 +101,11 @@ public struct ClaudeUsageResponse: Decodable, Sendable {
                   let percent = quota.utilization, percent.isFinite else { continue }
             additionalQuotas[key.stringValue] = quota
         }
+        // Every field is optional, but an answer with none of them is not an empty quota: it must not
+        // replace the last reading.
+        guard !fields.allKeys.isEmpty || !additionalQuotas.isEmpty else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "No known usage field"))
+        }
     }
 }
 public enum ClaudeUsageMapper {

@@ -88,7 +88,9 @@ public struct NotificationMemory: Codable, Sendable {
             guard !window.unconfirmedReset(at: now) else { continue }
             for threshold in thresholds {
                 let prior = sent.first { $0.accountId == usage.accountId && $0.windowId == window.id && $0.threshold == threshold }
-                let cycle = window.resetsAt.map { Int64($0.timeIntervalSince1970) } ?? prior?.cycle ?? Int64(now.timeIntervalSince1970 / 86400)
+                var cycle = window.resetsAt.map { Int64($0.timeIntervalSince1970) } ?? prior?.cycle ?? Int64(now.timeIntervalSince1970 / 86400)
+                // A reset computed from a rounded "resets in 2h 10m" moves a little at every reading.
+                if let prior, abs(prior.cycle - cycle) <= 300 { cycle = prior.cycle }
                 sent = sent.filter { key in
                     !(key.accountId == usage.accountId && key.windowId == window.id && key.threshold == threshold &&
                       (key.cycle != cycle || window.percent < Double(threshold - 10)))

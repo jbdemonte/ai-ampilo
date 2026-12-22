@@ -1,0 +1,187 @@
+import Foundation
+import Testing
+@testable import AIUsage
+@testable import AIUsageCore
+
+private let balanceBody = #"{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"5.00"}]}"#
+
+private struct FixedBalance: HTTPClient {
+    func get(_ request: URLRequest) async throws -> HTTPResult { .init(data: Data(balanceBody.utf8), status: 200) }
+}
+/// Answers once released, or fails like URLSession does when its task is cancelled.
+private actor HeldBalance: HTTPClient {
+    private(set) var started = false
+    private var released = false
+    func release() { released = true }
+    func get(_ request: URLRequest) async throws -> HTTPResult {
+        started = true
+        while !released {
+            do { try await Task.sleep(for: .milliseconds(5)) } catch { throw ErrorKind.network }
+        }
+        return .init(data: Data(balanceBody.utf8), status: 200)
+    }
+    func waitUntilStarted() async throws {
+        for _ in 0..<1000 where !started { try await Task.sleep(for: .milliseconds(5)) }
+        try #require(started)
+    }
+}
+/// One value per Keychain target, like the real store.
+private actor KeyBox: APIKeyStoring {
+    private(set) var items: [String: String] = [:]
+    private func name(_ account: Account) -> String { account.apiKeySource == .stored ? account.id.uuidString : account.apiKeychainService ?? "" }
+    func read(account: Account) throws -> String {
+        guard let key = items[name(account)] else { throw ErrorKind.keyMissing }
+        return key
+    }
+    func save(_ key: String, for account: Account) { items[name(account)] = key }
+    func delete(for account: Account) { items[name(account)] = nil }
+}
+
+@Suite @MainActor struct StoredDataProtectionTests {
+    private let paths = AppPaths(root: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+    private func account() -> Account { Account(provider: .deepseek, label: "Test", apiKeySource: .stored) }
+
+    @Test func unreadableAccountsFileIsNeverReplaced() async throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        try paths.prepare()
+        let original = Data(#"[{"provider":"from-a-newer-version"}]"#.utf8), cache = Data(#"{"kept":true}"#.utf8)
+        try original.write(to: paths.file("accounts.json")); try cache.write(to: paths.file("cache.json"))
+        let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance())
+        #expect(store.storageError != nil)
+        await #expect(throws: ErrorKind.storage) { try await store.saveAPIKeyAccount(account(), apiKey: "test-key") }
+        #expect(throws: ErrorKind.storage) { try store.add(Account(provider: .codex)) }
+        store.saveAccounts(); store.saveCache()
+        #expect(store.accounts.isEmpty)
+        #expect(try Data(contentsOf: paths.file("accounts.json")) == original)
+        #expect(try Data(contentsOf: paths.file("cache.json")) == cache)
+    }
+
+    @Test func changeThatCannotBeSavedIsNotShown() async throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance()), account = account()
+        try await store.saveAPIKeyAccount(account, apiKey: "test-key")
+        try FileManager.default.removeItem(at: paths.file("accounts.json"))
+        try FileManager.default.createDirectory(at: paths.file("accounts.json"), withIntermediateDirectories: false)
+        var disabled = account; disabled.enabled = false
+        #expect(!store.update(disabled))
+        #expect(store.accounts == [account] && store.storageError != nil)
+    }
+
+    @Test func sameKeyTypedAgainKeepsHistory() async throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let store = UsageStore(paths: paths, apiKeys: KeyBox(), http: FixedBalance()), account = account()
+        try await store.saveAPIKeyAccount(account, apiKey: "test-key")
+        await store.refresh(.account, only: account.id)
+        let history = HistoryStore(paths: paths)
+        #expect(history.samples(for: account.id, since: .distantPast).count == 1)
+        try await store.saveAPIKeyAccount(account, apiKey: "test-key")
+        #expect(history.samples(for: account.id, since: .distantPast).count == 1)
+        #expect(store.states[account.id]?.isOK == true)
+        try await store.saveAPIKeyAccount(account, apiKey: "test-other")
+        #expect(history.samples(for: account.id, since: .distantPast).isEmpty)
+    }
+
+    @Test func missingKeychainItemKeepsTheTypedKeyAndHistory() async throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let keys = KeyBox(), store = UsageStore(paths: paths, apiKeys: keys, http: FixedBalance()), account = account()
+        try await store.saveAPIKeyAccount(account, apiKey: "test-key")
+        await store.refresh(.account, only: account.id)
+        var external = account
+        external.apiKeySource = .keychainItem; external.apiKeychainService = "mistyped"; external.apiKeychainAccount = "me"
+        await #expect(throws: ErrorKind.keyMissing) { try await store.saveAPIKeyAccount(external, apiKey: nil) }
+        #expect(try await keys.read(account: account) == "test-key")
+        #expect(HistoryStore(paths: paths).samples(for: account.id, since: .distantPast).count == 1)
+        #expect(store.accounts == [account])
+    }
+
+    @Test func renamingDuringAReadingKeepsItsResult() async throws {
+        defer { try? FileManager.default.removeItem(at: paths.root) }
+        let http = HeldBalance(), store = UsageStore(paths: paths, apiKeys: KeyBox(), http: http), account = account()
+        try await store.saveAPIKeyAccount(account, apiKey: "test-key")
+        let reading = Task { await store.refresh(.account, only: account.id) }
+        try await http.waitUntilStarted()
+        #expect(store.rename(account.id, to: "Renamed"))
+        await http.release(); await reading.value
+        #expect(store.states[account.id]?.usage?.balances?.first?.amount == 5)
+    }
+}
+
+@Suite struct InterruptedReadingTests {
+    @Test func cancelledReadingDoesNotDelayTheNextOne() async throws {
+        let http = HeldBalance(), keys = KeyBox()
+        let account = Account(provider: .deepseek, apiKeySource: .stored)
+        await keys.save("test-key", for: account)
+        let engine = UsageEngine(deepseek: DeepSeekProvider(keys: keys, http: http))
+        let reading = Task { await engine.refresh(account: account, settings: Settings(), reason: .account) }
+        try await http.waitUntilStarted()
+        reading.cancel()
+        guard case .failure(let failure) = await reading.value else { Issue.record("Expected a cancelled reading"); return }
+        #expect(failure.kind == .cancelled)
+        // Only the minimum interval remains, not the ten-minute backoff of a failure.
+        guard case .skipped(let delay) = await engine.refresh(account: account, settings: Settings(), reason: .account) else {
+            Issue.record("Expected the minimum interval"); return
+        }
+        #expect(delay > 0 && delay <= 120)
+    }
+
+    @Test func processThatStopsReadingCannotBlockTheCaller() throws {
+        let session = try ProcessSession(executable: "/bin/sleep", arguments: ["20"], environment: [:])
+        defer { session.close() }
+        let start = Date()
+        #expect(throws: ErrorKind.process) { for _ in 0..<1000 { try session.send(Data(repeating: 65, count: 1024)) } }
+        #expect(Date().timeIntervalSince(start) < 5)
+    }
+
+    @Test func serverPauseStartsBeforeTheSlowSourceAnswers() async throws {
+        struct Limited: ServerFetching {
+            func fetch(_ request: URLRequest) async throws -> ServerHTTPResponse {
+                if request.url?.lastPathComponent == "models" { return .init(data: Data(), status: 429, retryAfter: "900") }
+                try await Task.sleep(for: .seconds(60))
+                throw ErrorKind.network
+            }
+        }
+        let pauses = ServerOriginPauses(jitter: { 0 }), config = ServerConfig(baseURL: "https://test.invalid")
+        let provider = ServerProvider(http: Limited(), pauses: pauses), origin = try #require(config.origin)
+        let reading = Task { try await provider.test(config: config, key: nil) }
+        defer { reading.cancel() }
+        for _ in 0..<1000 where await pauses.remaining(for: origin) == 0 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(await pauses.remaining(for: origin) > 800)
+    }
+}
+
+@Suite struct UnexpectedValueTests {
+    @Test func accountWithoutItsFolderPointsNowhere() {
+        let account = Account(provider: .claude, configDirMode: .custom)
+        #expect(account.configPath == "/var/empty")
+        #expect(account.environment["CLAUDE_CONFIG_DIR"] == "/var/empty" && !account.keychainService.isEmpty)
+    }
+
+    @Test func claudeAnswerWithoutAnyKnownFieldIsRefused() throws {
+        for body in ["{}", #"{"error":{"type":"overloaded"}}"#] {
+            #expect(throws: DecodingError.self) { try JSONDecoder().decode(ClaudeUsageResponse.self, from: Data(body.utf8)) }
+        }
+        // An account without quotas still has the fields, all null.
+        let empty = try JSONDecoder().decode(ClaudeUsageResponse.self, from: Data(#"{"five_hour":null,"seven_day":null}"#.utf8))
+        #expect(ClaudeUsageMapper.map(empty).isEmpty)
+    }
+
+    @Test func roundedResetDoesNotRepeatAnAlert() {
+        var memory = NotificationMemory()
+        let now = Date(), id = UUID()
+        func usage(reset: TimeInterval) -> AccountUsage {
+            .init(accountId: id, windows: [.init(id: "gemini:daily", label: "Q", percent: 85, resetsAt: now.addingTimeInterval(reset))], source: "test")
+        }
+        memory.candidates(usage: usage(reset: 7200), thresholds: [80], now: now).forEach { memory.mark($0) }
+        for shift in [-59.0, 45, 60] { #expect(memory.candidates(usage: usage(reset: 7200 + shift), thresholds: [80], now: now).isEmpty) }
+        #expect(memory.candidates(usage: usage(reset: 7200 + 86400), thresholds: [80], now: now).count == 1)
+    }
+
+    @Test func impossibleResetDateIsDropped() {
+        for seconds in [1e20, -1e20, .infinity] {
+            let window = UsageWindow(id: "q", label: "Q", percent: 90, resetsAt: Date(timeIntervalSince1970: seconds))
+            #expect(window.resetsAt == nil)
+            var memory = NotificationMemory()
+            #expect(memory.candidates(usage: .init(accountId: UUID(), windows: [window], source: "test"), thresholds: [80], now: Date()).count == 1)
+        }
+    }
+}

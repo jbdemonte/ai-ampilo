@@ -15,7 +15,7 @@ public struct APIKeyAccountCoordinator {
         guard account.provider.usesAPIKey, account.configDirMode == .cliDefault else { throw ErrorKind.invalidConfig }
         let source = account.apiKeySource ?? .stored
         account.apiKeySource = source
-        let key = source == .stored && apiKey != "" ? apiKey : nil
+        var key = source == .stored && apiKey != "" ? apiKey : nil
         if let key, !APIKeyFormat.isValid(key) { throw ErrorKind.keyInvalid }
 
         var previousKey: String?
@@ -29,9 +29,13 @@ public struct APIKeyAccountCoordinator {
                 // A failed settings write must also roll back a replacement key.
                 do { previousKey = try await keys.read(account: account) }
                 catch ErrorKind.keyMissing { /* Allow repairing a missing or invalid item. */ }
+                // The same key typed again changes nothing: its balance history goes on.
+                if key == previousKey { key = nil }
             }
         case .keychainItem:
             _ = try KeychainAPIKeyStore.target(for: account)
+            // Switching deletes the key typed earlier and its history: a mistyped name must fail before that.
+            if previous?.apiKeySource == .stored { _ = try await keys.read(account: account) }
         }
 
         if let previous, key != nil || previous.apiKeySource != source ||

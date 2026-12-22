@@ -43,7 +43,7 @@ public final class ProcessSession: @unchecked Sendable {
         process.standardInput = input; process.standardOutput = output; process.standardError = errors
         do { try process.run() } catch { throw ErrorKind.process }
         try? output.fileHandleForWriting.close(); try? errors.fileHandleForWriting.close(); try? input.fileHandleForReading.close()
-        for handle in [output.fileHandleForReading, errors.fileHandleForReading] {
+        for handle in [output.fileHandleForReading, errors.fileHandleForReading, input.fileHandleForWriting] {
             _ = fcntl(handle.fileDescriptor, F_SETFL, O_NONBLOCK)
         }
         _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
@@ -62,8 +62,12 @@ public final class ProcessSession: @unchecked Sendable {
         // Capture only in memory; never interpolate stderr into errors or logs.
         try drain(errors.fileHandleForReading, into: &errorBuffer)
     }
+    /// For short messages. A process that stopped reading its input fails the read at once: a blocking
+    /// write would ignore every time limit.
     public func send(_ data: Data) throws {
-        do { try input.fileHandleForWriting.write(contentsOf: data) } catch { throw ErrorKind.process }
+        guard !closed else { throw ErrorKind.process }
+        let written = data.withUnsafeBytes { Darwin.write(input.fileHandleForWriting.fileDescriptor, $0.baseAddress, $0.count) }
+        guard written == data.count else { throw ErrorKind.process }
     }
     public func nextLine(until deadline: AwakeClock.Instant) async throws -> Data {
         while true {
@@ -98,7 +102,6 @@ public final class ProcessSession: @unchecked Sendable {
     }
     public func collect(timeout: TimeInterval, input data: Data = Data()) async throws -> ProcessResult {
         var sent = 0, inputClosed = false
-        _ = fcntl(input.fileHandleForWriting.fileDescriptor, F_SETFL, O_NONBLOCK)
         let deadline = AwakeClock.now.advanced(by: .seconds(timeout))
         while process.isRunning {
             try Task.checkCancellation(); try pump()

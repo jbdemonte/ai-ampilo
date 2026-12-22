@@ -119,8 +119,16 @@ public struct Account: Identifiable, Codable, Hashable, Sendable {
         if [" - ", " — ", " · "].contains(where: { name.lowercased().hasPrefix(provider.title.lowercased() + $0) }) { return name }
         return provider.title + " - " + name
     }
+    /// Whether a reading started for `other` still applies: a new name does not change its source.
+    public func readsSameSource(as other: Self) -> Bool {
+        var renamed = other
+        renamed.label = label
+        return renamed == self
+    }
     public var resolvedConfigDir: URL {
-        configDirMode == .cliDefault ? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".\(provider.rawValue)") : configDir!
+        if configDirMode == .cliDefault { return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".\(provider.rawValue)") }
+        // No folder yet in the editor, or missing from a restored file: an empty one, never another account's.
+        return configDir ?? URL(fileURLWithPath: "/var/empty", isDirectory: true)
     }
     public var configPath: String { resolvedConfigDir.path.precomposedStringWithCanonicalMapping }
     public var environment: [String: String] {
@@ -156,7 +164,9 @@ public struct UsageWindow: Identifiable, Codable, Hashable, Sendable {
     public init(id: String, label: String, group: String? = nil, percent: Double, resetsAt: Date? = nil,
                 durationMinutes: Int? = nil, severity: Severity? = nil, isActive: Bool = false) {
         self.id = id; self.label = label; self.group = group; self.percent = percent.isFinite ? percent : 0
-        self.resetsAt = resetsAt; self.durationMinutes = durationMinutes
+        // A date beyond the year 9999 is a provider error, and may not fit the conversions to whole seconds.
+        self.resetsAt = resetsAt.flatMap { abs($0.timeIntervalSince1970) < 253_402_300_800 ? $0 : nil }
+        self.durationMinutes = durationMinutes
         self.severity = severity ?? .threshold(percent); self.isActive = isActive
     }
     public func unconfirmedReset(at now: Date) -> Bool { resetsAt.map { $0 <= now } ?? false }

@@ -65,10 +65,16 @@ public actor UsageEngine {
             await gate.finish(interval: settings.interval); Log.refresh(account: account, windows: usage.windows.count)
             return .success(usage)
         } catch {
-            let failure = error as? ProviderFailure ?? ProviderFailure(error as? ErrorKind ?? (Task.isCancelled ? .cancelled : .process))
+            let failure = Self.failure(error)
             await gate.finish(error: failure, interval: settings.interval); Log.refresh(account: account, error: failure.kind)
             return .failure(failure)
         }
+    }
+    /// A read stopped on purpose is not a failure of the provider, whatever the transport reports:
+    /// it must not delay the next one.
+    private static func failure(_ error: any Error) -> ProviderFailure {
+        if Task.isCancelled { return ProviderFailure(.cancelled) }
+        return error as? ProviderFailure ?? ProviderFailure(error as? ErrorKind ?? .process)
     }
     /// Server accounts: a shared-origin 429 pause is checked before the account's own gate, so a
     /// paused origin skips without consuming the account's rate window. The 45 s backstop stays.
@@ -96,7 +102,7 @@ public actor UsageEngine {
             await gate.finish(interval: settings.interval); Log.refresh(account: account, windows: result.usage.windows.count)
             return .success(result.usage)
         } catch {
-            let failure = error as? ProviderFailure ?? ProviderFailure(error as? ErrorKind ?? (Task.isCancelled ? .cancelled : .process))
+            let failure = Self.failure(error)
             await gate.finish(error: failure, interval: settings.interval); Log.refresh(account: account, error: failure.kind)
             return .failure(failure)
         }

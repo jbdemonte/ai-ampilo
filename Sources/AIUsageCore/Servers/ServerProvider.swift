@@ -90,7 +90,11 @@ public actor ServerProvider: UsageProvider {
                 }
             }
             var results = [ServerSourceKind: Result<ServerSourceReading, ProviderFailure>]()
-            for await (kind, result) in group { results[kind] = result }
+            for await (kind, result) in group {
+                results[kind] = result
+                // At once: the other source may still be slow, and this read may be cancelled meanwhile.
+                if case .failure(let error) = result, error.kind == .rateLimited { await pauses.pause(origin, retryAfter: error.retryAfter) }
+            }
             return results
         }
         try Task.checkCancellation()
@@ -119,7 +123,6 @@ public actor ServerProvider: UsageProvider {
             case nil: throw CancellationError()
             }
         }
-        if let limitation { await pauses.pause(origin, retryAfter: limitation.retryAfter) }
         return (.init(sources: sources, updatedAt: fetchedAt), limitation, failure)
     }
 

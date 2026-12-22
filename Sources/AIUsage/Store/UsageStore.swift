@@ -51,12 +51,17 @@ enum ServerTestFailure: Error {
     @ObservationIgnored private var wakeObserver: NSObjectProtocol?
     @ObservationIgnored private var clockTask: Task<Void, Never>?
     @ObservationIgnored private var wakeTask: Task<Void, Never>?
-    @ObservationIgnored private var notificationBusy = false
+    /// Accounts whose latest reading may cross an alert threshold, checked one at a time.
+    @ObservationIgnored private var alertQueue: [UUID] = []
+    @ObservationIgnored private var alertTask: Task<Void, Never>?
+    /// accounts.json exists but could not be read. Writing would erase accounts this app never saw,
+    /// then maintenance would erase their history: nothing is saved until a launch can read it.
+    @ObservationIgnored private var accountsUnreadable = false
     @ObservationIgnored private var stopping = false
     @ObservationIgnored private var statuslineSource: DispatchSourceFileSystemObject?
     @ObservationIgnored private var statuslineDates: [UUID: Date] = [:]
 
-    init(paths: AppPaths = .init(), apiKeys: any APIKeyStoring = KeychainAPIKeyStore(), http: any HTTPClient = URLSessionHTTPClient(),
+    init(paths: AppPaths = UsageStore.defaultPaths, apiKeys: any APIKeyStoring = KeychainAPIKeyStore(), http: any HTTPClient = URLSessionHTTPClient(),
          serverKeys: any APIKeyStoring = ServerKeychainStore(), server: ServerProvider? = nil) {
         self.paths = paths
         self.apiKeys = apiKeys
@@ -72,7 +77,8 @@ enum ServerTestFailure: Error {
         do { settings = try paths.read(Settings.self, from: "settings.json") ?? .init() } catch { failed = true }
         applyLanguage()
         do {
-            accounts = try paths.read([Account].self, from: "accounts.json") ?? []
+            do { accounts = try paths.read([Account].self, from: "accounts.json") ?? [] }
+            catch { accountsUnreadable = true; throw error }
             for account in accounts {
                 do {
                     try paths.validate(account, among: accounts)
@@ -136,7 +142,8 @@ enum ServerTestFailure: Error {
                 guard let self else { return }
                 self.wakeTask?.cancel()
                 self.wakeTask = Task { [weak self] in
-                    do { try await Task.sleep(for: .seconds(10)) } catch { return }
+                    // Ten seconds awake: a Mac that sleeps again at once is not ready to read anything.
+                    do { try await Task.sleep(for: .seconds(10), clock: .suspending) } catch { return }
                     await self?.refresh(.wake)
                 }
             }
@@ -168,8 +175,12 @@ enum ServerTestFailure: Error {
         // A display change must not postpone the next scheduled reading.
         if settings.interval != previous.interval { Task { await schedule() } }
     }
-    private var isDemo: Bool {
-        ["--demo", "--render-demo", "--render-context"].contains(where: ProcessInfo.processInfo.arguments.contains)
+    private nonisolated static let isDemo = ["--demo", "--render-demo", "--render-context"].contains(where: ProcessInfo.processInfo.arguments.contains)
+    private var isDemo: Bool { Self.isDemo }
+    /// The demo saves its settings and cache like the app: never in the real data folder.
+    nonisolated static var defaultPaths: AppPaths {
+        guard isDemo, ProcessInfo.processInfo.environment["AIUSAGE_DATA_DIR"] == nil else { return AppPaths() }
+        return AppPaths(root: FileManager.default.temporaryDirectory.appendingPathComponent("AIUsage-demo"))
     }
     private func applyLanguage() {
         // L() and appLocale() read the resolved code, never "system".
@@ -211,7 +222,7 @@ enum ServerTestFailure: Error {
         let result = await task.value
         guard active[account.id] == task else { return }
         active[account.id] = nil
-        guard !task.isCancelled, !stopping, accounts.contains(where: { $0 == account && $0.enabled }) else { return }
+        guard !task.isCancelled, !stopping, accounts.contains(where: { $0.enabled && $0.readsSameSource(as: account) }) else { return }
         if case .skipped(let delay) = result {
             let until = delay > 0 ? Date().addingTimeInterval(delay) : nil
             if reason == .account { deferred[account.id] = until }
@@ -243,7 +254,7 @@ enum ServerTestFailure: Error {
                 reading.subscriptionCredits = self.settings.visibleCredits(usage)
                 if history.record(reading) { historyRevision += 1 }
             }
-            await notify(usage, account: account)
+            queueAlerts(for: account.id)
         case .failure(let error):
             if let identity = error.identity { applyIdentity(identity, for: account.id) }
             let last = states[account.id]?.usage
@@ -280,7 +291,10 @@ enum ServerTestFailure: Error {
             renewals[account.id] = nil
             guard !Task.isCancelled, !stopping, accounts.contains(where: { $0.id == account.id && $0.enabled }) else { return }
             switch result {
-            case .succeeded: await refresh(.renewed, only: account.id)
+            case .succeeded:
+                await refresh(.renewed, only: account.id)
+                // The new reading may not start, for example offline: the renewal itself is over.
+                if active[account.id] == nil, case .renewing(let usage) = states[account.id] { states[account.id] = .renewalPending(usage) }
             case .deferred: states[account.id] = .renewalPending(states[account.id]?.usage)
             case .failed:
                 states[account.id] = .tokenInvalid(states[account.id]?.usage)
@@ -319,23 +333,27 @@ enum ServerTestFailure: Error {
     func add(_ account: Account) throws {
         try paths.validate(account, among: accounts)
         if account.configDirMode == .dedicated { try FileManager.default.createDirectory(at: account.resolvedConfigDir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700]) }
-        accounts.append(account); saveAccounts()
+        guard commitAccounts(accounts + [account]) else { throw ErrorKind.storage }
         Task { await refresh(.account, only: account.id) }
     }
-    func update(_ account: Account) {
-        guard !editingAPIKeys.contains(account.id), let index = accounts.firstIndex(where: { $0.id == account.id }) else { return }
-        accounts[index] = account; saveAccounts()
+    /// Returns false, with the accounts unchanged, when the change could not be saved.
+    @discardableResult func update(_ account: Account) -> Bool {
+        guard !editingAPIKeys.contains(account.id), let index = accounts.firstIndex(where: { $0.id == account.id }) else { return false }
+        var latest = accounts
+        latest[index] = account
+        guard commitAccounts(latest) else { return false }
         if account.provider == .cursor && account.cursorWebUsageEnabled != true {
-            active[account.id]?.cancel(); states[account.id] = .permissionRequired; saveCache(); return
+            active[account.id]?.cancel(); states[account.id] = .permissionRequired; saveCache(); return true
         }
         if !account.enabled { active[account.id]?.cancel(); renewals[account.id]?.cancel(); Task { await engine.cancel(account.id) } }
         else { Task { await refresh(.account, only: account.id) } }
+        return true
     }
     /// The only save path for an API-key account. Errors surface to the editor and
     /// nothing is written to the in-memory accounts before accounts.json succeeds.
     func saveAPIKeyAccount(_ account: Account, apiKey: String?) async throws {
         let id = account.id
-        guard editingAPIKeys.insert(id).inserted else { throw ErrorKind.storage }
+        guard !isDemo, editingAPIKeys.insert(id).inserted else { throw ErrorKind.storage }
         defer { editingAPIKeys.remove(id) }
         let previous = accounts.first { $0.id == id }
         // The history is set aside while the key changes, then dropped on success or put back on rollback.
@@ -367,7 +385,7 @@ enum ServerTestFailure: Error {
             } else {
                 latest.append(updated)
             }
-            try paths.write(latest, to: "accounts.json")
+            try writeAccounts(latest)
             accounts = latest
         }
     }
@@ -394,7 +412,7 @@ enum ServerTestFailure: Error {
             var latest = accounts
             latest[index].label = account.label
             latest[index].enabled = account.enabled
-            try paths.write(latest, to: "accounts.json")
+            try writeAccounts(latest)
             accounts = latest
             return
         }
@@ -413,7 +431,7 @@ enum ServerTestFailure: Error {
         do {
             if config.bearer, let apiKey { try await serverKeys.save(apiKey, for: updated) }
             let latest = accounts + [updated]
-            try paths.write(latest, to: "accounts.json")
+            try writeAccounts(latest)
             accounts = latest
         } catch {
             if config.bearer {
@@ -461,11 +479,7 @@ enum ServerTestFailure: Error {
         guard !name.isEmpty, !editingAPIKeys.contains(id), let index = accounts.firstIndex(where: { $0.id == id }) else { return false }
         var updated = accounts
         updated[index].label = name
-        do {
-            try paths.write(updated, to: "accounts.json")
-            accounts = updated
-            return true
-        } catch { storageError = ErrorKind.storage.message; return false }
+        return commitAccounts(updated)
     }
     func remove(_ id: UUID) async {
         guard editingAPIKeys.insert(id).inserted else { return }
@@ -509,7 +523,7 @@ enum ServerTestFailure: Error {
         active.removeValue(forKey: id)?.cancel()
         states[id] = nil
         renewals[id]?.cancel(); Task { await engine.cancel(id) }
-        do { try paths.write(remaining, to: "accounts.json") }
+        do { try writeAccounts(remaining) }
         catch { storageError = ErrorKind.storage.message; saveCache(); return }
         accounts = remaining
         settings.resetMenuBarVisibility(for: id)
@@ -520,8 +534,18 @@ enum ServerTestFailure: Error {
         }
         saveCache()
     }
-    func saveAccounts() { do { try paths.write(accounts, to: "accounts.json") } catch { storageError = ErrorKind.storage.message } }
+    func saveAccounts() { commitAccounts(accounts) }
+    /// Publishes a list only once it is saved: the next launch must find what is on screen.
+    @discardableResult private func commitAccounts(_ latest: [Account]) -> Bool {
+        do { try writeAccounts(latest); accounts = latest; return true }
+        catch { storageError = ErrorKind.storage.message; return false }
+    }
+    private func writeAccounts(_ latest: [Account]) throws {
+        guard !accountsUnreadable else { throw ErrorKind.storage }
+        try paths.write(latest, to: "accounts.json")
+    }
     private func writeCache(excluding id: UUID? = nil) throws {
+        guard !accountsUnreadable else { throw ErrorKind.storage }
         let cached = accounts.filter { $0.id != id && !removingStoredKeys.contains($0.id) }.compactMap { account in
             states[account.id]?.usage.map { CachedAccountUsage($0, knownIdentity: knownIdentities[account.id]) }
         }
@@ -631,22 +655,39 @@ enum ServerTestFailure: Error {
         do { let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]; try encoder.encode(report).write(to: url, options: .atomic) }
         catch { storageError = ErrorKind.storage.message }
     }
-    private func notify(_ usage: AccountUsage, account: Account) async {
+    /// Refreshes never wait for an alert: the first one stays on the system permission prompt
+    /// until the user answers it.
+    private func queueAlerts(for id: UUID) {
+        if !alertQueue.contains(id) { alertQueue.append(id) }
+        guard alertTask == nil else { return }
+        alertTask = Task { [weak self] in
+            while let self, !self.stopping, !self.alertQueue.isEmpty {
+                await self.sendAlerts(for: self.alertQueue.removeFirst())
+            }
+            self?.alertTask = nil
+        }
+    }
+    private func sendAlerts(for id: UUID) async {
         let thresholds: [Int] = (settings.notify80 ? [80] : []) + (settings.notify100 ? [100] : [])
-        guard !thresholds.isEmpty, !notificationBusy else { return }
+        guard !thresholds.isEmpty, let account = accounts.first(where: { $0.id == id && $0.enabled }),
+              case .ok(let usage) = states[id] else { return }
         let keys = memory.candidates(usage: usage, thresholds: thresholds, now: Date())
         guard !keys.isEmpty else { return }
-        notificationBusy = true; defer { notificationBusy = false }
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
-        for key in keys {
+        for window in usage.windows {
+            // One message per quota, with the value read: 99 % used crosses the 80 % threshold too.
+            let crossed = keys.filter { $0.windowId == window.id }
+            guard let key = crossed.max(by: { $0.threshold < $1.threshold }), !stopping,
+                  accounts.contains(where: { $0.id == id && $0.enabled }) else { continue }
             let content = UNMutableNotificationContent(); content.title = Redaction.redact(account.displayName)
-            content.body = (usage.windows.first { $0.id == key.windowId }?.displayLabel() ?? L("Quota")) + " — \(100 - key.threshold) % " + L("restants")
+            content.body = window.displayLabel() + " — \(Int(window.remainingPercent(at: Date()).rounded())) % " + L("restants")
             do {
                 try await center.add(UNNotificationRequest(identifier: "\(key.accountId):\(key.windowId):\(key.cycle):\(key.threshold)", content: content, trigger: nil))
-                memory.mark(key)
+                crossed.forEach { memory.mark($0) }
             } catch {}
         }
+        if !stopping { saveCache() }
     }
     private func notifyReconnect(_ account: Account) async {
         guard settings.notify80 || settings.notify100, Date().timeIntervalSince(memory.reconnect[account.id] ?? .distantPast) >= 86400 else { return }
@@ -658,7 +699,7 @@ enum ServerTestFailure: Error {
         do { try await center.add(.init(identifier: "reconnect:\(account.id)", content: content, trigger: nil)); memory.reconnect[account.id] = Date() } catch {}
     }
     func stop() async {
-        stopping = true; clockTask?.cancel(); wakeTask?.cancel(); monitor?.cancel(); statuslineSource?.cancel()
+        stopping = true; clockTask?.cancel(); wakeTask?.cancel(); alertTask?.cancel(); monitor?.cancel(); statuslineSource?.cancel()
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
         for task in serverTestTasks.values { task.cancel() }
         let reads = Array(active.values), jobs = Array(renewals.values)
@@ -706,13 +747,16 @@ enum ServerTestFailure: Error {
         lastRefresh = created
     }
     func toggleStatusline(_ account: Account, enabled: Bool) {
+        // The demo accounts point at the real Claude Code folder.
+        guard !isDemo else { return }
         do {
             let installation = StatuslineInstallation(paths: paths)
             if enabled {
                 guard let helper = Bundle.main.executableURL?.deletingLastPathComponent().appendingPathComponent("aiusage-cli") else { throw ErrorKind.process }
                 try installation.install(account: account, helper: helper)
             } else { try installation.uninstall(account: account) }
-            var updated = account; updated.statuslineEnabled = enabled; update(updated)
+            var updated = account; updated.statuslineEnabled = enabled
+            if !update(updated), enabled { try installation.uninstall(account: account) }
             watchStatuslines()
         } catch { storageError = L("Impossible de modifier la statusline. Vérifiez le dossier et la sauvegarde existante.") }
     }
@@ -735,10 +779,16 @@ enum ServerTestFailure: Error {
                   let usage = states[account.id]?.usage else { continue }
             statuslineDates[account.id] = snapshot.fetchedAt
             let merged = snapshot.merging(into: usage)
-            if case .ok = states[account.id] { states[account.id] = .ok(merged) }
-            // Local data does not repair a refused session: keep asking to reconnect.
-            else if case .tokenInvalid = states[account.id] { states[account.id] = .tokenInvalid(merged) }
-            else { states[account.id] = .stale(merged, reason: L("Données locales de Claude Code")) }
+            // An older file brings nothing: keep the reason of the last failure on screen.
+            guard merged != usage else { continue }
+            switch states[account.id] {
+            case .ok: states[account.id] = .ok(merged)
+            // Local data does not repair a refused session, nor end its renewal.
+            case .tokenInvalid: states[account.id] = .tokenInvalid(merged)
+            case .renewing: states[account.id] = .renewing(merged)
+            case .renewalPending: states[account.id] = .renewalPending(merged)
+            default: states[account.id] = .stale(merged, reason: L("Données locales de Claude Code"))
+            }
         }
         saveCache()
     }

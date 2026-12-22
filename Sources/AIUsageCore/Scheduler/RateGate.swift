@@ -40,13 +40,13 @@ public actor RateGate {
     }
     public func finish(error: ProviderFailure? = nil, interval: TimeInterval) {
         busy = false
-        connectivityFailure = error.map { [.network, .timeout, .process].contains($0.kind) } ?? false
-        guard let error else { failures = 0; softUntil = .distantPast; return }
+        guard let error else { failures = 0; softUntil = .distantPast; connectivityFailure = false; return }
         switch error.kind {
         case .rateLimited: hardUntil = now().addingTimeInterval(max(600, error.retryAfter ?? 600) * (1 + jitter() * 0.1))
         case .policy: applyPolicyPause()
         case .network, .server, .timeout, .process, .accessDenied:
             failures += 1
+            connectivityFailure = [.network, .timeout, .process].contains(error.kind)
             softUntil = now().addingTimeInterval(Backoff.delay(interval: interval, failures: failures, jitter: jitter()))
         default: break
         }

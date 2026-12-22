@@ -18,7 +18,8 @@ def problems(bundle: Path) -> list[str]:
             continue
         if not file.is_file():
             continue
-        if file.name in forbidden_names or "demo-data" in relative.parts or "screenshots" in relative.parts:
+        if (file.name in forbidden_names or file.name.endswith((".jsonl", ".owner.json", ".staged"))
+                or not {"demo-data", "screenshots", "history", "statusline"}.isdisjoint(relative.parts)):
             issues.append(f"User-state or screenshot file: {relative}")
         if file.suffix == ".dSYM" or any(part.endswith(".dSYM") for part in relative.parts):
             issues.append(f"Debug symbols: {relative}")

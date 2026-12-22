@@ -287,7 +287,9 @@ struct AccountEditor: View {
             if account.provider == .claude {
                 DisclosureGroup(L("Service trousseau (repli manuel)")) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(account.keychainService).font(.caption.monospaced()).textSelection(.enabled)
+                        // The service name comes from the folder: none before one is chosen.
+                        Text(account.configDirMode == .cliDefault || account.configDir != nil ? account.keychainService : L("Choisissez un dossier"))
+                            .font(.caption.monospaced()).textSelection(.enabled)
                         Button(L("Lister les services")) { Task {
                             do { services = try await KeychainReader().services() } catch { self.error = L("Impossible de lire les services du trousseau") }
                         } }
@@ -398,10 +400,10 @@ struct AccountEditor: View {
                 current.label = account.label
                 if current == account {
                     if !store.rename(account.id, to: account.label) { error = ErrorKind.storage.message; return false }
-                } else { store.update(account) }
+                } else if !store.update(account) { error = ErrorKind.storage.message; return false }
             } else { try store.add(account) }
             return true
-        } catch { self.error = ErrorKind.invalidConfig.message; return false }
+        } catch { self.error = (error as? ErrorKind ?? .invalidConfig).message; return false }
     }
     private func finishEditing(close: Bool) async {
         if close && !account.provider.usesAPIKey && !account.provider.isServer {
